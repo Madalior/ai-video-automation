@@ -293,7 +293,7 @@ class CaptionBurner:
             "--prores-profile=4444",
             "--pixel-format=yuva444p10le",
             "--image-format=png",
-            "--gl=angle"
+            "--gl=angle" if os.name == "nt" else "--gl=swangle"
         ]
         if max_frames:
             cmd.extend(["--frames", f"0-{max_frames}"])
@@ -304,6 +304,7 @@ class CaptionBurner:
                 cmd,
                 cwd=str(self.remotion_dir),
                 capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
                 shell=(os.name == "nt")
             )
             if r.returncode != 0 or not overlay_mov.exists():

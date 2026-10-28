@@ -102,15 +102,23 @@ class ClipCutter:
         w, h = self.out_w, self.out_h
 
         if is_pre_cut:
-            # We skip FFmpeg cropping to allow Remotion to do dynamic Face Panning
-            # Just copy the video stream or apply simple setpts
-            vf = "[0:v]setpts=PTS-STARTPTS[v]"
+            if add_blur_bg:
+                # 9:16 vertical blur background (1080x1920)
+                vf = (
+                    f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,"
+                    f"crop={w}:{h},boxblur=25:25[bg];"
+                    f"[0:v]scale={w}:-2[fg];"
+                    f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
+                )
+            else:
+                vf = f"[0:v]crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
+
             cmd = [
                 "ffmpeg",
                 "-i", source_path,
                 "-filter_complex", vf,
                 "-map", "[v]",
-                "-map", "0:a",
+                "-map", "0:a?",
                 "-c:v", "libx264",
                 "-preset", "fast",
                 "-crf", "23",
@@ -121,8 +129,17 @@ class ClipCutter:
                 out_path,
             ]
         else:
-            # Trim only, keep original aspect ratio for Remotion dynamic pan
-            vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS[v]"
+            if add_blur_bg:
+                vf = (
+                    f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
+                    f"scale={w}:{h}:force_original_aspect_ratio=increase,"
+                    f"crop={w}:{h},boxblur=25:25[bg];"
+                    f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
+                    f"scale={w}:-2[fg];"
+                    f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
+                )
+            else:
+                vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
 
             cmd = [
                 "ffmpeg",
@@ -131,7 +148,7 @@ class ClipCutter:
                 "-t", str(duration),
                 "-filter_complex", vf,
                 "-map", "[v]",
-                "-map", "0:a",
+                "-map", "0:a?",
                 "-af", f"atrim=start={start}:end={end},asetpts=PTS-STARTPTS",
                 "-c:v", "libx264",
                 "-preset", "fast",
