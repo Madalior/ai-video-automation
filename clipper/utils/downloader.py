@@ -5,6 +5,7 @@ Downloads any video by URL, detects copyright from title/description.
 """
 
 import os
+import sys
 import re
 import json
 import subprocess
@@ -74,18 +75,41 @@ class Downloader:
     def __init__(self, cache_dir: str = None):
         self.cache_dir = Path(cache_dir or CACHE_DIR / "downloads")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self._check_ytdlp()
+        self.ytdlp_cmd = self._resolve_ytdlp_cmd()
 
-    def _check_ytdlp(self):
+    def _resolve_ytdlp_cmd(self) -> list:
+        # 1. Direct command on PATH
         try:
-            r = subprocess.run(["yt-dlp", "--version"],
-                               capture_output=True, text=True, timeout=5)
+            r = subprocess.run(["yt-dlp", "--version"], capture_output=True, text=True, timeout=5)
             if r.returncode == 0:
                 print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} ready")
-            else:
-                print("[DOWNLOADER] yt-dlp not found — run: pip install yt-dlp")
+                return ["yt-dlp"]
         except Exception:
-            print("[DOWNLOADER] yt-dlp not found — run: pip install yt-dlp")
+            pass
+
+        # 2. Virtualenv Scripts/bin path
+        script_dir = Path(sys.prefix) / ("Scripts" if sys.platform == "win32" else "bin")
+        cand_exe = script_dir / ("yt-dlp.exe" if sys.platform == "win32" else "yt-dlp")
+        if cand_exe.exists():
+            try:
+                r = subprocess.run([str(cand_exe), "--version"], capture_output=True, text=True, timeout=5)
+                if r.returncode == 0:
+                    print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} ready at {cand_exe}")
+                    return [str(cand_exe)]
+            except Exception:
+                pass
+
+        # 3. Python module
+        try:
+            r = subprocess.run([sys.executable, "-m", "yt_dlp", "--version"], capture_output=True, text=True, timeout=5)
+            if r.returncode == 0:
+                print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} (module) ready")
+                return [sys.executable, "-m", "yt_dlp"]
+        except Exception:
+            pass
+
+        print("[DOWNLOADER] yt-dlp not found — run: pip install yt-dlp")
+        return ["yt-dlp"]
 
     def _get_cookie_args(self) -> list:
         cookie_file = os.getenv("YTDLP_COOKIES")
@@ -108,7 +132,7 @@ class Downloader:
     def get_info(self, url: str) -> Optional[dict]:
         """Fetch video metadata without downloading."""
         try:
-            cmd = ["yt-dlp", "--dump-json", "--no-download", "--no-warnings"] + self._get_cookie_args() + [url]
+            cmd = self.ytdlp_cmd + ["--dump-json", "--no-download", "--no-warnings"] + self._get_cookie_args() + [url]
             r = subprocess.run(
                 cmd,
                 capture_output=True, text=True, timeout=30
@@ -162,7 +186,7 @@ class Downloader:
         Returns:
             Local file path or None on failure
         """
-        if check_copyright and "youtube.com" in url or "youtu.be" in url:
+        if check_copyright and ("youtube.com" in url or "youtu.be" in url):
             check = self.check_copyright(url)
             if check["safe"] is False:
                 print(f"[DOWNLOADER] [WARN] Copyright risk detected!")
@@ -186,19 +210,21 @@ class Downloader:
         print(f"[DOWNLOADER] Downloading: {url[:80]}")
 
         ffmpeg_ok = self._check_ffmpeg()
-        cmd = [
-            "yt-dlp", url,
+        cmd = self.ytdlp_cmd + [
+            url,
             "-f", f"bestvideo[height<={max_height}][ext=mp4]+bestaudio[ext=m4a]/best[height<={max_height}][ext=mp4]/best",
             "--merge-output-format", "mp4",
             "-o", output_path,
             "--no-warnings", "--quiet",
         ] + self._get_cookie_args()
         if not ffmpeg_ok:
-            cmd = ["yt-dlp", url,
-                   "-f", f"best[height<={max_height}][ext=mp4]/best",
-                   "-o", output_path,
-                   "--no-warnings", "--quiet",
-                   "--max-filesize", "500M"] + self._get_cookie_args()
+            cmd = self.ytdlp_cmd + [
+                url,
+                "-f", f"best[height<={max_height}][ext=mp4]/best",
+                "-o", output_path,
+                "--no-warnings", "--quiet",
+                "--max-filesize", "500M"
+            ] + self._get_cookie_args()
 
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
@@ -228,8 +254,7 @@ class Downloader:
 
         print(f"[DOWNLOADER] Downloading Audio Only: {url[:80]}")
 
-        cmd = [
-            "yt-dlp",
+        cmd = self.ytdlp_cmd + [
             url,
             "-f", "ba[ext=m4a]/140/ba/b",
             "-o", output_path,
@@ -264,8 +289,7 @@ class Downloader:
 
         section = f"*{_sec_to_ts(start_sec)}-{_sec_to_ts(end_sec)}"
 
-        cmd = [
-            "yt-dlp",
+        cmd = self.ytdlp_cmd + [
             "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/best",
             "--download-sections", section,
             "--force-keyframes-at-cuts",
@@ -291,8 +315,8 @@ class Downloader:
         print("[DOWNLOADER] Falling back to downloading full video and cutting locally...")
         full_vid = str(self.cache_dir / "temp_full_vid.mp4")
         if not os.path.exists(full_vid):
-            full_cmd = [
-                "yt-dlp", "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/b",
+            full_cmd = self.ytdlp_cmd + [
+                "-f", "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/b",
                 "--merge-output-format", "mp4", "-o", full_vid, url, "--quiet"
             ]
             subprocess.run(full_cmd, timeout=600)
