@@ -197,10 +197,11 @@ def setup_environment():
             c_text = cutter_file.read_text(encoding="utf-8")
             old_vf = '[0:v]setpts=PTS-STARTPTS[v]'
             if old_vf in c_text:
-                new_vf_block = """[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=25:25[bg];[0:v]scale={w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"""
+                new_vf_block = """[0:v]scale=180:320:force_original_aspect_ratio=increase,crop=180:320,boxblur=5:5,scale={w}:{h}:flags=bilinear[bg];[0:v]scale={w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"""
                 c_text = c_text.replace(f'vf = "{old_vf}"', f'vf = (f"{new_vf_block}" if add_blur_bg else f"[0:v]crop=ih*(9/16):ih,scale={{w}}:{{h}},setsar=1[v]")')
+                c_text = c_text.replace('"fast"', '"ultrafast"').replace('timeout=300', 'timeout=600')
                 cutter_file.write_text(c_text, encoding="utf-8")
-                log("🛠️ Patched clip_cutter.py for 9:16 vertical reframe!")
+                log("🛠️ Patched clip_cutter.py for ultra-fast 9:16 vertical reframe!")
 
         burner_file = CLIPPER_DIR / "core" / "caption_burner.py"
         if burner_file.exists():

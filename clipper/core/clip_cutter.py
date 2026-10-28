@@ -103,10 +103,10 @@ class ClipCutter:
 
         if is_pre_cut:
             if add_blur_bg:
-                # 9:16 vertical blur background (1080x1920)
+                # Ultra-fast 9:16 vertical bokeh blur (1080x1920)
                 vf = (
-                    f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,"
-                    f"crop={w}:{h},boxblur=25:25[bg];"
+                    f"[0:v]scale=180:320:force_original_aspect_ratio=increase,"
+                    f"crop=180:320,boxblur=5:5,scale={w}:{h}:flags=bilinear[bg];"
                     f"[0:v]scale={w}:-2[fg];"
                     f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
                 )
@@ -120,7 +120,7 @@ class ClipCutter:
                 "-map", "[v]",
                 "-map", "0:a?",
                 "-c:v", "libx264",
-                "-preset", "fast",
+                "-preset", "ultrafast",
                 "-crf", "23",
                 "-c:a", "aac",
                 "-b:a", "128k",
@@ -132,8 +132,8 @@ class ClipCutter:
             if add_blur_bg:
                 vf = (
                     f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
-                    f"scale={w}:{h}:force_original_aspect_ratio=increase,"
-                    f"crop={w}:{h},boxblur=25:25[bg];"
+                    f"scale=180:320:force_original_aspect_ratio=increase,"
+                    f"crop=180:320,boxblur=5:5,scale={w}:{h}:flags=bilinear[bg];"
                     f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
                     f"scale={w}:-2[fg];"
                     f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
@@ -151,7 +151,7 @@ class ClipCutter:
                 "-map", "0:a?",
                 "-af", f"atrim=start={start}:end={end},asetpts=PTS-STARTPTS",
                 "-c:v", "libx264",
-                "-preset", "fast",
+                "-preset", "ultrafast",
                 "-crf", "23",
                 "-c:a", "aac",
                 "-b:a", "128k",
@@ -161,7 +161,7 @@ class ClipCutter:
             ]
 
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
             if r.returncode == 0 and os.path.exists(out_path):
                 size = os.path.getsize(out_path) / (1024*1024)
                 print(f"[CUTTER] Done: {filename} ({size:.1f} MB)")
