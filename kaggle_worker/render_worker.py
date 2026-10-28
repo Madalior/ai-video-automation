@@ -275,20 +275,27 @@ def run_stream_clipping():
 
         dest_name = f"short_{idx}_{os.path.basename(clip_path)}"
         dest_path = str(WORKSPACE / dest_name)
-        shutil.copy2(clip_path, dest_path)
-        shutil.copy2(clip_path, str(OUTPUT_DIR / os.path.basename(clip_path)))
+        try:
+            if os.path.abspath(clip_path) != os.path.abspath(dest_path):
+                shutil.copy2(clip_path, dest_path)
+            target_out = str(OUTPUT_DIR / os.path.basename(clip_path))
+            if os.path.abspath(clip_path) != os.path.abspath(target_out):
+                shutil.copy2(clip_path, target_out)
+        except Exception as copy_err:
+            log(f"Notice during copy: {copy_err}")
         
-        size_mb = os.path.getsize(dest_path) / (1024 * 1024)
-        log(f"📦 [REAL-TIME] Clip {idx} Saved: {dest_name} ({size_mb:.1f} MB)")
+        file_to_upload = dest_path if os.path.exists(dest_path) else clip_path
+        size_mb = os.path.getsize(file_to_upload) / (1024 * 1024)
+        log(f"📦 [REAL-TIME] Clip {idx} Saved: {os.path.basename(file_to_upload)} ({size_mb:.1f} MB)")
         
-        cdn_url = upload_clip_to_cdn(dest_path)
+        cdn_url = upload_clip_to_cdn(file_to_upload)
         if cdn_url:
             log(f"   🌐 Live Direct Preview: {cdn_url}")
         
         entry = {
             "index": idx,
-            "local_path": dest_path,
-            "filename": dest_name,
+            "local_path": file_to_upload,
+            "filename": os.path.basename(file_to_upload),
             "title": getattr(clip_obj, "title", f"Clip {idx}"),
             "score": getattr(clip_obj, "score", 85),
             "size_mb": round(size_mb, 2),
@@ -331,6 +338,26 @@ def run_stream_clipping():
             add_music=False,
             on_clip_ready=on_clip_completed
         )
+
+        # Resiliency fallback: if on_clip_completed was bypassed, register clips from returned paths
+        if not results and clips:
+            log(f"Recovering {len(clips)} clip(s) from returned output...")
+            for idx, cpath in enumerate(clips, 1):
+                if cpath and os.path.exists(cpath):
+                    sz = os.path.getsize(cpath) / (1024 * 1024)
+                    cdn_url = upload_clip_to_cdn(cpath)
+                    entry = {
+                        "index": idx,
+                        "local_path": cpath,
+                        "filename": os.path.basename(cpath),
+                        "title": f"Clip {idx}",
+                        "score": 85,
+                        "size_mb": round(sz, 2),
+                        "url": cdn_url
+                    }
+                    results.append(entry)
+                    if cdn_url:
+                        log(f"   🌐 Live Direct Preview: {cdn_url}")
 
         elapsed = time.time() - start_time
         log(f"🎉 Pipeline finished in {elapsed:.1f}s! Generated {len(results)} clips.")
