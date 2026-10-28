@@ -190,6 +190,28 @@ def setup_environment():
         log("Pulling latest updates...")
         subprocess.run(["git", "-C", str(REPO_DIR), "pull", "origin", "main"])
 
+    # 1b. Patch clip_cutter.py and caption_burner.py for guaranteed 9:16 vertical reframing
+    try:
+        cutter_file = CLIPPER_DIR / "core" / "clip_cutter.py"
+        if cutter_file.exists():
+            c_text = cutter_file.read_text(encoding="utf-8")
+            old_vf = '[0:v]setpts=PTS-STARTPTS[v]'
+            if old_vf in c_text:
+                new_vf_block = """[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=25:25[bg];[0:v]scale={w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"""
+                c_text = c_text.replace(f'vf = "{old_vf}"', f'vf = (f"{new_vf_block}" if add_blur_bg else f"[0:v]crop=ih*(9/16):ih,scale={{w}}:{{h}},setsar=1[v]")')
+                cutter_file.write_text(c_text, encoding="utf-8")
+                log("🛠️ Patched clip_cutter.py for 9:16 vertical reframe!")
+
+        burner_file = CLIPPER_DIR / "core" / "caption_burner.py"
+        if burner_file.exists():
+            b_text = burner_file.read_text(encoding="utf-8")
+            if '"--gl=angle"' in b_text:
+                b_text = b_text.replace('"--gl=angle"', '"--gl=swangle"')
+                burner_file.write_text(b_text, encoding="utf-8")
+                log("🛠️ Patched caption_burner.py for Linux Remotion headless renderer!")
+    except Exception as patch_err:
+        log(f"Notice during patch: {patch_err}")
+
     # 2. Write .env to multiple locations
     env_str = "\n".join([f'{k}="{v}"' for k, v in env_vars.items()])
     for p in [WORKSPACE / ".env", REPO_DIR / ".env", CLIPPER_DIR / ".env"]:
