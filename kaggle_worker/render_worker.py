@@ -32,8 +32,8 @@ CACHE_DIR = WORKSPACE / "cache"
 CF_BIN = WORKSPACE / "cloudflared"
 LOG_FILE = WORKSPACE / "pipeline.log"
 
-TARGET_URL = "https://www.youtube.com/live/SOW3qCJJSlQ"
-NUM_CLIPS = 3
+TARGET_URL = "https://www.youtube.com/live/uQlACpbi4WM"
+NUM_CLIPS = 1
 TARGET_PLATFORM = "shorts"
 
 class TeeLogger:
