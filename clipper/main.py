@@ -182,32 +182,64 @@ def run(url: str = None,
     for i, clip in enumerate(clips, 1):
         print(f"\n--- Clip {i}/{len(clips)}: Score {clip.score} ---")
         
+        from clipper.core.content_classifier import detect_content_type
+        content_type = detect_content_type(title=clip.title, url=url or "")
+        print(f"[PIPELINE] Content Mode: {content_type.upper()}")
+
         if is_stream_sniper:
-            # 1. Download specific section
             chunk_path = str(cache_dir / f"chunk_{i}.mp4")
             downloaded = downloader.download_video_section(url, clip.start, clip.end, chunk_path)
-            
             if not downloaded or not os.path.exists(downloaded):
                 raise RuntimeError(f"[CLIPPER ERROR] Failed to download video chunk for clip {i} ({clip.start:.1f}s - {clip.end:.1f}s). Stopping pipeline.")
-                
-            # 2. Reformat to 9:16 (pre-cut)
-            rendered = cutter.cut_and_reformat(
-                source_path=downloaded, start=0, end=clip.end-clip.start,
-                title=clip.title, score=clip.score, add_blur_bg=add_blur_bg,
-                is_pre_cut=True
-            )
+            input_video = downloaded
+            is_pre = True
         else:
-            # Traditional cut from local file
+            input_video = source_path
+            is_pre = False
+
+        if content_type == "podcast":
+            print("[PIPELINE] PODCAST RULE: Using Face Tracking Engine for dynamic speaker reframe...")
+            try:
+                from reference_bank.finalized_tracking_engine.face_tracker import FaceTracker
+                from reference_bank.finalized_tracking_engine.irl_stream_renderer import render_irl_dynamic
+                track_json = str(cache_dir / f"tracking_{i}.json")
+                tracker = FaceTracker(sample_rate=5)
+                tracker.track(input_video, track_json)
+                reframe_out = str(cache_dir / f"reframe_916_{i}.mp4")
+                render_irl_dynamic(input_video, track_json, reframe_out)
+                if os.path.exists(reframe_out) and os.path.getsize(reframe_out) > 1024:
+                    rendered_path = reframe_out
+                else:
+                    raise RuntimeError("Face tracking output empty")
+            except Exception as track_err:
+                print(f"[PIPELINE] Face tracking notice: {track_err} -> fallback to cutter")
+                rendered = cutter.cut_and_reformat(
+                    source_path=input_video,
+                    start=0 if is_pre else clip.start,
+                    end=clip.end-clip.start if is_pre else clip.end,
+                    title=clip.title, score=clip.score,
+                    add_blur_bg=add_blur_bg,
+                    is_pre_cut=is_pre,
+                    content_type="podcast"
+                )
+                rendered_path = rendered.path
+        else:
+            print(f"[PIPELINE] {content_type.upper()} RULE: Turning 16:9 into square 1:1 in 9:16 vertical canvas (no face tracking)...")
             rendered = cutter.cut_and_reformat(
-                source_path=source_path, start=clip.start, end=clip.end,
-                title=clip.title, score=clip.score, add_blur_bg=add_blur_bg,
-                is_pre_cut=False
+                source_path=input_video,
+                start=0 if is_pre else clip.start,
+                end=clip.end-clip.start if is_pre else clip.end,
+                title=clip.title, score=clip.score,
+                add_blur_bg=False,
+                is_pre_cut=is_pre,
+                content_type=content_type
             )
-            
-        if not rendered or not getattr(rendered, "path", None) or not os.path.exists(rendered.path):
+            rendered_path = rendered.path
+
+        if not rendered_path or not os.path.exists(rendered_path):
             raise RuntimeError(f"[CLIPPER ERROR] Video rendering/formatting failed for clip {i} ('{clip.title}'). Stopping pipeline.")
-            
-        final_path = rendered.path
+
+        final_path = rendered_path
 
         if add_captions and transcript:
             # Build word list for this clip (filter + shift timestamps)

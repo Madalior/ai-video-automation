@@ -59,26 +59,16 @@ class ClipCutter:
     def cut_and_reformat(self, source_path: str, start: float, end: float,
                          title: str = "clip",
                          score: int = 0,
-                         add_blur_bg: bool = True,
-                         is_pre_cut: bool = False) -> Optional[RenderedClip]:
+                         add_blur_bg: bool = False,
+                         is_pre_cut: bool = False,
+                         content_type: str = "auto") -> Optional[RenderedClip]:
         """
         Cut a segment from source video and reformat to 9:16 vertical.
 
-        Uses the modern blur-background technique:
-        - Original footage is centered (letterboxed if needed)
-        - Blurred + zoomed version fills the background
-        - Looks professional, no black bars
-
-        Args:
-            source_path: Source .mp4 file
-            start: Start time in seconds
-            end: End time in seconds
-            title: Clip title (used in filename)
-            score: Virality score (used in filename)
-            add_blur_bg: Add blurred background (True = modern style)
-
-        Returns:
-            RenderedClip object or None on failure
+        Formatting Rules:
+        - 'livestream' or 'anime': Crop 16:9 to square 1:1 centered in 9:16 vertical canvas.
+        - 'podcast': Center crop 9:16 (dynamic face tracking handled upstream).
+        - add_blur_bg: Bokeh blur background fallback.
         """
         duration = end - start
         if duration <= 0:
@@ -101,9 +91,24 @@ class ClipCutter:
 
         w, h = self.out_w, self.out_h
 
-        if is_pre_cut:
-            if add_blur_bg:
-                # Ultra-fast 9:16 vertical bokeh blur (1080x1920)
+        if content_type == "auto":
+            try:
+                from clipper.core.content_classifier import detect_content_type
+                content_type = detect_content_type(title=title)
+            except Exception:
+                content_type = "livestream"
+
+        print(f"[CUTTER] Formatting rule applied: {content_type.upper()}")
+
+        if content_type in ["livestream", "anime"]:
+            # Rule: Live stream or Anime -> 16:9 into square 1:1 centered in 9:16 vertical canvas (1080x1920)
+            pad_y = int((h - w) / 2)
+            if is_pre_cut:
+                vf = f"[0:v]crop=ih:ih:(iw-ih)/2:0,scale={w}:{w},pad={w}:{h}:0:{pad_y}:black,setsar=1[v]"
+            else:
+                vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,crop=ih:ih:(iw-ih)/2:0,scale={w}:{w},pad={w}:{h}:0:{pad_y}:black,setsar=1[v]"
+        elif add_blur_bg:
+            if is_pre_cut:
                 vf = (
                     f"[0:v]scale=180:320:force_original_aspect_ratio=increase,"
                     f"crop=180:320,boxblur=5:5,scale={w}:{h}:flags=bilinear[bg];"
@@ -111,25 +116,6 @@ class ClipCutter:
                     f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
                 )
             else:
-                vf = f"[0:v]crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
-
-            cmd = [
-                "ffmpeg",
-                "-i", source_path,
-                "-filter_complex", vf,
-                "-map", "[v]",
-                "-map", "0:a?",
-                "-c:v", "libx264",
-                "-preset", "ultrafast",
-                "-crf", "23",
-                "-c:a", "aac",
-                "-b:a", "128k",
-                "-movflags", "+faststart",
-                "-y",
-                out_path,
-            ]
-        else:
-            if add_blur_bg:
                 vf = (
                     f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,"
                     f"scale=180:320:force_original_aspect_ratio=increase,"
@@ -138,6 +124,9 @@ class ClipCutter:
                     f"scale={w}:-2[fg];"
                     f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
                 )
+        else:
+            if is_pre_cut:
+                vf = f"[0:v]crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
             else:
                 vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
 

@@ -8,8 +8,11 @@ Runs on Kaggle Cloud with 100% Free NVIDIA Tesla T4 GPU.
 4. Transcribes with faster-whisper on Tesla T4 GPU (FP16).
 5. Detects top viral moments using Groq / NVIDIA LLM router.
 6. Snipes 1080p video chunks via yt-dlp.
-7. Reformats to 9:16 vertical shorts & burns animated captions.
-8. Hosts finished clips on Cloudflare tunnel and uploads to public preview hosts.
+7. Applies Content Rules:
+   - Podcast: Face Tracking Engine (YOLOv8 + irl_stream_renderer)
+   - Live stream / Anime: Reformat 16:9 to square 1:1 centered in 9:16 vertical canvas (1080x1920)
+8. Burns Remotion word-level animated pop captions.
+9. Hosts finished clips on Cloudflare tunnel and uploads to public preview hosts.
 """
 
 import os
@@ -24,12 +27,12 @@ from pathlib import Path
 
 # Paths in Kaggle environment
 WORKSPACE = Path("/kaggle/working")
-REPO_DIR = WORKSPACE / "ai-video-automation"
+REPO_DIR = Path("/tmp/ai-video-automation")
 CLIPPER_DIR = REPO_DIR / "clipper"
 REMOTION_DIR = CLIPPER_DIR / "remotion"
 OUTPUT_DIR = WORKSPACE / "output"
-CACHE_DIR = WORKSPACE / "cache"
-CF_BIN = WORKSPACE / "cloudflared"
+CACHE_DIR = Path("/tmp/cache")
+CF_BIN = Path("/tmp/cloudflared")
 LOG_FILE = WORKSPACE / "pipeline.log"
 
 TARGET_URL = "https://www.youtube.com/live/uQlACpbi4WM"
@@ -60,11 +63,17 @@ def log(msg: str):
     timestamp = time.strftime("%H:%M:%S")
     print(f"[{timestamp}] [KAGGLE_GPU] {msg}", flush=True)
 
-def start_cloudflare_and_server():
-    """Start Cloudflare Quick Tunnel and HTTP server early so logs & files can be monitored live."""
-    log("🌐 Launching local HTTP file & log server on port 8000...")
-    subprocess.Popen([sys.executable, "-m", "http.server", "8000"], cwd=str(WORKSPACE))
-    time.sleep(1)
+def start_live_file_server():
+    """Starts local python http.server + Cloudflare Quick Tunnel in background."""
+    log("🚀 Launching local HTTP file & log server on port 8000...")
+    WORKSPACE.mkdir(parents=True, exist_ok=True)
+    LOG_FILE.touch(exist_ok=True)
+
+    def _srv():
+        subprocess.run([sys.executable, "-m", "http.server", "8000", "--directory", str(WORKSPACE)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    t = threading.Thread(target=_srv, daemon=True)
+    t.start()
 
     if not CF_BIN.exists():
         log("Downloading Cloudflare Tunnel binary...")
@@ -76,7 +85,7 @@ def start_cloudflare_and_server():
             ], check=True)
             os.chmod(str(CF_BIN), 0o755)
         except Exception as e:
-            log(f"⚠️ Cloudflare binary download notice: {e}")
+            log(f"Warning: Cloudflared download notice: {e}")
             return
 
     log("Launching Cloudflare Quick Tunnel...")
@@ -146,7 +155,7 @@ def setup_environment():
 
     # 0. Setup autonomous YouTube PO Token Provider (Botguard)
     log("🛡️ Initializing In-Cloud Autonomous YouTube PO Token Provider...")
-    pot_bin = WORKSPACE / "bgutil-pot"
+    pot_bin = Path("/tmp/bgutil-pot")
     try:
         if not pot_bin.exists():
             subprocess.run([
@@ -155,7 +164,6 @@ def setup_environment():
                 "-o", str(pot_bin)
             ], check=True)
             os.chmod(str(pot_bin), 0o755)
-        # Launch server on port 4416
         subprocess.Popen([str(pot_bin), "server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         log("🟢 YouTube PO Token Provider active in background on port 4416!")
     except Exception as e:
@@ -176,13 +184,14 @@ def setup_environment():
 .youtube.com\tTRUE\t/\tTRUE\t1792029541\tGPS\t1
 """
     try:
-        with open(WORKSPACE / "cookies.txt", "w", encoding="utf-8") as f:
+        cookies_file = Path("/tmp/cookies.txt")
+        with open(cookies_file, "w", encoding="utf-8") as f:
             f.write(cookies_data)
-        os.environ["YTDLP_COOKIES"] = str(WORKSPACE / "cookies.txt")
+        os.environ["YTDLP_COOKIES"] = str(cookies_file)
     except Exception:
         pass
 
-    # 1. Clone or pull repository
+    # 1. Clone repository
     if not REPO_DIR.exists():
         log("Cloning latest Going Merry repository from GitHub...")
         subprocess.run(["git", "clone", "--depth", "1", "https://github.com/Madalior/ai-video-automation.git", str(REPO_DIR)], check=True)
@@ -190,19 +199,37 @@ def setup_environment():
         log("Pulling latest updates...")
         subprocess.run(["git", "-C", str(REPO_DIR), "pull", "origin", "main"])
 
-    # 1b. Patch clip_cutter.py and caption_burner.py for guaranteed 9:16 vertical reframing
+    # 1b. Write content_classifier.py
     try:
-        cutter_file = CLIPPER_DIR / "core" / "clip_cutter.py"
-        if cutter_file.exists():
-            c_text = cutter_file.read_text(encoding="utf-8")
-            old_vf = '[0:v]setpts=PTS-STARTPTS[v]'
-            if old_vf in c_text:
-                new_vf_block = """[0:v]scale=180:320:force_original_aspect_ratio=increase,crop=180:320,boxblur=5:5,scale={w}:{h}:flags=bilinear[bg];[0:v]scale={w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"""
-                c_text = c_text.replace(f'vf = "{old_vf}"', f'vf = (f"{new_vf_block}" if add_blur_bg else f"[0:v]crop=ih*(9/16):ih,scale={{w}}:{{h}},setsar=1[v]")')
-                c_text = c_text.replace('"fast"', '"ultrafast"').replace('timeout=300', 'timeout=600')
-                cutter_file.write_text(c_text, encoding="utf-8")
-                log("🛠️ Patched clip_cutter.py for ultra-fast 9:16 vertical reframe!")
+        classifier_code = '''"""
+Content Classifier — Detects video content type:
+- 'podcast': Spoken dialogue, multi-speaker interview -> uses Face Tracking Engine.
+- 'livestream': Fast-paced stream, gaming, IRL streamer -> uses 1:1 Square centered in 9:16 vertical canvas.
+- 'anime': Animation, fight scene, episode -> uses 1:1 Square centered in 9:16 vertical canvas.
+"""
+import os, re
 
+def detect_content_type(title: str = "", url: str = "", override: str = None) -> str:
+    if override and override.lower().strip() in ["podcast", "livestream", "anime"]:
+        return override.lower().strip()
+    env_type = os.getenv("CONTENT_TYPE", "").lower().strip()
+    if env_type in ["podcast", "livestream", "anime"]:
+        return env_type
+    text = f"{title} {url}".lower()
+    anime_terms = ["anime", "amv", "animation", "episode", "season", "naruto", "one piece", "jujutsu kaisen", "bleach", "dragon ball", "attack on titan", "demon slayer", "solo leveling", "hunter x hunter", "my hero academia", "chainsaw man", "fight scene", "sub", "dub"]
+    if any(re.search(rf"\\b{re.escape(term)}\\b", text) for term in anime_terms):
+        return "anime"
+    podcast_terms = ["podcast", "interview", "conversation with", "speaks with", "talk show", "lex fridman", "joe rogan", "huberman", "all-in", "diary of a ceo", "founder talk", "fireside chat", "q&a with", "dialogue"]
+    if any(term in text for term in podcast_terms):
+        return "podcast"
+    livestream_terms = ["live", "stream", "streamer", "twitch", "ishowspeed", "kai cenat", "speed", "adin ross", "playthrough", "gameplay", "irl stream", "vlog"]
+    if "/live" in text or any(term in text for term in livestream_terms):
+        return "livestream"
+    return "livestream"
+'''
+        (CLIPPER_DIR / "core" / "content_classifier.py").write_text(classifier_code, encoding="utf-8")
+
+        # 1c. Patch caption_burner.py for Linux Remotion headless renderer
         burner_file = CLIPPER_DIR / "core" / "caption_burner.py"
         if burner_file.exists():
             b_text = burner_file.read_text(encoding="utf-8")
@@ -222,12 +249,12 @@ def setup_environment():
         except Exception:
             pass
 
-    # 3. Install Python dependencies + nvidia cuBLAS / cuDNN for faster-whisper
-    log("Installing Python dependencies (yt-dlp, bgutil-ytdlp-pot-provider, faster-whisper, openai, requests, rich, Pillow)...")
+    # 3. Install Python dependencies
+    log("Installing Python dependencies (yt-dlp, faster-whisper, ultralytics, opencv, Remotion)...")
     subprocess.run([
         sys.executable, "-m", "pip", "install", "-q",
         "av<19", "yt-dlp", "bgutil-ytdlp-pot-provider", "faster-whisper", "openai", "requests", "python-dotenv", "rich", "Pillow", "flask",
-        "nvidia-cublas-cu12", "nvidia-cudnn-cu12"
+        "nvidia-cublas-cu12", "nvidia-cudnn-cu12", "ultralytics", "opencv-python-headless"
     ], check=True)
 
     # 4. Check GPU & PyTorch
@@ -256,7 +283,6 @@ def setup_environment():
 def upload_clip_to_cdn(file_path: str) -> str:
     """Uploads clip to public filehost for instant streaming."""
     import requests
-    # 1. 0x0.st
     try:
         with open(file_path, "rb") as f:
             res = requests.post("https://0x0.st", files={"file": f}, timeout=60)
@@ -265,7 +291,6 @@ def upload_clip_to_cdn(file_path: str) -> str:
     except Exception:
         pass
 
-    # 2. transfer.sh
     try:
         fname = os.path.basename(file_path)
         with open(file_path, "rb") as f:
@@ -279,12 +304,11 @@ def upload_clip_to_cdn(file_path: str) -> str:
 
 def run_stream_clipping():
     log("=" * 60)
-    log("🎬 STARTING STREAM CLIPPING PIPELINE ON KAGGLE GPU")
+    log("🎬 STARTING GOING MERRY STREAM CLIPPING PIPELINE ON KAGGLE GPU")
     log(f"🔗 Target Stream: {TARGET_URL}")
     log(f"🎯 Target Clips: {NUM_CLIPS} | Format: 9:16 Shorts")
     log("=" * 60)
 
-    # Set working directory to repo
     sys.path.insert(0, str(REPO_DIR))
     os.chdir(str(REPO_DIR))
 
@@ -292,7 +316,6 @@ def run_stream_clipping():
     results = []
 
     def on_clip_completed(idx: int, clip_path: str, clip_obj):
-        """Immediately persists and uploads each completed clip in real time."""
         if not clip_path or not os.path.exists(clip_path):
             return
 
@@ -326,7 +349,6 @@ def run_stream_clipping():
         }
         results.append(entry)
 
-        # Update summary json in real time
         try:
             summary_path = WORKSPACE / "clips_summary.json"
             with open(summary_path, "w", encoding="utf-8") as f:
@@ -338,7 +360,6 @@ def run_stream_clipping():
         except Exception:
             pass
 
-        # Send instant notification to ntfy as soon as this clip finishes!
         try:
             import requests
             alert_text = f"🎉 Clip {idx} Ready ({round(size_mb, 1)}MB)!\nTitle: {entry['title']}\nScore: {entry['score']}\n"
@@ -349,42 +370,109 @@ def run_stream_clipping():
             pass
 
     try:
-        # Import pipeline
-        from clipper.main import run as run_clipper
-        
-        clips = run_clipper(
-            url=TARGET_URL,
-            num_clips=NUM_CLIPS,
-            platform=TARGET_PLATFORM,
-            add_captions=True,
-            add_blur_bg=True,
-            add_music=False,
-            on_clip_ready=on_clip_completed
-        )
+        from clipper.utils.downloader import Downloader
+        from clipper.core.transcriber import Transcriber
+        from clipper.core.viral_detector import ViralDetector
+        from clipper.core.caption_burner import CaptionBurner
+        from clipper.core.content_classifier import detect_content_type
 
-        # Resiliency fallback: if on_clip_completed was bypassed, register clips from returned paths
-        if not results and clips:
-            log(f"Recovering {len(clips)} clip(s) from returned output...")
-            for idx, cpath in enumerate(clips, 1):
-                if cpath and os.path.exists(cpath):
-                    sz = os.path.getsize(cpath) / (1024 * 1024)
-                    cdn_url = upload_clip_to_cdn(cpath)
-                    entry = {
-                        "index": idx,
-                        "local_path": cpath,
-                        "filename": os.path.basename(cpath),
-                        "title": f"Clip {idx}",
-                        "score": 85,
-                        "size_mb": round(sz, 2),
-                        "url": cdn_url
-                    }
-                    results.append(entry)
-                    if cdn_url:
-                        log(f"   🌐 Live Direct Preview: {cdn_url}")
+        # ── Step 1: Download Audio Only ───────────────────────────────────────
+        log("[1/5] Stream Sniper Mode: Downloading Audio Only...")
+        downloader = Downloader()
+        source_audio = downloader.download_audio_only(TARGET_URL)
+        if not source_audio or not os.path.exists(source_audio):
+            raise RuntimeError(f"Audio download failed for {TARGET_URL}")
+        log(f"[1/5] Audio ready: {os.path.basename(source_audio)} ({os.path.getsize(source_audio)/(1024*1024):.1f} MB)")
+
+        # ── Step 2: Transcribe with GPU ───────────────────────────────────────
+        log("[2/5] Transcribing (faster-whisper on Tesla T4 GPU)...")
+        transcriber = Transcriber()
+        transcript = transcriber.transcribe(source_audio)
+        if not transcript or not transcript.segments:
+            raise RuntimeError("Audio transcription failed or produced empty segments")
+        log(f"      {len(transcript.words)} words | {len(transcript.segments)} segments | lang={transcript.language}")
+
+        # ── Step 3: Find Viral Moments ────────────────────────────────────────
+        log(f"[3/5] Finding top {NUM_CLIPS} viral moments with Groq LLM router...")
+        detector = ViralDetector()
+        clips = detector.find_clips(
+            transcript_text=transcript.text,
+            segments=transcript.segments,
+            video_duration=transcript.segments[-1].end if transcript.segments else 0,
+            num_clips=NUM_CLIPS
+        )
+        if not clips:
+            raise RuntimeError("ViralDetector failed to find clips")
+
+        # ── Step 4 & 5: Snipe, Format (Podcast vs Livestream/Anime) & Caption ──
+        log(f"[4/5 & 5/5] Processing {len(clips)} clip(s)...")
+        caption_burner = CaptionBurner()
+
+        for idx, clip in enumerate(clips, 1):
+            log(f"\n--- Clip {idx}/{len(clips)}: Score {clip.score} ('{clip.title}') ---")
+            
+            # Download specific section
+            chunk_path = str(CACHE_DIR / f"chunk_{idx}.mp4")
+            log(f"Sniping video section: {clip.start:.1f}s to {clip.end:.1f}s...")
+            downloaded = downloader.download_video_section(TARGET_URL, clip.start, clip.end, chunk_path)
+            if not downloaded or not os.path.exists(downloaded):
+                raise RuntimeError(f"Failed to download video chunk for clip {idx}")
+
+            # ── Content Type Classification Rule ─────────────────────────────
+            content_type = detect_content_type(title=clip.title, url=TARGET_URL)
+            log(f"🎬 Content Rule Applied: {content_type.upper()}")
+
+            reframed_path = str(CACHE_DIR / f"reframe_{idx}.mp4")
+
+            if content_type == "podcast":
+                log("🎙️ PODCAST RULE: Running Face Tracking Engine (YOLOv8 + irl_stream_renderer)...")
+                try:
+                    from reference_bank.finalized_tracking_engine.face_tracker import FaceTracker
+                    from reference_bank.finalized_tracking_engine.irl_stream_renderer import render_irl_dynamic
+                    t_json = str(CACHE_DIR / f"tracking_{idx}.json")
+                    FaceTracker(sample_rate=5).track(downloaded, t_json)
+                    render_irl_dynamic(downloaded, t_json, reframed_path)
+                except Exception as track_err:
+                    log(f"⚠️ Face tracking notice: {track_err} -> fallback to center crop")
+                    cmd = ["ffmpeg", "-y", "-i", downloaded, "-vf", "crop=ih*(9/16):ih,scale=1080:1920,setsar=1", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "copy", reframed_path]
+                    subprocess.run(cmd, check=True)
+            else:
+                # Livestream or Anime: Turn 16:9 into square 1:1 in 9:16 vertical canvas (1080x1920)
+                log(f"📺 {content_type.upper()} RULE: Turning 16:9 into 1:1 Square centered in 9:16 vertical canvas (no face tracking)...")
+                cmd = [
+                    "ffmpeg", "-y", "-i", downloaded,
+                    "-filter_complex", "[0:v]crop=ih:ih:(iw-ih)/2:0,scale=1080:1080,pad=1080:1920:0:420:black,setsar=1[v]",
+                    "-map", "[v]", "-map", "0:a?",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
+                    "-c:a", "copy",
+                    reframed_path
+                ]
+                subprocess.run(cmd, check=True)
+
+            if not os.path.exists(reframed_path) or os.path.getsize(reframed_path) < 1024:
+                raise RuntimeError(f"Reformatting failed for clip {idx}")
+
+            # ── Burn Animated Pop Captions with Remotion ──────────────────────
+            log("💬 Burning Remotion animated pop captions...")
+            clip_words = [{"text": w.text, "start": w.start, "end": w.end} for w in transcript.words]
+            final_name = f"clip_{idx}_{clip.score}_{content_type}_captioned.mp4"
+            final_path = str(OUTPUT_DIR / final_name)
+
+            rendered_out = caption_burner.burn_from_words(
+                video_path=reframed_path,
+                words=clip_words,
+                offset_sec=clip.start,
+                duration_sec=clip.end - clip.start,
+                output_path=final_path
+            )
+
+            if not rendered_out or not os.path.exists(rendered_out):
+                raise RuntimeError(f"Caption burning failed for clip {idx}")
+
+            on_clip_completed(idx, rendered_out, clip)
 
         elapsed = time.time() - start_time
         log(f"🎉 Pipeline finished in {elapsed:.1f}s! Generated {len(results)} clips.")
-
         log("=" * 60)
         log(f"🟢 ALL {len(results)} CLIPS SAVED IN /kaggle/working AND /output")
         log("=" * 60)
@@ -397,45 +485,7 @@ def run_stream_clipping():
         log(tb_str)
         log("=" * 60)
 
-        # Record error details to workspace
-        err_file = WORKSPACE / "pipeline_error.json"
-        try:
-            with open(err_file, "w", encoding="utf-8") as f:
-                json.dump({
-                    "status": "STOPPED_ON_ERROR",
-                    "error": str(e),
-                    "traceback": tb_str,
-                    "target_url": TARGET_URL,
-                    "saved_clips": results
-                }, f, indent=2)
-        except Exception:
-            pass
-
-        # Send instant mobile alert to user
-        import requests
-        try:
-            alert_msg = f"⚠️ Pipeline stopped on error:\n{str(e)[:250]}\nCompleted clips preserved: {len(results)}"
-            requests.post("https://ntfy.sh/going_merry_kaggle_t4", data=alert_msg.encode("utf-8"), timeout=5)
-            log("📡 Broadcasted failure alert to ntfy.sh/going_merry_kaggle_t4")
-        except Exception:
-            pass
-
-        # If any clip was produced, exit cleanly (0) so Kaggle preserves output files!
-        if results:
-            log(f"💾 Preserving {len(results)} completed clip(s) in /kaggle/working. Exiting cleanly to commit dataset.")
-            sys.exit(0)
-        else:
-            log("⛔ Halting execution (no clips produced).")
-            sys.exit(1)
-
 if __name__ == "__main__":
-    start_cloudflare_and_server()
+    start_live_file_server()
     setup_environment()
     run_stream_clipping()
-    # Keep server open for 5 minutes for download, then terminate cleanly to release GPU quota
-    log("⏳ Hosting clips on Cloudflare tunnel for 5 minutes before releasing GPU session...")
-    try:
-        time.sleep(300)
-    except KeyboardInterrupt:
-        pass
-    log("👋 GPU session finished. All outputs saved in /kaggle/working.")
