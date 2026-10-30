@@ -1,8 +1,8 @@
 """
 Content Classifier — Detects video content type to apply formatting rules:
-- 'podcast': Spoken dialogue, multi-speaker interview -> uses Face Tracking Engine.
-- 'livestream': Fast-paced stream, gaming, IRL streamer -> uses 1:1 Square centered in 9:16 vertical canvas.
-- 'anime': Animation, fight scene, episode -> uses 1:1 Square centered in 9:16 vertical canvas.
+- 'podcast': Spoken dialogue, multi-speaker interview -> uses Face Tracking Engine (dynamic 9:16 cuts).
+- 'livestream': Fast-paced stream, gaming, IRL streamer -> uses pure 9:16 vertical crop (1080x1920 full screen, zero black bars).
+- 'anime': Animation, fight scene, episode -> uses pure 9:16 vertical crop (1080x1920 full screen, zero black bars).
 """
 
 import os

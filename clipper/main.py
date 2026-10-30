@@ -224,7 +224,7 @@ def run(url: str = None,
                 )
                 rendered_path = rendered.path
         else:
-            print(f"[PIPELINE] {content_type.upper()} RULE: Turning 16:9 into square 1:1 in 9:16 vertical canvas (no face tracking)...")
+            print(f"[PIPELINE] {content_type.upper()} RULE: Pure 9:16 vertical crop (no face tracking)...")
             rendered = cutter.cut_and_reformat(
                 source_path=input_video,
                 start=0 if is_pre else clip.start,

@@ -9,10 +9,11 @@ Runs on Kaggle Cloud with 100% Free NVIDIA Tesla T4 GPU.
 5. Detects top viral moments using Groq / NVIDIA LLM router.
 6. Snipes 1080p video chunks via yt-dlp.
 7. Applies Content Rules:
-   - Podcast: Face Tracking Engine (YOLOv8 + irl_stream_renderer)
-   - Live stream / Anime: Reformat 16:9 to square 1:1 centered in 9:16 vertical canvas (1080x1920)
+   - Podcast: Face Tracking Engine (YOLOv8 + irl_stream_renderer dynamic cuts)
+   - Live stream / Anime: Pure 9:16 vertical crop (1080x1920 full screen, zero black bars)
 8. Burns Remotion word-level animated pop captions.
-9. Hosts finished clips on Cloudflare tunnel and uploads to public preview hosts.
+9. Sources and mixes emotion-matched trending TikTok background music (-14 LUFS, speech ducking).
+10. Hosts finished clips on Cloudflare tunnel and uploads to public preview hosts.
 """
 
 import os
@@ -148,6 +149,7 @@ def setup_environment():
         "WHISPER_MODEL": "small",
         "OUTPUT_DIR": str(OUTPUT_DIR),
         "CACHE_DIR": str(CACHE_DIR),
+        "MUSIC_LIBRARY": "/tmp/music_library",
         "OUTPUT_RESOLUTION": "1080x1920"
     }
     for k, v in env_vars.items():
@@ -204,8 +206,8 @@ def setup_environment():
         classifier_code = '''"""
 Content Classifier — Detects video content type:
 - 'podcast': Spoken dialogue, multi-speaker interview -> uses Face Tracking Engine.
-- 'livestream': Fast-paced stream, gaming, IRL streamer -> uses 1:1 Square centered in 9:16 vertical canvas.
-- 'anime': Animation, fight scene, episode -> uses 1:1 Square centered in 9:16 vertical canvas.
+- 'livestream': Fast-paced stream, gaming, IRL streamer -> uses pure 9:16 vertical crop (1080x1920 full screen).
+- 'anime': Animation, fight scene, episode -> uses pure 9:16 vertical crop (1080x1920 full screen).
 """
 import os, re
 
@@ -437,11 +439,11 @@ def run_stream_clipping():
                     cmd = ["ffmpeg", "-y", "-i", downloaded, "-vf", "crop=ih*(9/16):ih,scale=1080:1920,setsar=1", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "copy", reframed_path]
                     subprocess.run(cmd, check=True)
             else:
-                # Livestream or Anime: Turn 16:9 into square 1:1 in 9:16 vertical canvas (1080x1920)
-                log(f"📺 {content_type.upper()} RULE: Turning 16:9 into 1:1 Square centered in 9:16 vertical canvas (no face tracking)...")
+                # Livestream or Anime: Pure 9:16 vertical crop (1080x1920 full screen, zero black bars)
+                log(f"📺 {content_type.upper()} RULE: Pure 9:16 vertical crop (1080x1920 full screen, zero black bars)...")
                 cmd = [
                     "ffmpeg", "-y", "-i", downloaded,
-                    "-filter_complex", "[0:v]crop=ih:ih:(iw-ih)/2:0,scale=1080:1080,pad=1080:1920:0:420:black,setsar=1[v]",
+                    "-filter_complex", "[0:v]crop=ih*(9/16):ih,scale=1080:1920,setsar=1[v]",
                     "-map", "[v]", "-map", "0:a?",
                     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
                     "-c:a", "copy",
@@ -455,21 +457,43 @@ def run_stream_clipping():
             # ── Burn Animated Pop Captions with Remotion ──────────────────────
             log("💬 Burning Remotion animated pop captions...")
             clip_words = [{"text": w.text, "start": w.start, "end": w.end} for w in transcript.words]
-            final_name = f"clip_{idx}_{clip.score}_{content_type}_captioned.mp4"
-            final_path = str(OUTPUT_DIR / final_name)
+            captioned_name = f"clip_{idx}_{clip.score}_{content_type}_captioned.mp4"
+            captioned_path = str(CACHE_DIR / captioned_name)
 
             rendered_out = caption_burner.burn_from_words(
                 video_path=reframed_path,
                 words=clip_words,
                 offset_sec=clip.start,
                 duration_sec=clip.end - clip.start,
-                output_path=final_path
+                output_path=captioned_path
             )
 
             if not rendered_out or not os.path.exists(rendered_out):
                 raise RuntimeError(f"Caption burning failed for clip {idx}")
 
-            on_clip_completed(idx, rendered_out, clip)
+            # ── Step 6: Emotion Background Music Selector & Mixer ─────────────
+            log("🎵 Detecting emotion & mixing trending TikTok background music...")
+            final_path = str(OUTPUT_DIR / f"clip_{idx}_{clip.score}_{content_type}_final.mp4")
+            final_deliverable = rendered_out
+            try:
+                from clipper.core.music_mixer import MusicMixer
+                mixer = MusicMixer(music_library="/tmp/music_library", video_vol=1.0, music_vol=0.25)
+                mixed_res = mixer.mix_by_clip(
+                    video_path=rendered_out,
+                    output_path=final_path,
+                    clip=clip,
+                    fade_in=0.5,
+                    fade_out=1.5
+                )
+                if mixed_res and os.path.exists(mixed_res) and os.path.getsize(mixed_res) > 1024:
+                    final_deliverable = mixed_res
+                    log(f"✅ Background music mixed successfully: {os.path.basename(mixed_res)}")
+                else:
+                    log("ℹ️ Music mixing returned empty, keeping captioned video")
+            except Exception as music_err:
+                log(f"⚠️ Music finder/mixer notice: {music_err} (continuing with captioned video)")
+
+            on_clip_completed(idx, final_deliverable, clip)
 
         elapsed = time.time() - start_time
         log(f"🎉 Pipeline finished in {elapsed:.1f}s! Generated {len(results)} clips.")

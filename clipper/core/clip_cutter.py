@@ -101,12 +101,11 @@ class ClipCutter:
         print(f"[CUTTER] Formatting rule applied: {content_type.upper()}")
 
         if content_type in ["livestream", "anime"]:
-            # Rule: Live stream or Anime -> 16:9 into square 1:1 centered in 9:16 vertical canvas (1080x1920)
-            pad_y = int((h - w) / 2)
+            # Rule: Live stream or Anime -> Pure 9:16 vertical crop (1080x1920 full screen, zero black bars)
             if is_pre_cut:
-                vf = f"[0:v]crop=ih:ih:(iw-ih)/2:0,scale={w}:{w},pad={w}:{h}:0:{pad_y}:black,setsar=1[v]"
+                vf = f"[0:v]crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
             else:
-                vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,crop=ih:ih:(iw-ih)/2:0,scale={w}:{w},pad={w}:{h}:0:{pad_y}:black,setsar=1[v]"
+                vf = f"[0:v]trim=start={start}:end={end},setpts=PTS-STARTPTS,crop=ih*(9/16):ih,scale={w}:{h},setsar=1[v]"
         elif add_blur_bg:
             if is_pre_cut:
                 vf = (
