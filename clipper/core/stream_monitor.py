@@ -211,7 +211,8 @@ class StreamMonitor:
                 blocks = page_html.split('data-post="')[1:]
                 for b in reversed(blocks):
                     post_id = b.split('"')[0]  # e.g. "durov/552"
-                    has_video = ("<video" in b or "tgme_widget_message_video" in b or "tgme_widget_message_document" in b)
+                    btn_m = re.search(r'href="(https://t\.me/[^"]+Bot\?start=[^"]+)"[^>]*>.*?dir="auto">([^<]+)<', b, re.DOTALL)
+                    has_video = ("<video" in b or "tgme_widget_message_video" in b or "tgme_widget_message_document" in b or btn_m is not None)
                     if not has_video:
                         continue
                     dur_m = re.search(r'tgme_widget_message_video_duration[^>]*>([^<]+)<', b)
@@ -224,9 +225,15 @@ class StreamMonitor:
                             dur_sec = float(parts[0] * 3600 + parts[1] * 60 + parts[2])
                     text_m = re.search(r'tgme_widget_message_text[^>]*>(.*?)</div>', b, re.DOTALL)
                     raw_text = re.sub(r'<[^>]+>', ' ', text_m.group(1)).strip() if text_m else ""
-                    clean_title = html_lib.unescape(re.sub(r'\s+', ' ', raw_text))[:80] or f"Telegram Episode #{post_id.split('/')[-1]}"
-                    vid_m = re.search(r'<video[^>]+src="([^"]+)"', b)
-                    media_url = vid_m.group(1) if vid_m else f"https://t.me/{post_id}"
+                    if btn_m:
+                        btn_url = btn_m.group(1)
+                        btn_label = html_lib.unescape(btn_m.group(2).strip())
+                        clean_title = btn_label
+                        media_url = btn_url
+                    else:
+                        clean_title = html_lib.unescape(re.sub(r'\s+', ' ', raw_text))[:80] or f"Telegram Episode #{post_id.split('/')[-1]}"
+                        vid_m = re.search(r'<video[^>]+src="([^"]+)"', b)
+                        media_url = vid_m.group(1) if vid_m else f"https://t.me/{post_id}"
                     completed.append({
                         "stream_id": post_id.replace("/", "_"),
                         "title": clean_title,
@@ -347,7 +354,8 @@ class StreamMonitor:
 
                 for b in reversed(blocks):
                     post_id = b.split('"')[0]
-                    has_video = ("<video" in b or "tgme_widget_message_video" in b or "tgme_widget_message_document" in b)
+                    btn_m = re.search(r'href="(https://t\.me/[^"]+Bot\?start=[^"]+)"[^>]*>.*?dir="auto">([^<]+)<', b, re.DOTALL)
+                    has_video = ("<video" in b or "tgme_widget_message_video" in b or "tgme_widget_message_document" in b or btn_m is not None)
                     if not has_video and len(blocks) > 3:
                         continue
 
