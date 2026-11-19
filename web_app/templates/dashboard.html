@@ -32,6 +32,14 @@
       <span class="led-pulse"></span>
       <span id="workerStatusBadge">WORKER DAEMON: ACTIVE 🟢 [QUEUE: CONNECTED]</span>
     </div>
+    <div style="background: #111; color: #38bdf8; padding: 6px 14px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(56, 189, 248, 0.4);" title="Cloud GPU Cluster: Lightning AI + Kaggle Tesla T4">
+      <span class="led-pulse" style="background: #38bdf8; box-shadow: 0 0 8px #38bdf8;"></span>
+      <span>CLOUD GPU CLUSTER: ENABLED ☁️ [{{ stats.cloud_workers_count | default(2) }} NODES CONFIGURED]</span>
+    </div>
+    <div style="background: #111; color: #f59e0b; padding: 6px 14px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(245, 158, 11, 0.4);" title="Home Residential SOCKS5 Proxy">
+      <span class="led-pulse" style="background: #f59e0b; box-shadow: 0 0 8px #f59e0b;"></span>
+      <span>RESIDENTIAL PROXY: SOCKS5://127.0.0.1:1080 🛡️</span>
+    </div>
     <button type="button" onclick="triggerAllEnginesNow()" class="btn-secondary" style="padding: 6px 16px; font-size: 0.72rem; cursor: pointer; border-radius: 4px; border: 1px solid var(--color-brand-black); background: #FAF9F6; font-weight: 700; color: #111;">
       ⚡ DISPATCH ALL 4 ENGINES
     </button>

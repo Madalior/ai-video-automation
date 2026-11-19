@@ -1,0 +1,2067 @@
+{
+  "projectId": "sunny_v2_gear5_onepiece_1071_49",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1497,
+  "vacuumStartSec": 24.42,
+  "dropSec": 26.92,
+  "bgmTrack": {
+    "src": "bgm/phonk.mp3",
+    "baseVolume": 0.88,
+    "duckedVolume": 0.22,
+    "beatFrames": [
+      808,
+      824,
+      840,
+      856,
+      872,
+      888,
+      904,
+      920,
+      936,
+      952,
+      968,
+      984,
+      1000,
+      1016,
+      1032,
+      1048,
+      1064,
+      1080,
+      1096,
+      1112,
+      1128,
+      1144,
+      1160,
+      1176,
+      1192,
+      1208,
+      1224,
+      1240,
+      1256,
+      1272,
+      1288,
+      1304,
+      1320,
+      1336,
+      1352,
+      1368,
+      1384,
+      1400,
+      1416,
+      1432,
+      1448,
+      1464,
+      1480,
+      1496
+    ],
+    "beatDropFrame": 808
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK_NAMI",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s00.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s00.wav",
+      "sourceStartMs": 275623.0,
+      "sourceEndMs": 280461.0,
+      "startFrame": 0,
+      "durationInFrames": 145,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.02
+        },
+        {
+          "clipOffsetMs": 4838.0,
+          "centerX": 960,
+          "zoom": 1.06
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_01",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s01.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s01.wav",
+      "sourceStartMs": 178484.0,
+      "sourceEndMs": 180319.0,
+      "startFrame": 145,
+      "durationInFrames": 55,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "flash_shake",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 1835.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 4838.0,
+          "compEndMs": 6673.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s02.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s02.wav",
+      "sourceStartMs": 180319.0,
+      "sourceEndMs": 180653.0,
+      "startFrame": 200,
+      "durationInFrames": 10,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 334.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 6673.0,
+          "compEndMs": 7007.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_03",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s03.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s03.wav",
+      "sourceStartMs": 180653.0,
+      "sourceEndMs": 181529.0,
+      "startFrame": 210,
+      "durationInFrames": 26,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 876.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 7007.0,
+          "compEndMs": 7883.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_04",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s04.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s04.wav",
+      "sourceStartMs": 181529.0,
+      "sourceEndMs": 184000.0,
+      "startFrame": 236,
+      "durationInFrames": 75,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 2471.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 7883.0,
+          "compEndMs": 8974.0,
+          "isKeyword": true
+        },
+        {
+          "word": "1...1...1",
+          "compStartMs": 8974.0,
+          "compEndMs": 10354.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_05",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s05.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s05.wav",
+      "sourceStartMs": 809489.0,
+      "sourceEndMs": 810407.0,
+      "startFrame": 311,
+      "durationInFrames": 27,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 918.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 11205.0,
+          "compEndMs": 11272.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_06",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s06.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s06.wav",
+      "sourceStartMs": 810407.0,
+      "sourceEndMs": 811825.0,
+      "startFrame": 338,
+      "durationInFrames": 43,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 1418.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 11272.0,
+          "compEndMs": 12690.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_07",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s07.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s07.wav",
+      "sourceStartMs": 811825.0,
+      "sourceEndMs": 812868.0,
+      "startFrame": 381,
+      "durationInFrames": 31,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 1043.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 12690.0,
+          "compEndMs": 13205.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_08",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s08.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s08.wav",
+      "sourceStartMs": 812868.0,
+      "sourceEndMs": 814286.0,
+      "startFrame": 412,
+      "durationInFrames": 43,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 1418.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_09",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s09.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s09.wav",
+      "sourceStartMs": 814286.0,
+      "sourceEndMs": 814536.0,
+      "startFrame": 455,
+      "durationInFrames": 7,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "AND",
+          "compStartMs": 15205.0,
+          "compEndMs": 15401.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_10",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s10.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s10.wav",
+      "sourceStartMs": 814536.0,
+      "sourceEndMs": 814703.0,
+      "startFrame": 462,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "AND",
+          "compStartMs": 15401.0,
+          "compEndMs": 15568.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_11",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s11.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s11.wav",
+      "sourceStartMs": 814703.0,
+      "sourceEndMs": 814870.0,
+      "startFrame": 467,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "AND",
+          "compStartMs": 15568.0,
+          "compEndMs": 15735.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_12",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s12.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s12.wav",
+      "sourceStartMs": 814870.0,
+      "sourceEndMs": 815245.0,
+      "startFrame": 472,
+      "durationInFrames": 11,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 375.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "AND",
+          "compStartMs": 15735.0,
+          "compEndMs": 16110.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_13",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s13.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s13.wav",
+      "sourceStartMs": 815245.0,
+      "sourceEndMs": 815412.0,
+      "startFrame": 483,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "AND",
+          "compStartMs": 16110.0,
+          "compEndMs": 16205.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GET",
+          "compStartMs": 16205.0,
+          "compEndMs": 16277.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_14",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s14.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s14.wav",
+      "sourceStartMs": 815412.0,
+      "sourceEndMs": 815829.0,
+      "startFrame": 488,
+      "durationInFrames": 13,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 417.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "GET",
+          "compStartMs": 16277.0,
+          "compEndMs": 16694.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_15",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s15.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s15.wav",
+      "sourceStartMs": 815829.0,
+      "sourceEndMs": 816330.0,
+      "startFrame": 501,
+      "durationInFrames": 15,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 501.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "GET",
+          "compStartMs": 16694.0,
+          "compEndMs": 17195.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_16",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s16.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s16.wav",
+      "sourceStartMs": 816330.0,
+      "sourceEndMs": 816538.0,
+      "startFrame": 516,
+      "durationInFrames": 6,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 208.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "GET",
+          "compStartMs": 17195.0,
+          "compEndMs": 17205.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IN",
+          "compStartMs": 17205.0,
+          "compEndMs": 17403.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_17",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s17.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s17.wav",
+      "sourceStartMs": 816538.0,
+      "sourceEndMs": 816705.0,
+      "startFrame": 522,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "IN",
+          "compStartMs": 17403.0,
+          "compEndMs": 17570.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_18",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s18.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s18.wav",
+      "sourceStartMs": 816705.0,
+      "sourceEndMs": 816872.0,
+      "startFrame": 527,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "IN",
+          "compStartMs": 17570.0,
+          "compEndMs": 17737.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_19",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s19.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s19.wav",
+      "sourceStartMs": 816872.0,
+      "sourceEndMs": 817914.0,
+      "startFrame": 532,
+      "durationInFrames": 31,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 1042.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "IN",
+          "compStartMs": 17737.0,
+          "compEndMs": 18205.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_20",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s20.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s20.wav",
+      "sourceStartMs": 817914.0,
+      "sourceEndMs": 818165.0,
+      "startFrame": 563,
+      "durationInFrames": 8,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 251.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_21",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s21.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s21.wav",
+      "sourceStartMs": 818165.0,
+      "sourceEndMs": 818665.0,
+      "startFrame": 571,
+      "durationInFrames": 15,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 500.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_22",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s22.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s22.wav",
+      "sourceStartMs": 818665.0,
+      "sourceEndMs": 818832.0,
+      "startFrame": 586,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_23",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s23.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s23.wav",
+      "sourceStartMs": 818832.0,
+      "sourceEndMs": 819333.0,
+      "startFrame": 591,
+      "durationInFrames": 15,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 501.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_24",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s24.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s24.wav",
+      "sourceStartMs": 819333.0,
+      "sourceEndMs": 819541.0,
+      "startFrame": 606,
+      "durationInFrames": 6,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 208.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_25",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s25.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s25.wav",
+      "sourceStartMs": 819541.0,
+      "sourceEndMs": 819708.0,
+      "startFrame": 612,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_26",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s26.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s26.wav",
+      "sourceStartMs": 819708.0,
+      "sourceEndMs": 819875.0,
+      "startFrame": 617,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_27",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s27.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s27.wav",
+      "sourceStartMs": 819875.0,
+      "sourceEndMs": 820125.0,
+      "startFrame": 622,
+      "durationInFrames": 8,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_28",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s28.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s28.wav",
+      "sourceStartMs": 820125.0,
+      "sourceEndMs": 820375.0,
+      "startFrame": 630,
+      "durationInFrames": 7,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_29",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s29.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s29.wav",
+      "sourceStartMs": 820375.0,
+      "sourceEndMs": 820542.0,
+      "startFrame": 637,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_30",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s30.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s30.wav",
+      "sourceStartMs": 820542.0,
+      "sourceEndMs": 821418.0,
+      "startFrame": 642,
+      "durationInFrames": 26,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 876.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_31",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s31.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s31.wav",
+      "sourceStartMs": 821418.0,
+      "sourceEndMs": 822377.0,
+      "startFrame": 668,
+      "durationInFrames": 29,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 959.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_32",
+      "act": "ELEVATION",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s32.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s32.wav",
+      "sourceStartMs": 822377.0,
+      "sourceEndMs": 822669.0,
+      "startFrame": 697,
+      "durationInFrames": 9,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 292.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_33",
+      "act": "SACRED_VACUUM",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s33.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s33.wav",
+      "sourceStartMs": 822669.0,
+      "sourceEndMs": 825672.0,
+      "startFrame": 706,
+      "durationInFrames": 90,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "none",
+      "stageMode": "1:1_push_1.18x",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.18
+        },
+        {
+          "clipOffsetMs": 3003.0,
+          "centerX": 960,
+          "zoom": 1.22
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_34",
+      "act": "SACRED_VACUUM",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s34.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s34.wav",
+      "sourceStartMs": 825672.0,
+      "sourceEndMs": 826048.0,
+      "startFrame": 796,
+      "durationInFrames": 11,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "none",
+      "stageMode": "1:1_push_1.18x",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.18
+        },
+        {
+          "clipOffsetMs": 376.0,
+          "centerX": 960,
+          "zoom": 1.22
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_35",
+      "act": "CLIMAX_DROP",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s35.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s35.wav",
+      "sourceStartMs": 826000.0,
+      "sourceEndMs": 826173.0,
+      "startFrame": 807,
+      "durationInFrames": 6,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "white_flash_2frame",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 173.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_36",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s36.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s36.wav",
+      "sourceStartMs": 826173.0,
+      "sourceEndMs": 826548.0,
+      "startFrame": 813,
+      "durationInFrames": 11,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 375.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_37",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s37.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s37.wav",
+      "sourceStartMs": 826548.0,
+      "sourceEndMs": 826923.0,
+      "startFrame": 824,
+      "durationInFrames": 11,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 375.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_38",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s38.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s38.wav",
+      "sourceStartMs": 826923.0,
+      "sourceEndMs": 827758.0,
+      "startFrame": 835,
+      "durationInFrames": 25,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 835.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_39",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s39.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s39.wav",
+      "sourceStartMs": 827758.0,
+      "sourceEndMs": 828216.0,
+      "startFrame": 860,
+      "durationInFrames": 14,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 458.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_40",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s40.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s40.wav",
+      "sourceStartMs": 828216.0,
+      "sourceEndMs": 829885.0,
+      "startFrame": 874,
+      "durationInFrames": 50,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 1669.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_41",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s41.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s41.wav",
+      "sourceStartMs": 829885.0,
+      "sourceEndMs": 830177.0,
+      "startFrame": 924,
+      "durationInFrames": 9,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 292.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_42",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s42.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s42.wav",
+      "sourceStartMs": 830177.0,
+      "sourceEndMs": 833180.0,
+      "startFrame": 933,
+      "durationInFrames": 90,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 3003.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_43",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s43.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s43.wav",
+      "sourceStartMs": 833180.0,
+      "sourceEndMs": 836725.0,
+      "startFrame": 1023,
+      "durationInFrames": 106,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 3545.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_44",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s44.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s44.wav",
+      "sourceStartMs": 836725.0,
+      "sourceEndMs": 836892.0,
+      "startFrame": 1129,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_45",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s45.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s45.wav",
+      "sourceStartMs": 836892.0,
+      "sourceEndMs": 837225.0,
+      "startFrame": 1134,
+      "durationInFrames": 10,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 333.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_46",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s46.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s46.wav",
+      "sourceStartMs": 837225.0,
+      "sourceEndMs": 837392.0,
+      "startFrame": 1144,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 38253.0,
+          "compEndMs": 38305.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_47",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s47.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s47.wav",
+      "sourceStartMs": 837392.0,
+      "sourceEndMs": 837559.0,
+      "startFrame": 1149,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 38305.0,
+          "compEndMs": 38472.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_48",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s48.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s48.wav",
+      "sourceStartMs": 837559.0,
+      "sourceEndMs": 837726.0,
+      "startFrame": 1154,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 38472.0,
+          "compEndMs": 38639.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_49",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s49.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s49.wav",
+      "sourceStartMs": 837726.0,
+      "sourceEndMs": 837976.0,
+      "startFrame": 1159,
+      "durationInFrames": 8,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 38639.0,
+          "compEndMs": 38889.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_50",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s50.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s50.wav",
+      "sourceStartMs": 837976.0,
+      "sourceEndMs": 838226.0,
+      "startFrame": 1167,
+      "durationInFrames": 7,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 38889.0,
+          "compEndMs": 39139.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_51",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s51.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s51.wav",
+      "sourceStartMs": 838226.0,
+      "sourceEndMs": 838393.0,
+      "startFrame": 1174,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 39139.0,
+          "compEndMs": 39306.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_52",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s52.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s52.wav",
+      "sourceStartMs": 838393.0,
+      "sourceEndMs": 838643.0,
+      "startFrame": 1179,
+      "durationInFrames": 8,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 250.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 39306.0,
+          "compEndMs": 39556.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_53",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s53.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s53.wav",
+      "sourceStartMs": 838643.0,
+      "sourceEndMs": 838810.0,
+      "startFrame": 1187,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 39556.0,
+          "compEndMs": 39723.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_54",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s54.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s54.wav",
+      "sourceStartMs": 838810.0,
+      "sourceEndMs": 840520.0,
+      "startFrame": 1192,
+      "durationInFrames": 51,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 1710.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 39723.0,
+          "compEndMs": 41433.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_55",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s55.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s55.wav",
+      "sourceStartMs": 840520.0,
+      "sourceEndMs": 840729.0,
+      "startFrame": 1243,
+      "durationInFrames": 6,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 209.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 41433.0,
+          "compEndMs": 41642.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_56",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s56.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s56.wav",
+      "sourceStartMs": 840729.0,
+      "sourceEndMs": 841229.0,
+      "startFrame": 1249,
+      "durationInFrames": 15,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 500.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 41642.0,
+          "compEndMs": 42142.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_57",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s57.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s57.wav",
+      "sourceStartMs": 841229.0,
+      "sourceEndMs": 841396.0,
+      "startFrame": 1264,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 42142.0,
+          "compEndMs": 42309.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_58",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s58.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s58.wav",
+      "sourceStartMs": 841396.0,
+      "sourceEndMs": 841563.0,
+      "startFrame": 1269,
+      "durationInFrames": 5,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 167.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 42309.0,
+          "compEndMs": 42476.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_59",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s59.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s59.wav",
+      "sourceStartMs": 841563.0,
+      "sourceEndMs": 843940.0,
+      "startFrame": 1274,
+      "durationInFrames": 72,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 2377.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 42476.0,
+          "compEndMs": 44249.0,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 44249.0,
+          "compEndMs": 44853.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_60",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s60.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s60.wav",
+      "sourceStartMs": 843940.0,
+      "sourceEndMs": 846151.0,
+      "startFrame": 1346,
+      "durationInFrames": 66,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 2211.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 44853.0,
+          "compEndMs": 47064.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_61",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s61.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s61.wav",
+      "sourceStartMs": 846151.0,
+      "sourceEndMs": 847110.0,
+      "startFrame": 1412,
+      "durationInFrames": 29,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 959.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 47064.0,
+          "compEndMs": 48023.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_62",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s62.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s62.wav",
+      "sourceStartMs": 847110.0,
+      "sourceEndMs": 848195.0,
+      "startFrame": 1441,
+      "durationInFrames": 32,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 1085.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 48023.0,
+          "compEndMs": 49108.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_63",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s63.mp4",
+      "vocalStemSrc": "generated/sunny_v2_gear5_onepiece_1071_49_s63.wav",
+      "sourceStartMs": 848195.0,
+      "sourceEndMs": 849000.0,
+      "startFrame": 1473,
+      "durationInFrames": 24,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 805.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 49108.0,
+          "compEndMs": 49913.0,
+          "isKeyword": false
+        }
+      ]
+    }
+  ]
+}

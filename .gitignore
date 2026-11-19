@@ -64,8 +64,34 @@ youtube_tokens/
 *.mov
 *.mkv
 *.webm
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.aac
 *.tmp
 *.temp
+
+# Binary / large assets (fonts, models, images)
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.pt
+*.pth
+*.onnx
+*.h5
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.ico
+*.svg
+*.webp
+*.db
+*.db-journal
+*.db.local_bak
 temp/
 clipper/remotion/detail_*.png
 clipper/remotion/ref_frame_*.png
@@ -108,6 +134,13 @@ whop_*.py
 antigravity_optimizer*.py
 *.bat
 
+# Test audio & temp assets
+test_*.wav
+input/
+temp_pull/
+telegram_anime_session.session
+*.session
+
 # Sensitive Configuration
 .env
 .env.local
@@ -121,4 +154,4 @@ client_secrets.json
 !package.json
 !package-lock.json
 !requirements.txt
-!yolov8n-face.pt
+# !yolov8n-face.pt  # excluded - too large for git

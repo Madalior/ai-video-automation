@@ -1,0 +1,352 @@
+{
+  "projectId": "gear5_emotional_master",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1785,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.85,
+    "duckedVolume": 0.25,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224,
+      1242,
+      1260,
+      1278,
+      1296,
+      1314,
+      1332,
+      1350,
+      1368,
+      1386,
+      1404,
+      1422,
+      1440,
+      1458,
+      1476,
+      1494,
+      1512,
+      1530,
+      1548,
+      1566,
+      1584,
+      1602,
+      1620,
+      1638,
+      1656,
+      1674,
+      1692,
+      1710,
+      1728,
+      1746,
+      1764,
+      1782
+    ],
+    "beatDropFrame": 360
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK",
+      "videoSrc": "generated/gear5_emotional_master_s00.mp4",
+      "vocalStemSrc": "generated/gear5_emotional_master_s00.wav",
+      "sourceStartMs": 136000.0,
+      "sourceEndMs": 143000.0,
+      "startFrame": 0,
+      "durationInFrames": 210,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 7000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "I",
+          "compStartMs": 934.0,
+          "compEndMs": 1394.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 1394.0,
+          "compEndMs": 1854.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HEAR",
+          "compStartMs": 1854.0,
+          "compEndMs": 2314.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THE",
+          "compStartMs": 2314.0,
+          "compEndMs": 2774.0,
+          "isKeyword": false
+        },
+        {
+          "word": "DRUMS",
+          "compStartMs": 2774.0,
+          "compEndMs": 3234.0,
+          "isKeyword": false
+        },
+        {
+          "word": "OF",
+          "compStartMs": 3234.0,
+          "compEndMs": 3694.0,
+          "isKeyword": false
+        },
+        {
+          "word": "LIBERATION",
+          "compStartMs": 3694.0,
+          "compEndMs": 4154.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_01",
+      "act": "CONFLICT",
+      "videoSrc": "generated/gear5_emotional_master_s01.mp4",
+      "vocalStemSrc": "generated/gear5_emotional_master_s01.wav",
+      "sourceStartMs": 792000.0,
+      "sourceEndMs": 825000.0,
+      "startFrame": 210,
+      "durationInFrames": 990,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "subtle_zoom",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 33000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "CAN",
+          "compStartMs": 7000.0,
+          "compEndMs": 7141.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FIGHT",
+          "compStartMs": 7141.0,
+          "compEndMs": 7497.0,
+          "isKeyword": false
+        },
+        {
+          "word": "A",
+          "compStartMs": 7497.0,
+          "compEndMs": 7854.0,
+          "isKeyword": false
+        },
+        {
+          "word": "LITTLE",
+          "compStartMs": 7854.0,
+          "compEndMs": 8211.0,
+          "isKeyword": true
+        },
+        {
+          "word": "BIT",
+          "compStartMs": 8211.0,
+          "compEndMs": 8567.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MORE",
+          "compStartMs": 8567.0,
+          "compEndMs": 8924.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 9974.0,
+          "compEndMs": 10869.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HEARTBEAT",
+          "compStartMs": 10869.0,
+          "compEndMs": 11764.0,
+          "isKeyword": true
+        },
+        {
+          "word": "SOUNDS",
+          "compStartMs": 11764.0,
+          "compEndMs": 12659.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FUNNY",
+          "compStartMs": 12659.0,
+          "compEndMs": 13554.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 19144.0,
+          "compEndMs": 20259.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 20259.0,
+          "compEndMs": 21374.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 21374.0,
+          "compEndMs": 22489.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEAK",
+          "compStartMs": 22489.0,
+          "compEndMs": 23604.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 25654.0,
+          "compEndMs": 26001.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 26001.0,
+          "compEndMs": 26347.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 26347.0,
+          "compEndMs": 26694.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GEAR",
+          "compStartMs": 28404.0,
+          "compEndMs": 29614.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FIVE",
+          "compStartMs": 29614.0,
+          "compEndMs": 30824.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "CLIMAX",
+      "videoSrc": "generated/gear5_emotional_master_s02.mp4",
+      "vocalStemSrc": "generated/gear5_emotional_master_s02.wav",
+      "sourceStartMs": 825500.0,
+      "sourceEndMs": 845000.0,
+      "startFrame": 1200,
+      "durationInFrames": 585,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 19500.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": []
+    }
+  ]
+}

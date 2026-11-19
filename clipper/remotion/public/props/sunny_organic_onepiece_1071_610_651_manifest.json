@@ -1,0 +1,586 @@
+{
+  "projectId": "sunny_organic_onepiece_1071_610_651",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1235,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.85,
+    "duckedVolume": 0.25,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224
+    ],
+    "beatDropFrame": 360
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK",
+      "videoSrc": "generated/sunny_organic_onepiece_1071_610_651_s00.mp4",
+      "vocalStemSrc": "generated/sunny_organic_onepiece_1071_610_651_s00.wav",
+      "sourceStartMs": 610190.0,
+      "sourceEndMs": 617190.0,
+      "startFrame": 0,
+      "durationInFrames": 210,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 7000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "WHAT'S",
+          "compStartMs": 0.0,
+          "compEndMs": 500.0,
+          "isKeyword": true
+        },
+        {
+          "word": "THE",
+          "compStartMs": 500.0,
+          "compEndMs": 1000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MATTER",
+          "compStartMs": 1000.0,
+          "compEndMs": 1500.0,
+          "isKeyword": true
+        },
+        {
+          "word": "HIYORI",
+          "compStartMs": 1500.0,
+          "compEndMs": 2000.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FATHER",
+          "compStartMs": 2000.0,
+          "compEndMs": 2516.0,
+          "isKeyword": true
+        },
+        {
+          "word": "ARE",
+          "compStartMs": 2516.0,
+          "compEndMs": 3032.0,
+          "isKeyword": false
+        },
+        {
+          "word": "YOU",
+          "compStartMs": 3032.0,
+          "compEndMs": 3548.0,
+          "isKeyword": false
+        },
+        {
+          "word": "OKAY",
+          "compStartMs": 3548.0,
+          "compEndMs": 4064.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WITH",
+          "compStartMs": 4064.0,
+          "compEndMs": 4580.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEOPLE",
+          "compStartMs": 4580.0,
+          "compEndMs": 5096.0,
+          "isKeyword": true
+        },
+        {
+          "word": "TALKING",
+          "compStartMs": 5096.0,
+          "compEndMs": 5612.0,
+          "isKeyword": true
+        },
+        {
+          "word": "BAD",
+          "compStartMs": 5612.0,
+          "compEndMs": 6128.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ABOUT",
+          "compStartMs": 6128.0,
+          "compEndMs": 6644.0,
+          "isKeyword": false
+        },
+        {
+          "word": "YOU",
+          "compStartMs": 6644.0,
+          "compEndMs": 7000.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_01",
+      "act": "CONFLICT",
+      "videoSrc": "generated/sunny_organic_onepiece_1071_610_651_s01.mp4",
+      "vocalStemSrc": "generated/sunny_organic_onepiece_1071_610_651_s01.wav",
+      "sourceStartMs": 617190.0,
+      "sourceEndMs": 631190.0,
+      "startFrame": 210,
+      "durationInFrames": 420,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "subtle_zoom",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 14000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "YOU",
+          "compStartMs": 7000.0,
+          "compEndMs": 7160.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 7160.0,
+          "compEndMs": 7467.0,
+          "isKeyword": false
+        },
+        {
+          "word": "DOESN'T",
+          "compStartMs": 7467.0,
+          "compEndMs": 7773.0,
+          "isKeyword": true
+        },
+        {
+          "word": "BOTHER",
+          "compStartMs": 7773.0,
+          "compEndMs": 8080.0,
+          "isKeyword": true
+        },
+        {
+          "word": "ME",
+          "compStartMs": 8080.0,
+          "compEndMs": 8387.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ONE",
+          "compStartMs": 8387.0,
+          "compEndMs": 8693.0,
+          "isKeyword": false
+        },
+        {
+          "word": "BIT",
+          "compStartMs": 8693.0,
+          "compEndMs": 9000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WHY",
+          "compStartMs": 9000.0,
+          "compEndMs": 9500.0,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 9500.0,
+          "compEndMs": 10000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "BECAUSE",
+          "compStartMs": 10000.0,
+          "compEndMs": 10500.0,
+          "isKeyword": true
+        },
+        {
+          "word": "I",
+          "compStartMs": 10500.0,
+          "compEndMs": 11000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HAVE",
+          "compStartMs": 11000.0,
+          "compEndMs": 11500.0,
+          "isKeyword": false
+        },
+        {
+          "word": "YOU",
+          "compStartMs": 11500.0,
+          "compEndMs": 12000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 12000.0,
+          "compEndMs": 12500.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FAMILY",
+          "compStartMs": 12500.0,
+          "compEndMs": 13000.0,
+          "isKeyword": true
+        },
+        {
+          "word": "REALLY",
+          "compStartMs": 13000.0,
+          "compEndMs": 13444.0,
+          "isKeyword": true
+        },
+        {
+          "word": "THEN",
+          "compStartMs": 13444.0,
+          "compEndMs": 13889.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I",
+          "compStartMs": 13889.0,
+          "compEndMs": 14333.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WANT",
+          "compStartMs": 14333.0,
+          "compEndMs": 14778.0,
+          "isKeyword": false
+        },
+        {
+          "word": "TO",
+          "compStartMs": 14778.0,
+          "compEndMs": 15222.0,
+          "isKeyword": false
+        },
+        {
+          "word": "STAY",
+          "compStartMs": 15222.0,
+          "compEndMs": 15667.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WITH",
+          "compStartMs": 15667.0,
+          "compEndMs": 16111.0,
+          "isKeyword": false
+        },
+        {
+          "word": "YOU",
+          "compStartMs": 16111.0,
+          "compEndMs": 16555.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FOREVER",
+          "compStartMs": 16555.0,
+          "compEndMs": 17000.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "CLIMAX",
+      "videoSrc": "generated/sunny_organic_onepiece_1071_610_651_s02.mp4",
+      "vocalStemSrc": "generated/sunny_organic_onepiece_1071_610_651_s02.wav",
+      "sourceStartMs": 631190.0,
+      "sourceEndMs": 651350.0,
+      "startFrame": 630,
+      "durationInFrames": 605,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 20160.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "YOU",
+          "compStartMs": 21000.0,
+          "compEndMs": 21385.0,
+          "isKeyword": false
+        },
+        {
+          "word": "KNOW",
+          "compStartMs": 21385.0,
+          "compEndMs": 21769.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WHAT",
+          "compStartMs": 21769.0,
+          "compEndMs": 22154.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THAT",
+          "compStartMs": 22154.0,
+          "compEndMs": 22538.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ODIN",
+          "compStartMs": 22538.0,
+          "compEndMs": 22923.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WAS",
+          "compStartMs": 22923.0,
+          "compEndMs": 23308.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ONE",
+          "compStartMs": 23308.0,
+          "compEndMs": 23692.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HELL",
+          "compStartMs": 23692.0,
+          "compEndMs": 24077.0,
+          "isKeyword": false
+        },
+        {
+          "word": "OF",
+          "compStartMs": 24077.0,
+          "compEndMs": 24461.0,
+          "isKeyword": false
+        },
+        {
+          "word": "A",
+          "compStartMs": 24461.0,
+          "compEndMs": 24846.0,
+          "isKeyword": false
+        },
+        {
+          "word": "SAMURAI",
+          "compStartMs": 24846.0,
+          "compEndMs": 25231.0,
+          "isKeyword": true
+        },
+        {
+          "word": "WASN'T",
+          "compStartMs": 25231.0,
+          "compEndMs": 25615.0,
+          "isKeyword": true
+        },
+        {
+          "word": "HE",
+          "compStartMs": 25615.0,
+          "compEndMs": 26000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "AS",
+          "compStartMs": 26000.0,
+          "compEndMs": 26385.0,
+          "isKeyword": false
+        },
+        {
+          "word": "SHOGUN",
+          "compStartMs": 26385.0,
+          "compEndMs": 26769.0,
+          "isKeyword": true
+        },
+        {
+          "word": "I",
+          "compStartMs": 26769.0,
+          "compEndMs": 27154.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 27154.0,
+          "compEndMs": 27538.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GIVE",
+          "compStartMs": 27538.0,
+          "compEndMs": 27923.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HIM",
+          "compStartMs": 27923.0,
+          "compEndMs": 28308.0,
+          "isKeyword": false
+        },
+        {
+          "word": "A",
+          "compStartMs": 28308.0,
+          "compEndMs": 28692.0,
+          "isKeyword": false
+        },
+        {
+          "word": "POSTHUMOUS",
+          "compStartMs": 28692.0,
+          "compEndMs": 29077.0,
+          "isKeyword": true
+        },
+        {
+          "word": "AWARD",
+          "compStartMs": 29077.0,
+          "compEndMs": 29461.0,
+          "isKeyword": false
+        },
+        {
+          "word": "OR",
+          "compStartMs": 29461.0,
+          "compEndMs": 29846.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PERHAPS",
+          "compStartMs": 29846.0,
+          "compEndMs": 30231.0,
+          "isKeyword": true
+        },
+        {
+          "word": "A",
+          "compStartMs": 30231.0,
+          "compEndMs": 30615.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MONUMENT",
+          "compStartMs": 30615.0,
+          "compEndMs": 31000.0,
+          "isKeyword": true
+        },
+        {
+          "word": "I'M",
+          "compStartMs": 31000.0,
+          "compEndMs": 32693.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THE",
+          "compStartMs": 32693.0,
+          "compEndMs": 34387.0,
+          "isKeyword": false
+        },
+        {
+          "word": "SHOGUN'S",
+          "compStartMs": 34387.0,
+          "compEndMs": 36080.0,
+          "isKeyword": true
+        },
+        {
+          "word": "DAUGHTER",
+          "compStartMs": 36080.0,
+          "compEndMs": 37773.0,
+          "isKeyword": true
+        },
+        {
+          "word": "KOZUKI",
+          "compStartMs": 37773.0,
+          "compEndMs": 39467.0,
+          "isKeyword": true
+        },
+        {
+          "word": "HIYORI",
+          "compStartMs": 39467.0,
+          "compEndMs": 41160.0,
+          "isKeyword": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "projectId": "soulful_gear5_montagem_kuro",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1043,
+  "vacuumStartSec": 13.62,
+  "dropSec": 15.62,
+  "bgmTrack": {
+    "src": "bgm/montagem_kuro.mp3",
+    "baseVolume": 0.88,
+    "duckedVolume": 0.22,
+    "beatFrames": [
+      480,
+      538,
+      596,
+      653,
+      711,
+      768,
+      826,
+      883,
+      941,
+      998,
+      1057,
+      1114,
+      1172,
+      1229,
+      1287,
+      1344,
+      1402,
+      1459,
+      1524,
+      1582,
+      1640,
+      1697,
+      1755,
+      1813,
+      1870,
+      1932,
+      1992,
+      2051,
+      2115,
+      2172,
+      2230,
+      2288,
+      2345,
+      2403,
+      2460,
+      2518,
+      2575,
+      2633,
+      2690,
+      2754,
+      2814,
+      2871,
+      2929,
+      2986,
+      3044,
+      3101,
+      3159,
+      3217,
+      3274,
+      3332,
+      3389,
+      3447
+    ],
+    "beatDropFrame": 469
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK_NAMI",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s00.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s00.wav",
+      "sourceStartMs": 276450.0,
+      "sourceEndMs": 281250.0,
+      "startFrame": 0,
+      "durationInFrames": 144,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.02
+        },
+        {
+          "clipOffsetMs": 4800.0,
+          "centerX": 960,
+          "zoom": 1.06
+        }
+      ],
+      "words": [
+        {
+          "word": "HE'S",
+          "compStartMs": 50.0,
+          "compEndMs": 1350.0,
+          "isKeyword": false
+        },
+        {
+          "word": "STILL",
+          "compStartMs": 1350.0,
+          "compEndMs": 2150.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ALIVE!",
+          "compStartMs": 2150.0,
+          "compEndMs": 2950.0,
+          "isKeyword": true
+        },
+        {
+          "word": "LUFFY'S",
+          "compStartMs": 2950.0,
+          "compEndMs": 3750.0,
+          "isKeyword": true
+        },
+        {
+          "word": "NOT DEAD!",
+          "compStartMs": 3750.0,
+          "compEndMs": 4750.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_01",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s01.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s01.wav",
+      "sourceStartMs": 178180.0,
+      "sourceEndMs": 182500.0,
+      "startFrame": 144,
+      "durationInFrames": 130,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "flash_shake",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 4320.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "JOYBOY...",
+          "compStartMs": 4820.0,
+          "compEndMs": 6420.0,
+          "isKeyword": true
+        },
+        {
+          "word": "HAS RETURNED!",
+          "compStartMs": 6820.0,
+          "compEndMs": 8820.0,
+          "isKeyword": true
+        },
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 4800.0,
+          "compEndMs": 9120.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "ELEVATION",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s02.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s02.wav",
+      "sourceStartMs": 810000.0,
+      "sourceEndMs": 814500.0,
+      "startFrame": 274,
+      "durationInFrames": 135,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 4500.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "THIS",
+          "compStartMs": 9120.0,
+          "compEndMs": 10620.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 10620.0,
+          "compEndMs": 11620.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT!",
+          "compStartMs": 11620.0,
+          "compEndMs": 12520.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GEAR FIVE!",
+          "compStartMs": 12520.0,
+          "compEndMs": 13620.0,
+          "isKeyword": true
+        },
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 9460.0,
+          "compEndMs": 11460.0,
+          "isKeyword": true
+        },
+        {
+          "word": "AND",
+          "compStartMs": 13460.0,
+          "compEndMs": 13620.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_03",
+      "act": "SACRED_VACUUM",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s03.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s03.wav",
+      "sourceStartMs": 824000.0,
+      "sourceEndMs": 826000.0,
+      "startFrame": 409,
+      "durationInFrames": 60,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "none",
+      "stageMode": "1:1_push_1.18x",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.2
+        },
+        {
+          "clipOffsetMs": 2000.0,
+          "centerX": 960,
+          "zoom": 1.24
+        }
+      ],
+      "words": [
+        {
+          "word": "AHAHAHA!",
+          "compStartMs": 13820.0,
+          "compEndMs": 15420.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_04",
+      "act": "CLIMAX_DROP",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s04.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s04.wav",
+      "sourceStartMs": 826050.0,
+      "sourceEndMs": 828200.0,
+      "startFrame": 469,
+      "durationInFrames": 64,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "white_flash_2frame",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 2150.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "DRUMS OF LIBERATION!",
+          "compStartMs": 15770.0,
+          "compEndMs": 17570.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_05",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s05.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s05.wav",
+      "sourceStartMs": 830180.0,
+      "sourceEndMs": 833180.0,
+      "startFrame": 533,
+      "durationInFrames": 90,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 3000.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "FREEDOM!",
+          "compStartMs": 18090.0,
+          "compEndMs": 20590.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_06",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s06.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s06.wav",
+      "sourceStartMs": 833180.0,
+      "sourceEndMs": 836720.0,
+      "startFrame": 623,
+      "durationInFrames": 106,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 3540.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_07",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s07.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s07.wav",
+      "sourceStartMs": 837500.0,
+      "sourceEndMs": 840520.0,
+      "startFrame": 729,
+      "durationInFrames": 91,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "rgb_chromatic_pulse",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.1
+        },
+        {
+          "clipOffsetMs": 3020.0,
+          "centerX": 960,
+          "zoom": 1.1400000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 24310.0,
+          "compEndMs": 27330.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_08",
+      "act": "CLIMAX_MOON",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s08.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s08.wav",
+      "sourceStartMs": 841560.0,
+      "sourceEndMs": 844500.0,
+      "startFrame": 820,
+      "durationInFrames": 88,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "flash_shake",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.15
+        },
+        {
+          "clipOffsetMs": 2940.0,
+          "centerX": 960,
+          "zoom": 1.19
+        }
+      ],
+      "words": [
+        {
+          "word": "JOYBOY!",
+          "compStartMs": 27370.0,
+          "compEndMs": 30270.0,
+          "isKeyword": true
+        },
+        {
+          "word": "I'M",
+          "compStartMs": 27330.0,
+          "compEndMs": 29106.0,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 29106.0,
+          "compEndMs": 30270.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_09",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s09.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s09.wav",
+      "sourceStartMs": 844500.0,
+      "sourceEndMs": 847110.0,
+      "startFrame": 908,
+      "durationInFrames": 78,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "scale_bounce_1.12x",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.08
+        },
+        {
+          "clipOffsetMs": 2610.0,
+          "centerX": 960,
+          "zoom": 1.12
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 30270.0,
+          "compEndMs": 32880.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_10",
+      "act": "CLIMAX_SAKUGA",
+      "videoSrc": "generated/soulful_gear5_montagem_kuro_s10.mp4",
+      "vocalStemSrc": "generated/soulful_gear5_montagem_kuro_s10.wav",
+      "sourceStartMs": 847110.0,
+      "sourceEndMs": 849000.0,
+      "startFrame": 986,
+      "durationInFrames": 57,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 1890.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "NOT",
+          "compStartMs": 32880.0,
+          "compEndMs": 34770.0,
+          "isKeyword": false
+        }
+      ]
+    }
+  ]
+}

@@ -258,6 +258,28 @@ docker compose logs -f
 
 ---
 
+## ⚓ THOUSAND SUNNY™ — Anime Hype Engine (`thousand_sunny/luffy.py`)
+
+The **Anime Hype Engine** (`thousand_sunny/luffy.py`) is the dedicated, single-command orchestrator for producing viral short-form anime edits. It reproduces the exact multimodal pipeline that produced the `1015_cold_walk_experience_masterpiece.mp4`:
+
+### Key Capabilities:
+- **Multimodal Telemetry Sniping:** Aligns editorial cuts with Whisper word-level speech boundaries and FFmpeg scene transitions (`gt(scene,0.25)`).
+- **LLM Music Directing:** Delegates song selection and "where-to-where" segment placement directly to the LLM's world knowledge of musical composition (e.g. Ludovico Einaudi's *Experience* from `77.70s` to `146.30s`), ensuring the orchestral drop aligns frame-accurately with the visual impact (`43.10s`).
+- **Forward Chronological Montage (Option 1):** Slices and concatenates 8 narrative shots (Kaido's Dare $\to$ Cold Walk $\to$ Kin'emon's Oath $\to$ Kaido's Roar $\to$ Red Roc Sakuga $\to$ Crater Aftermath $\to$ Pirate King Declaration) preserving dramatic tension without backwards jumps.
+- **Acoustic Pre-Drop Silence Vacuum:** Injects a 0.3s digital silence vacuum ($-40\text{ dB}$) right before punch impact, followed by a $+4\text{ dB}$ crescendo boost with `normalize=0` to preserve cinematic loudness (RMS $\ge 0.250$).
+- **Radiant Gold 2-Sword Kinetic Subtitles:** Generates floating ASS subtitles (`&H0032B2FA&` / `&H00D7FF&`) with word-level highlight animations avoiding mobile UI occlusion.
+
+### CLI Usage:
+```bash
+# Run the complete Anime Hype pipeline with default cached telemetry:
+.venv\Scripts\python.exe -m thousand_sunny.luffy --video input/onepiece_1015.mp4 --bgm input/experience_track.mp3 --output output/1015_cold_walk_experience_masterpiece.mp4 --use-cache
+
+# Run with 9:16 vertical mobile aspect ratio:
+.venv\Scripts\python.exe -m thousand_sunny.luffy --video input/onepiece_1015.mp4 --bgm input/experience_track.mp3 --output output/1015_vertical_masterpiece.mp4 --aspect 9:16
+```
+
+---
+
 ## 🧪 Testing & Verification
 
 Run the built-in test suite to verify pipeline subsystems:

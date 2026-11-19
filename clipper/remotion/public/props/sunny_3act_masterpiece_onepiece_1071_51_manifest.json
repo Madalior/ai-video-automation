@@ -1,0 +1,298 @@
+{
+  "projectId": "sunny_3act_masterpiece_onepiece_1071_51",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1550,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.85,
+    "duckedVolume": 0.25,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224,
+      1242,
+      1260,
+      1278,
+      1296,
+      1314,
+      1332,
+      1350,
+      1368,
+      1386,
+      1404,
+      1422,
+      1440,
+      1458,
+      1476,
+      1494,
+      1512,
+      1530,
+      1548
+    ],
+    "beatDropFrame": 360
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK",
+      "videoSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s00.mp4",
+      "vocalStemSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s00.wav",
+      "sourceStartMs": 176620.0,
+      "sourceEndMs": 182620.0,
+      "startFrame": 0,
+      "durationInFrames": 180,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 6000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "\u30b8\u30e7\u30a4\u30dc\u30fc\u30a4\u306f\u30ec\u30bf\u30fc\u30f3\u30c3",
+          "compStartMs": 0.0,
+          "compEndMs": 6000.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_01",
+      "act": "CONFLICT",
+      "videoSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s01.mp4",
+      "vocalStemSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s01.wav",
+      "sourceStartMs": 802340.0,
+      "sourceEndMs": 826000.0,
+      "startFrame": 180,
+      "durationInFrames": 710,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "subtle_zoom",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 23660.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "I",
+          "compStartMs": 6000.0,
+          "compEndMs": 6455.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 6455.0,
+          "compEndMs": 6909.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FEEL",
+          "compStartMs": 6909.0,
+          "compEndMs": 7364.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 7364.0,
+          "compEndMs": 7818.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 7818.0,
+          "compEndMs": 8273.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 8273.0,
+          "compEndMs": 8727.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 8727.0,
+          "compEndMs": 9182.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 9182.0,
+          "compEndMs": 9636.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 9636.0,
+          "compEndMs": 10091.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 10091.0,
+          "compEndMs": 10545.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEAK",
+          "compStartMs": 10545.0,
+          "compEndMs": 11000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEEK",
+          "compStartMs": 11000.0,
+          "compEndMs": 12000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 14000.0,
+          "compEndMs": 16000.0,
+          "isKeyword": true
+        },
+        {
+          "word": "AND",
+          "compStartMs": 18000.0,
+          "compEndMs": 19000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GET",
+          "compStartMs": 19000.0,
+          "compEndMs": 20000.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IN",
+          "compStartMs": 20000.0,
+          "compEndMs": 21000.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "CLIMAX",
+      "videoSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s02.mp4",
+      "vocalStemSrc": "generated/sunny_3act_masterpiece_onepiece_1071_51_s02.wav",
+      "sourceStartMs": 826000.0,
+      "sourceEndMs": 848000.0,
+      "startFrame": 890,
+      "durationInFrames": 660,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 22000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "I'M",
+          "compStartMs": 41000.0,
+          "compEndMs": 46996.0,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 46996.0,
+          "compEndMs": 51660.0,
+          "isKeyword": false
+        }
+      ]
+    }
+  ]
+}

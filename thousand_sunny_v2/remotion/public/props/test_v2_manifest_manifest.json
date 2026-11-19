@@ -1,0 +1,148 @@
+{
+  "projectId": "test_v2_manifest",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1045,
+  "vacuumStartSec": 21.5,
+  "dropSec": 24.0,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.88,
+    "duckedVolume": 0.22,
+    "beatFrames": [
+      720,
+      736,
+      752,
+      768,
+      784,
+      800,
+      816,
+      832,
+      848,
+      864,
+      880,
+      896,
+      912,
+      928,
+      944,
+      960,
+      976,
+      992,
+      1008,
+      1024,
+      1040
+    ],
+    "beatDropFrame": 720
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK_NAMI",
+      "videoSrc": "generated/test_v2_manifest_s00.mp4",
+      "vocalStemSrc": "generated/test_v2_manifest_s00.wav",
+      "sourceStartMs": 275620.0,
+      "sourceEndMs": 280460.0,
+      "startFrame": 0,
+      "durationInFrames": 145,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.02
+        },
+        {
+          "clipOffsetMs": 4840.0,
+          "centerX": 960,
+          "zoom": 1.06
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_01",
+      "act": "HOOK_ZUNESHA",
+      "videoSrc": "generated/test_v2_manifest_s01.mp4",
+      "vocalStemSrc": "generated/test_v2_manifest_s01.wav",
+      "sourceStartMs": 178180.0,
+      "sourceEndMs": 183230.0,
+      "startFrame": 145,
+      "durationInFrames": 152,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "flash_shake",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 5050.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_02",
+      "act": "ELEVATION",
+      "videoSrc": "generated/test_v2_manifest_s02.mp4",
+      "vocalStemSrc": "generated/test_v2_manifest_s02.wav",
+      "sourceStartMs": 809000.0,
+      "sourceEndMs": 826000.0,
+      "startFrame": 297,
+      "durationInFrames": 510,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "4:3_cinema_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 17000.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": []
+    },
+    {
+      "id": "scene_03",
+      "act": "CLIMAX_DROP",
+      "videoSrc": "generated/test_v2_manifest_s03.mp4",
+      "vocalStemSrc": "generated/test_v2_manifest_s03.wav",
+      "sourceStartMs": 826050.0,
+      "sourceEndMs": 834000.0,
+      "startFrame": 807,
+      "durationInFrames": 238,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.5,
+      "impactEffect": "white_flash_2frame",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 7950.0,
+          "centerX": 960,
+          "zoom": 1.1600000000000001
+        }
+      ],
+      "words": []
+    }
+  ]
+}

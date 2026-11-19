@@ -1,0 +1,393 @@
+{
+  "projectId": "hype_onepiece_1071",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1320,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.85,
+    "duckedVolume": 0.25,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224,
+      1242,
+      1260,
+      1278,
+      1296,
+      1314
+    ],
+    "beatDropFrame": 360
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "HOOK",
+      "videoSrc": "generated/hype_onepiece_1071_s00.mp4",
+      "vocalStemSrc": "generated/hype_onepiece_1071_s00.wav",
+      "sourceStartMs": 136000.0,
+      "sourceEndMs": 143000.0,
+      "startFrame": 0,
+      "durationInFrames": 210,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 7000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "I",
+          "compStartMs": 934.0,
+          "compEndMs": 1394.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 1394.0,
+          "compEndMs": 1854.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HEAR",
+          "compStartMs": 1854.0,
+          "compEndMs": 2314.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THE",
+          "compStartMs": 2314.0,
+          "compEndMs": 2774.0,
+          "isKeyword": false
+        },
+        {
+          "word": "DRUMS",
+          "compStartMs": 2774.0,
+          "compEndMs": 3234.0,
+          "isKeyword": false
+        },
+        {
+          "word": "OF",
+          "compStartMs": 3234.0,
+          "compEndMs": 3694.0,
+          "isKeyword": false
+        },
+        {
+          "word": "LIBERATION",
+          "compStartMs": 3694.0,
+          "compEndMs": 4154.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_01",
+      "act": "CONFLICT",
+      "videoSrc": "generated/hype_onepiece_1071_s01.mp4",
+      "vocalStemSrc": "generated/hype_onepiece_1071_s01.wav",
+      "sourceStartMs": 785000.0,
+      "sourceEndMs": 803000.0,
+      "startFrame": 210,
+      "durationInFrames": 540,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "subtle_zoom",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 18000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "I",
+          "compStartMs": 7004.0,
+          "compEndMs": 7478.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 7478.0,
+          "compEndMs": 7952.0,
+          "isKeyword": false
+        },
+        {
+          "word": "DO",
+          "compStartMs": 7952.0,
+          "compEndMs": 8425.0,
+          "isKeyword": false
+        },
+        {
+          "word": "EVERYTHING",
+          "compStartMs": 8425.0,
+          "compEndMs": 8899.0,
+          "isKeyword": true
+        },
+        {
+          "word": "I",
+          "compStartMs": 8899.0,
+          "compEndMs": 9373.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WANTED",
+          "compStartMs": 9373.0,
+          "compEndMs": 9846.0,
+          "isKeyword": true
+        },
+        {
+          "word": "TO",
+          "compStartMs": 9846.0,
+          "compEndMs": 10320.0,
+          "isKeyword": false
+        },
+        {
+          "word": "DO",
+          "compStartMs": 10320.0,
+          "compEndMs": 10794.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I",
+          "compStartMs": 12714.0,
+          "compEndMs": 13071.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THINK",
+          "compStartMs": 13071.0,
+          "compEndMs": 13427.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I",
+          "compStartMs": 13427.0,
+          "compEndMs": 13784.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 13784.0,
+          "compEndMs": 14141.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FIGHT",
+          "compStartMs": 14141.0,
+          "compEndMs": 14497.0,
+          "isKeyword": false
+        },
+        {
+          "word": "A",
+          "compStartMs": 14497.0,
+          "compEndMs": 14854.0,
+          "isKeyword": false
+        },
+        {
+          "word": "LITTLE",
+          "compStartMs": 14854.0,
+          "compEndMs": 15211.0,
+          "isKeyword": true
+        },
+        {
+          "word": "BIT",
+          "compStartMs": 15211.0,
+          "compEndMs": 15567.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MORE",
+          "compStartMs": 15567.0,
+          "compEndMs": 15924.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 16974.0,
+          "compEndMs": 17869.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HEARTBEAT",
+          "compStartMs": 17869.0,
+          "compEndMs": 18764.0,
+          "isKeyword": true
+        },
+        {
+          "word": "SOUNDS",
+          "compStartMs": 18764.0,
+          "compEndMs": 19659.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FUNNY",
+          "compStartMs": 19659.0,
+          "compEndMs": 20554.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "act": "CLIMAX",
+      "videoSrc": "generated/hype_onepiece_1071_s02.mp4",
+      "vocalStemSrc": "generated/hype_onepiece_1071_s02.wav",
+      "sourceStartMs": 804000.0,
+      "sourceEndMs": 823000.0,
+      "startFrame": 750,
+      "durationInFrames": 570,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 19000.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "THIS",
+          "compStartMs": 25144.0,
+          "compEndMs": 26259.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 26259.0,
+          "compEndMs": 27374.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 27374.0,
+          "compEndMs": 28489.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEAK",
+          "compStartMs": 28489.0,
+          "compEndMs": 29604.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 31654.0,
+          "compEndMs": 32001.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 32001.0,
+          "compEndMs": 32347.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 32347.0,
+          "compEndMs": 32694.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GEAR",
+          "compStartMs": 34404.0,
+          "compEndMs": 35614.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FIVE",
+          "compStartMs": 35614.0,
+          "compEndMs": 36824.0,
+          "isKeyword": false
+        }
+      ]
+    }
+  ]
+}

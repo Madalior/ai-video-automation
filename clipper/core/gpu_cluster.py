@@ -15,8 +15,12 @@ import os
 import sys
 import time
 import json
+import re
 import requests
 import threading
+from dotenv import load_dotenv
+
+load_dotenv()
 from typing import Optional, List, Dict, Any
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -97,12 +101,10 @@ class GPUClusterManager:
 
         # Auto-discover active Kaggle worker from broadcast channel
         try:
-            r = requests.get("https://ntfy.sh/going_merry_kaggle_t4/raw?poll=1", timeout=1.5)
+            r = requests.get("https://ntfy.sh/going_merry_kaggle_t4/raw?poll=1", timeout=2.0)
             if r.status_code == 200 and "trycloudflare.com" in r.text:
-                for line in r.text.strip().splitlines():
-                    line = line.strip()
-                    if "trycloudflare.com" in line and line.startswith("http"):
-                        workers.append(line)
+                found_tunnels = re.findall(r'https?://[a-zA-Z0-9\-]+\.trycloudflare\.com', r.text)
+                workers.extend(found_tunnels)
         except Exception:
             pass
             

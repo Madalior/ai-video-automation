@@ -59,6 +59,14 @@ def dashboard():
     followed_creators = MonitoredInfluencer.query.filter_by(user_id=current_user.id, is_active=True).count()
     auto_detected_streams = ProcessedStream.query.join(MonitoredInfluencer).filter(MonitoredInfluencer.user_id == current_user.id).count()
 
+    from clipper.core.gpu_cluster import cluster
+    try:
+        cluster_nodes = cluster.get_cluster_status()
+        cloud_workers = cluster.get_configured_workers()
+    except Exception:
+        cluster_nodes = []
+        cloud_workers = []
+
     stats = {
         "total_accounts": len(personas),
         "whop_accounts": whop_count,
@@ -73,6 +81,8 @@ def dashboard():
         "criteria_views": criteria_views,
         "followed_creators": followed_creators,
         "auto_detected_streams": auto_detected_streams,
+        "cloud_workers_count": len(cloud_workers),
+        "cloud_workers_online": sum(1 for w in cluster_nodes if w.get("status") == "online"),
     }
 
     from clipper.uploader.platform_auth_manager import PlatformAuthManager
@@ -90,7 +100,8 @@ def dashboard():
         fleet_platform_status=fleet_platform_status,
         settings=settings,
         criteria_views=criteria_views,
-        stats=stats
+        stats=stats,
+        cluster_nodes=cluster_nodes
     )
 
 

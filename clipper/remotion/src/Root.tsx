@@ -1,5 +1,5 @@
 import "./index.css";
-import { Composition } from "remotion";
+import { Composition, CalculateMetadataFunction } from "remotion";
 import {
   ViralCaptionComponent,
   DelhiCaption,
@@ -10,6 +10,34 @@ import {
   captionsSchema,
 } from "./Composition";
 import { SmartReframerVideo, reframerSchema, defaultReframerProps } from "./SmartReframer";
+import { HypeMontage } from "./HypeMontage";
+import { HypeStoryboardManifest } from "./types/storyboard";
+
+const defaultHypeProps: HypeStoryboardManifest = {
+  projectId: "default_demo",
+  fps: 30,
+  width: 1080,
+  height: 1920,
+  totalDurationInFrames: 300,
+  bgmTrack: {
+    src: "",
+    baseVolume: 0.85,
+    duckedVolume: 0.22,
+    beatFrames: [30, 60, 90, 120, 150, 180, 210, 240, 270],
+    beatDropFrame: 90,
+  },
+  scenes: [],
+};
+
+const calculateHypeMetadata: CalculateMetadataFunction<HypeStoryboardManifest> = ({ props }) => {
+  return {
+    props,
+    durationInFrames: props.totalDurationInFrames || 300,
+    fps: props.fps || 30,
+    width: 1080,
+    height: 1920,
+  };
+};
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -76,6 +104,18 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         schema={reframerSchema}
         defaultProps={defaultReframerProps}
+      />
+
+      {/* Autonomous Hype Montage (3-Act Narrative Multi-Scene Short) */}
+      <Composition
+        id="HypeMontage"
+        component={HypeMontage}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={defaultHypeProps}
+        calculateMetadata={calculateHypeMetadata}
       />
     </>
   );

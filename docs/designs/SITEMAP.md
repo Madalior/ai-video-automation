@@ -1,0 +1,9 @@
+# Design Document Sitemap
+
+This sitemap registers technical design documents authored and approved for the project.
+
+| Document Link | Feature / Title | Date | Author | Target Components | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [anime_hype_engine_luffy.md](anime_hype_engine_luffy.md) | Anime Hype Engine (`thousand_sunny/luffy.py`) | 2026-11-10 | Vijay | `thousand_sunny.luffy`, `BoundarySniper`, `UnifiedMultimodalDirector`, `RubiksMontageEngine`, `AudioDirector`, `CaptionBurner` | Autonomous single-command pipeline for producing viral anime edits replicating the proven 1015 Cold Walk Experience masterpiece. |
+| [podcast_whop_engine_sanji.md](podcast_whop_engine_sanji.md) | Podcast & Whop Content Engine (`thousand_sunny/sanji.py`) | 2026-11-13 | Vijay | `thousand_sunny.sanji`, `SanjiPodcastEngine`, `SpeakerDetector`, `FaceTracker`, `PodcastFramingRenderer`, `WebcamSplitRenderer`, `MusicMixer`, `AudioDirector`, `CaptionBurner` | Master orchestrator with luffy.py structural parity for podcasts, Whop courses, and reaction clips using local transcript + decibel directing, Going Merry 1:1 face tracking with 1.2s debounced instant jump cuts, static split-screen framing, and Kaggle Remotion Option B GumGumCaption overlay. |
+| [stream_influencer_engine_zoro.md](stream_influencer_engine_zoro.md) | Universal Stream & Influencer Engine (`thousand_sunny/zoro.py`) | 2026-11-13 | Vijay | `thousand_sunny.zoro`, `ZoroStreamEngine`, `AcousticDSP`, `BoundarySniper`, `UnifiedMultimodalDirector`, `AudioDirector`, `SplitScreenFormatter`, `CaptionBurner` | Complete architectural parity with `luffy.py` for livestream and creator content with dual-mode framing router: 1:1 square stage for real-world IRL streams and 9:16 split screen for gameplay/reaction streams with webcam. |

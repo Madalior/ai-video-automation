@@ -1,0 +1,475 @@
+{
+  "projectId": "gear5_pure1x1_masterpiece",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1692,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.0,
+    "duckedVolume": 0.0,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224,
+      1242,
+      1260,
+      1278,
+      1296,
+      1314,
+      1332,
+      1350,
+      1368,
+      1386,
+      1404,
+      1422,
+      1440,
+      1458,
+      1476,
+      1494,
+      1512,
+      1530,
+      1548,
+      1566,
+      1584,
+      1602,
+      1620,
+      1638,
+      1656,
+      1674
+    ],
+    "beatDropFrame": 1104
+  },
+  "scenes": [
+    {
+      "id": "scene_00_nami",
+      "act": "HOOK_DESPAIR",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s00.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s00.wav",
+      "sourceStartMs": 275600.0,
+      "sourceEndMs": 280200.0,
+      "startFrame": 0,
+      "durationInFrames": 138,
+      "playbackRate": 1.0,
+      "vocalGainDb": 3.0,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.04
+        },
+        {
+          "clipOffsetMs": 4600.0,
+          "centerX": 960,
+          "zoom": 1.09
+        }
+      ],
+      "words": [
+        {
+          "word": "HE'S",
+          "compStartMs": 854.0,
+          "compEndMs": 1547.3,
+          "isKeyword": false
+        },
+        {
+          "word": "STILL",
+          "compStartMs": 1547.3,
+          "compEndMs": 2240.7,
+          "isKeyword": false
+        },
+        {
+          "word": "ALIVE-YOI",
+          "compStartMs": 2240.7,
+          "compEndMs": 2934.0,
+          "isKeyword": false
+        },
+        {
+          "word": "LUFFY'S",
+          "compStartMs": 2984.0,
+          "compEndMs": 3580.7,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 3580.7,
+          "compEndMs": 4177.3,
+          "isKeyword": false
+        },
+        {
+          "word": "DEAD",
+          "compStartMs": 4177.3,
+          "compEndMs": 4600.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_01_zunesha",
+      "act": "HOOK_PROPHECY",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s01.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s01.wav",
+      "sourceStartMs": 178000.0,
+      "sourceEndMs": 183000.0,
+      "startFrame": 138,
+      "durationInFrames": 150,
+      "playbackRate": 1.0,
+      "vocalGainDb": 3.0,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.05
+        },
+        {
+          "clipOffsetMs": 5000.0,
+          "centerX": 960,
+          "zoom": 1.1
+        }
+      ],
+      "words": [
+        {
+          "word": "JOYBOY",
+          "compStartMs": 4784.0,
+          "compEndMs": 6544.0,
+          "isKeyword": true
+        },
+        {
+          "word": "JOYBOY",
+          "compStartMs": 4784.0,
+          "compEndMs": 7204.0,
+          "isKeyword": true
+        },
+        {
+          "word": "HAS",
+          "compStartMs": 7244.0,
+          "compEndMs": 8539.0,
+          "isKeyword": false
+        },
+        {
+          "word": "RETURNED",
+          "compStartMs": 8539.0,
+          "compEndMs": 9600.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_02_luffy_melting",
+      "act": "TURNING_AWAKENING",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s02.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s02.wav",
+      "sourceStartMs": 191800.0,
+      "sourceEndMs": 208600.0,
+      "startFrame": 288,
+      "durationInFrames": 504,
+      "playbackRate": 1.0,
+      "vocalGainDb": 4.0,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_box",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.06
+        },
+        {
+          "clipOffsetMs": 16800.0,
+          "centerX": 960,
+          "zoom": 1.11
+        }
+      ],
+      "words": [
+        {
+          "word": "WHAT",
+          "compStartMs": 9754.0,
+          "compEndMs": 10524.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HAPPENED",
+          "compStartMs": 10524.0,
+          "compEndMs": 11294.0,
+          "isKeyword": false
+        },
+        {
+          "word": "TO",
+          "compStartMs": 11674.0,
+          "compEndMs": 12194.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ME",
+          "compStartMs": 12194.0,
+          "compEndMs": 12714.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HOW",
+          "compStartMs": 22974.0,
+          "compEndMs": 23444.0,
+          "isKeyword": false
+        },
+        {
+          "word": "COME",
+          "compStartMs": 23444.0,
+          "compEndMs": 23914.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I",
+          "compStartMs": 23914.0,
+          "compEndMs": 24384.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 24384.0,
+          "compEndMs": 24854.0,
+          "isKeyword": false
+        },
+        {
+          "word": "STILL",
+          "compStartMs": 24854.0,
+          "compEndMs": 25324.0,
+          "isKeyword": false
+        },
+        {
+          "word": "STAND",
+          "compStartMs": 25324.0,
+          "compEndMs": 25794.0,
+          "isKeyword": true
+        },
+        {
+          "word": "UP",
+          "compStartMs": 25794.0,
+          "compEndMs": 26264.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_03_luffy_smile",
+      "act": "TURNING_UNHINGED_SMILE",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s03.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s03.wav",
+      "sourceStartMs": 212000.0,
+      "sourceEndMs": 219500.0,
+      "startFrame": 792,
+      "durationInFrames": 225,
+      "playbackRate": 1.0,
+      "vocalGainDb": 4.0,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_push_1.15x",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.1
+        },
+        {
+          "clipOffsetMs": 7500.0,
+          "centerX": 960,
+          "zoom": 1.1500000000000001
+        }
+      ],
+      "words": [
+        {
+          "word": "I",
+          "compStartMs": 26784.0,
+          "compEndMs": 27211.5,
+          "isKeyword": false
+        },
+        {
+          "word": "LOST",
+          "compStartMs": 27211.5,
+          "compEndMs": 27639.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THE",
+          "compStartMs": 27639.0,
+          "compEndMs": 28066.5,
+          "isKeyword": false
+        },
+        {
+          "word": "BATTLE",
+          "compStartMs": 28066.5,
+          "compEndMs": 28494.0,
+          "isKeyword": false
+        },
+        {
+          "word": "BUT",
+          "compStartMs": 32964.0,
+          "compEndMs": 33422.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 33422.0,
+          "compEndMs": 33880.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 33880.0,
+          "compEndMs": 33900.0,
+          "isKeyword": false
+        }
+      ]
+    },
+    {
+      "id": "scene_04_gear5_roar",
+      "act": "ELEVATION_ROAR",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s04.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s04.wav",
+      "sourceStartMs": 810000.0,
+      "sourceEndMs": 817500.0,
+      "startFrame": 1017,
+      "durationInFrames": 225,
+      "playbackRate": 1.0,
+      "vocalGainDb": 3.0,
+      "impactEffect": "subtle_zoom",
+      "stageMode": "1:1_push_1.15x",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.12
+        },
+        {
+          "clipOffsetMs": 7500.0,
+          "centerX": 960,
+          "zoom": 1.1700000000000002
+        }
+      ],
+      "words": [
+        {
+          "word": "THIS",
+          "compStartMs": 34554.0,
+          "compEndMs": 34900.7,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 34900.7,
+          "compEndMs": 35247.3,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 35247.3,
+          "compEndMs": 35594.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GEAR",
+          "compStartMs": 37304.0,
+          "compEndMs": 38514.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FIVE",
+          "compStartMs": 38514.0,
+          "compEndMs": 39724.0,
+          "isKeyword": true
+        }
+      ]
+    },
+    {
+      "id": "scene_05_moon_climax",
+      "act": "CLIMAX_MOON_DANCE",
+      "videoSrc": "generated/gear5_pure1x1_masterpiece_s05.mp4",
+      "vocalStemSrc": "generated/gear5_pure1x1_masterpiece_s05.wav",
+      "sourceStartMs": 838500.0,
+      "sourceEndMs": 853500.0,
+      "startFrame": 1242,
+      "durationInFrames": 450,
+      "playbackRate": 1.0,
+      "vocalGainDb": 3.0,
+      "impactEffect": "flash_shake",
+      "stageMode": "fullscreen_vertical_break",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.2
+        },
+        {
+          "clipOffsetMs": 15000.0,
+          "centerX": 960,
+          "zoom": 1.25
+        }
+      ],
+      "words": []
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "projectId": "sunny_masterpiece_onepiece_1071_792_850",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalDurationInFrames": 1725,
+  "bgmTrack": {
+    "src": "",
+    "baseVolume": 0.85,
+    "duckedVolume": 0.25,
+    "beatFrames": [
+      18,
+      36,
+      54,
+      72,
+      90,
+      108,
+      126,
+      144,
+      162,
+      180,
+      198,
+      216,
+      234,
+      252,
+      270,
+      288,
+      306,
+      324,
+      342,
+      360,
+      378,
+      396,
+      414,
+      432,
+      450,
+      468,
+      486,
+      504,
+      522,
+      540,
+      558,
+      576,
+      594,
+      612,
+      630,
+      648,
+      666,
+      684,
+      702,
+      720,
+      738,
+      756,
+      774,
+      792,
+      810,
+      828,
+      846,
+      864,
+      882,
+      900,
+      918,
+      936,
+      954,
+      972,
+      990,
+      1008,
+      1026,
+      1044,
+      1062,
+      1080,
+      1098,
+      1116,
+      1134,
+      1152,
+      1170,
+      1188,
+      1206,
+      1224,
+      1242,
+      1260,
+      1278,
+      1296,
+      1314,
+      1332,
+      1350,
+      1368,
+      1386,
+      1404,
+      1422,
+      1440,
+      1458,
+      1476,
+      1494,
+      1512,
+      1530,
+      1548,
+      1566,
+      1584,
+      1602,
+      1620,
+      1638,
+      1656,
+      1674,
+      1692,
+      1710
+    ],
+    "beatDropFrame": 360
+  },
+  "scenes": [
+    {
+      "id": "scene_00",
+      "act": "CLIMAX",
+      "videoSrc": "generated/sunny_masterpiece_onepiece_1071_792_850_s00.mp4",
+      "vocalStemSrc": "generated/sunny_masterpiece_onepiece_1071_792_850_s00.wav",
+      "sourceStartMs": 792500.0,
+      "sourceEndMs": 850000.0,
+      "startFrame": 0,
+      "durationInFrames": 1725,
+      "playbackRate": 1.0,
+      "vocalGainDb": 2.0,
+      "impactEffect": "flash_shake",
+      "cropKeyframes": [
+        {
+          "clipOffsetMs": 0,
+          "centerX": 960,
+          "zoom": 1.0
+        },
+        {
+          "clipOffsetMs": 57500.0,
+          "centerX": 960,
+          "zoom": 1.05
+        }
+      ],
+      "words": [
+        {
+          "word": "THE",
+          "compStartMs": 0.0,
+          "compEndMs": 340.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FIGHT",
+          "compStartMs": 340.0,
+          "compEndMs": 840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WOW",
+          "compStartMs": 840.0,
+          "compEndMs": 1507.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 1507.0,
+          "compEndMs": 2173.0,
+          "isKeyword": false
+        },
+        {
+          "word": "HEARTBEAT",
+          "compStartMs": 2173.0,
+          "compEndMs": 2840.0,
+          "isKeyword": true
+        },
+        {
+          "word": "SURE",
+          "compStartMs": 2840.0,
+          "compEndMs": 3507.0,
+          "isKeyword": false
+        },
+        {
+          "word": "SOUNDS",
+          "compStartMs": 3507.0,
+          "compEndMs": 4173.0,
+          "isKeyword": true
+        },
+        {
+          "word": "FUNNY",
+          "compStartMs": 4173.0,
+          "compEndMs": 4840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "WAHOO",
+          "compStartMs": 4840.0,
+          "compEndMs": 6840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I",
+          "compStartMs": 9840.0,
+          "compEndMs": 10295.0,
+          "isKeyword": false
+        },
+        {
+          "word": "CAN",
+          "compStartMs": 10295.0,
+          "compEndMs": 10749.0,
+          "isKeyword": false
+        },
+        {
+          "word": "FEEL",
+          "compStartMs": 10749.0,
+          "compEndMs": 11204.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 11204.0,
+          "compEndMs": 11658.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 11658.0,
+          "compEndMs": 12113.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 12113.0,
+          "compEndMs": 12567.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IT",
+          "compStartMs": 12567.0,
+          "compEndMs": 13022.0,
+          "isKeyword": false
+        },
+        {
+          "word": "THIS",
+          "compStartMs": 13022.0,
+          "compEndMs": 13476.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IS",
+          "compStartMs": 13476.0,
+          "compEndMs": 13931.0,
+          "isKeyword": false
+        },
+        {
+          "word": "MY",
+          "compStartMs": 13931.0,
+          "compEndMs": 14385.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEAK",
+          "compStartMs": 14385.0,
+          "compEndMs": 14840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "PEEK",
+          "compStartMs": 14840.0,
+          "compEndMs": 15840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "ALRIGHT",
+          "compStartMs": 17840.0,
+          "compEndMs": 19840.0,
+          "isKeyword": true
+        },
+        {
+          "word": "AND",
+          "compStartMs": 21840.0,
+          "compEndMs": 22840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GET",
+          "compStartMs": 22840.0,
+          "compEndMs": 23840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "IN",
+          "compStartMs": 23840.0,
+          "compEndMs": 24840.0,
+          "isKeyword": false
+        },
+        {
+          "word": "I'M",
+          "compStartMs": 44840.0,
+          "compEndMs": 50836.0,
+          "isKeyword": false
+        },
+        {
+          "word": "NOT",
+          "compStartMs": 50836.0,
+          "compEndMs": 56832.0,
+          "isKeyword": false
+        },
+        {
+          "word": "GOING",
+          "compStartMs": 56832.0,
+          "compEndMs": 57500.0,
+          "isKeyword": false
+        }
+      ]
+    }
+  ]
+}
