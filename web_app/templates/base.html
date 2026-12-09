@@ -18,22 +18,22 @@
   <!-- Top Telemetry Header Strip -->
   <div class="system-ticker-bar">
     <div class="system-ticker-left">
-      <span>// VESSEL REF: GOING-MERRY-FLAGSHIP-01</span>
+      <span>// VESSEL REF: THOUSAND-SUNNY-FLAGSHIP</span>
       <span>•</span>
-      <span>EST. 2024 | PIRATE FLEET</span>
+      <span>AUTONOMOUS STRAW HAT PIRATE ENGINES</span>
       <span>•</span>
-      <span>AUTONOMOUS AI PIRATE REEL ENGINE</span>
+      <span>🍖 LUFFY | ⚔️ ZORO | 🍳 SANJI</span>
     </div>
     <div class="system-ticker-right">
       <span class="led-pulse"></span>
-      <span>[SYSTEM: NOMINAL / AIR DISPATCH ACTIVE]</span>
+      <span>[SYSTEM: NOMINAL / MISSION READY]</span>
     </div>
   </div>
 
   <!-- Industrial Tech Navigation Bar -->
   <nav class="navbar">
     <a href="{{ url_for('dash.dashboard') }}" class="nav-brand-lockup">
-      <!-- Going Merry Pirate Flagship Monogram SVG Glyph -->
+      <!-- Pirate Flagship Monogram SVG Glyph -->
       <svg width="42" height="34" viewBox="0 0 48 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block;">
         <!-- Ship Hull with curved prow -->
         <path d="M4 28 C12 36, 32 36, 44 26 L40 32 C30 38, 12 38, 2 31 Z" fill="#111111" />
@@ -51,21 +51,20 @@
 
       <div class="nav-brand-text">
         <div class="brand-wordmark">
-          GOING MERRY<span class="brand-tm" style="color: #4CE616;">⚓</span>
+          THOUSAND SUNNY<span class="brand-tm" style="color: #4CE616;">⛵</span>
         </div>
         <div class="brand-tagline">
-          THE PIRATE AI FLEET <span class="brand-tagline-dash"></span> [ 0 ]
+          STRAW HAT FLEET <span class="brand-tagline-dash"></span> [ LUFFY • ZORO • SANJI ]
         </div>
       </div>
     </a>
 
     {% if current_user.is_authenticated %}
     <div class="nav-links">
-      <a href="{{ url_for('dash.dashboard') }}" class="nav-link">// 01 DASHBOARD</a>
-      <a href="{{ url_for('dash.dashboard') }}#fleet-section" class="nav-link">// 02 30+ FLEET</a>
-      <a href="{{ url_for('influencers.list_influencers') }}" class="nav-link">// 03 CREATORS</a>
-      <a href="{{ url_for('clips.new_clip') }}" class="nav-btn-primary">+ NEW DISPATCH</a>
-      <a href="{{ url_for('auth.logout') }}" class="nav-link" style="color: var(--color-muted);" title="Lock Console">LOCK [🔒]</a>
+      <a href="{{ url_for('dash.dashboard') }}#connect" class="nav-link" onclick="if(window.switchGoingMerryPlace){switchGoingMerryPlace('connect');}">// 01 CONNECT ACCOUNT</a>
+      <a href="{{ url_for('dash.dashboard') }}#monitor" class="nav-link" onclick="if(window.switchGoingMerryPlace){switchGoingMerryPlace('monitor');}">// 02 ACCOUNTS &amp; MONITOR</a>
+      <a href="{{ url_for('dash.legacy_dashboard') }}" class="nav-link" style="color: var(--color-muted);" title="Preserved Legacy Dashboard">LEGACY</a>
+      <a href="{{ url_for('auth.logout') }}" class="nav-btn-primary" title="Lock Console">LOCK [🔒]</a>
     </div>
     {% else %}
     <div class="nav-links">

@@ -74,8 +74,8 @@ echo "  noVNC Stream available at: /vnc/vnc.html"
 echo "  Flask Dashboard proxied on: http://0.0.0.0:5000 -> 127.0.0.1:5001"
 echo "========================================================"
 
-# 6. Initialize database tables if needed
-python -c "from web_app.app import app, db; app.app_context().push(); db.create_all()" || true
+# 6. Initialize and migrate database tables safely if needed
+python -c "from web_app.app import app; from web_app.models import migrate_db; migrate_db()" || true
 
 # 6b. Ensure Remotion video rendering dependencies are ready
 if [ -d "/app/clipper/remotion" ] && [ ! -d "/app/clipper/remotion/node_modules/@remotion" ]; then

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ren-word-pop",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-ren-word-pop"
+    ]
+  },
+  {
+    "id": "ren-emoji-pop",
+    "element": "decoration",
+    "values": {},
+    "keyframes": [
+      "tscaps-ren-emoji-pop"
+    ]
+  }
+]

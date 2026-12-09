@@ -1,0 +1,18 @@
+[
+  {
+    "id": "aris-lone-word-in",
+    "element": "segment",
+    "values": {},
+    "keyframes": [
+      "aris-lone-word-in"
+    ]
+  },
+  {
+    "id": "aris-word-in",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "aris-word-in"
+    ]
+  }
+]

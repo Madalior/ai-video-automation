@@ -1,0 +1,1313 @@
+[
+  {
+    "id": "layer-fade-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-fade-entrance",
+    "customProperties": [
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-fade-entrance {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-duration: 0.4s;\n--layer-entrance-animation: tscaps-layer-fade-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.4
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"tscaps-layer-entrance-fade\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"36\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"currentColor\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"currentColor\"/></linearGradient></defs><rect x=\"10\" y=\"12\" width=\"28\" height=\"24\" rx=\"3\" fill=\"url(#tscaps-layer-entrance-fade)\"/></svg>"
+  },
+  {
+    "id": "layer-pop-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-pop-entrance",
+    "customProperties": [
+      "--layer-entrance-intensity",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-pop-entrance {\n  0% {\n    opacity: 0;\n    transform: scale(calc(0.9 + (var(--layer-entrance-intensity) - 0.1) / 0.9 * (-0.7)));\n    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);\n  }\n  35% {\n    opacity: 1;\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-intensity: 0.5;\n--layer-entrance-duration: 0.45s;\n--layer-entrance-animation: tscaps-layer-pop-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.45
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-entrance-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"10\" width=\"32\" height=\"28\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" opacity=\"0.5\"/><rect x=\"15\" y=\"16\" width=\"18\" height=\"16\" rx=\"3\" fill=\"currentColor\"/></svg>"
+  },
+  {
+    "id": "layer-slide-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-slide-entrance",
+    "customProperties": [
+      "--layer-entrance-direction",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-slide-entrance {\n  0% {\n    transform: translate(calc(max(0, cos(var(--layer-entrance-direction))) * -1 * (var(--layer-box-left) + var(--layer-box-width)) + max(0, -1 * cos(var(--layer-entrance-direction))) * (100cqw - var(--layer-box-left))), calc(max(0, sin(var(--layer-entrance-direction))) * -1 * (var(--layer-box-top) + var(--layer-box-height)) + max(0, -1 * sin(var(--layer-entrance-direction))) * (100cqh - var(--layer-box-top))));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  100% {\n    transform: translate(0, 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-direction: 0deg;\n--layer-entrance-duration: 0.5s;\n--layer-entrance-animation: tscaps-layer-slide-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.5
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-entrance-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels: it comes in from the other side.",
+        "defaultValue": "0deg"
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"12\" width=\"10\" height=\"20\" rx=\"2\" fill=\"currentColor\" opacity=\"0.2\"/><rect x=\"18\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\"/><path d=\"M6 39h14m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-push-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-push-entrance",
+    "customProperties": [
+      "--layer-entrance-direction",
+      "--layer-entrance-distance",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-push-entrance {\n  0% {\n    opacity: 0;\n    transform: translate(calc(-1 * cos(var(--layer-entrance-direction)) * calc(0.03 + (var(--layer-entrance-distance) - 0.1) / 0.9 * (0.27)) * 100cqw), calc(-1 * sin(var(--layer-entrance-direction)) * calc(0.03 + (var(--layer-entrance-distance) - 0.1) / 0.9 * (0.27)) * 100cqh));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  100% {\n    opacity: 1;\n    transform: translate(0, 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-direction: 0deg;\n--layer-entrance-distance: 0.4;\n--layer-entrance-duration: 0.45s;\n--layer-entrance-animation: tscaps-layer-push-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.45
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-entrance-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels: it comes in from the other side.",
+        "defaultValue": "0deg"
+      },
+      {
+        "id": "distance",
+        "label": "Distance",
+        "property": "--layer-entrance-distance",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.4
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\" opacity=\"0.3\"/><rect x=\"16\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\"/><path d=\"M14 39h14m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-zoom-out-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-zoom-out-entrance",
+    "customProperties": [
+      "--layer-entrance-intensity",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-zoom-out-entrance {\n  0% {\n    opacity: 0;\n    transform: scale(calc(1.06 + (var(--layer-entrance-intensity) - 0.1) / 0.9 * (0.54)));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  50% {\n    opacity: 1;\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-intensity: 0.5;\n--layer-entrance-duration: 0.6s;\n--layer-entrance-animation: tscaps-layer-zoom-out-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-entrance-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"14\" y=\"15\" width=\"20\" height=\"18\" rx=\"3\" fill=\"currentColor\"/><path d=\"M9 11l5 4m25-4-5 4M9 37l5-4m25 4-5-4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-blur-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-blur-entrance",
+    "customProperties": [
+      "--layer-entrance-intensity",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-blur-entrance {\n  0% {\n    opacity: 0;\n    filter: blur(calc(calc(0.006 + (var(--layer-entrance-intensity) - 0.1) / 0.9 * (0.054)) * 100cqmin));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  60% {\n    opacity: 1;\n  }\n  100% {\n    filter: blur(0px);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-intensity: 0.5;\n--layer-entrance-duration: 0.6s;\n--layer-entrance-animation: tscaps-layer-blur-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-entrance-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"tscaps-layer-entrance-blur\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.5\"/></filter></defs><rect x=\"10\" y=\"12\" width=\"28\" height=\"24\" rx=\"3\" fill=\"currentColor\" opacity=\"0.6\" filter=\"url(#tscaps-layer-entrance-blur)\"/><rect x=\"16\" y=\"18\" width=\"16\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>"
+  },
+  {
+    "id": "layer-wipe-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-wipe-entrance",
+    "customProperties": [
+      "--layer-entrance-direction",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-wipe-entrance {\n  0% {\n    clip-path: inset(calc(max(0, -1 * sin(var(--layer-entrance-direction))) * 100%) calc(max(0, cos(var(--layer-entrance-direction))) * 100%) calc(max(0, sin(var(--layer-entrance-direction))) * 100%) calc(max(0, -1 * cos(var(--layer-entrance-direction))) * 100%));\n    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);\n  }\n  100% {\n    clip-path: inset(0 0 0 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-direction: 0deg;\n--layer-entrance-duration: 0.5s;\n--layer-entrance-animation: tscaps-layer-wipe-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.5
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-entrance-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels: it comes in from the other side.",
+        "defaultValue": "0deg"
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"12\" width=\"32\" height=\"24\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><path d=\"M8 15a3 3 0 0 1 3-3h13v24H11a3 3 0 0 1-3-3z\" fill=\"currentColor\"/><path d=\"M24 8v32\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-spin-entrance",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-spin-entrance",
+    "customProperties": [
+      "--layer-entrance-angle",
+      "--layer-entrance-duration",
+      "--layer-entrance-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-spin-entrance {\n  0% {\n    opacity: 0;\n    transform: rotate(calc(-1 * var(--layer-entrance-angle))) scale(0.3);\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  40% {\n    opacity: 1;\n  }\n  100% {\n    transform: rotate(0deg) scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-starts": "--layer-entrance-angle: 180deg;\n--layer-entrance-duration: 0.6s;\n--layer-entrance-animation: tscaps-layer-spin-entrance min(var(--layer-entrance-duration), calc(var(--layer-duration) / 2)) var(--on-layer-starts) linear both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-entrance-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "angle",
+        "label": "Angle",
+        "property": "--layer-entrance-angle",
+        "part": "whole",
+        "type": "number",
+        "unit": "deg",
+        "min": 45,
+        "max": 360,
+        "step": 15,
+        "defaultValue": 180
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"15\" y=\"15\" width=\"18\" height=\"18\" rx=\"3\" fill=\"currentColor\" transform=\"rotate(-20 24 24)\"/><path d=\"M38 24a14 14 0 0 1-24.2 9.6M10 24a14 14 0 0 1 24.2-9.6m0 0V9m0 5.4h-5.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-fade-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-fade-exit",
+    "customProperties": [
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-fade-exit {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-duration: 0.4s;\n--layer-exit-animation: tscaps-layer-fade-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.4
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"tscaps-layer-exit-fade\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"36\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"currentColor\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"currentColor\"/></linearGradient></defs><rect x=\"10\" y=\"12\" width=\"28\" height=\"24\" rx=\"3\" fill=\"url(#tscaps-layer-exit-fade)\"/></svg>"
+  },
+  {
+    "id": "layer-pop-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-pop-exit",
+    "customProperties": [
+      "--layer-exit-intensity",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-pop-exit {\n  0% {\n    opacity: 0;\n    transform: scale(calc(0.9 + (var(--layer-exit-intensity) - 0.1) / 0.9 * (-0.7)));\n    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);\n  }\n  35% {\n    opacity: 1;\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-intensity: 0.5;\n--layer-exit-duration: 0.45s;\n--layer-exit-animation: tscaps-layer-pop-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.45
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-exit-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"10\" width=\"32\" height=\"28\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" opacity=\"0.5\"/><rect x=\"15\" y=\"16\" width=\"18\" height=\"16\" rx=\"3\" fill=\"currentColor\"/></svg>"
+  },
+  {
+    "id": "layer-slide-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-slide-exit",
+    "customProperties": [
+      "--layer-exit-direction",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-slide-exit {\n  0% {\n    transform: translate(calc(max(0, cos(var(--layer-exit-direction) + 180deg)) * -1 * (var(--layer-box-left) + var(--layer-box-width)) + max(0, -1 * cos(var(--layer-exit-direction) + 180deg)) * (100cqw - var(--layer-box-left))), calc(max(0, sin(var(--layer-exit-direction) + 180deg)) * -1 * (var(--layer-box-top) + var(--layer-box-height)) + max(0, -1 * sin(var(--layer-exit-direction) + 180deg)) * (100cqh - var(--layer-box-top))));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  100% {\n    transform: translate(0, 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-direction: 0deg;\n--layer-exit-duration: 0.5s;\n--layer-exit-animation: tscaps-layer-slide-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.5
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-exit-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels as it leaves.",
+        "defaultValue": "0deg"
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"12\" width=\"10\" height=\"20\" rx=\"2\" fill=\"currentColor\" opacity=\"0.2\"/><rect x=\"18\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\"/><path d=\"M6 39h14m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-push-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-push-exit",
+    "customProperties": [
+      "--layer-exit-direction",
+      "--layer-exit-distance",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-push-exit {\n  0% {\n    opacity: 0;\n    transform: translate(calc(-1 * cos(var(--layer-exit-direction) + 180deg) * calc(0.03 + (var(--layer-exit-distance) - 0.1) / 0.9 * (0.27)) * 100cqw), calc(-1 * sin(var(--layer-exit-direction) + 180deg) * calc(0.03 + (var(--layer-exit-distance) - 0.1) / 0.9 * (0.27)) * 100cqh));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  100% {\n    opacity: 1;\n    transform: translate(0, 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-direction: 0deg;\n--layer-exit-distance: 0.4;\n--layer-exit-duration: 0.45s;\n--layer-exit-animation: tscaps-layer-push-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.45
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-exit-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels as it leaves.",
+        "defaultValue": "0deg"
+      },
+      {
+        "id": "distance",
+        "label": "Distance",
+        "property": "--layer-exit-distance",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.4
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\" opacity=\"0.3\"/><rect x=\"16\" y=\"12\" width=\"22\" height=\"20\" rx=\"3\" fill=\"currentColor\"/><path d=\"M14 39h14m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-zoom-out-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-zoom-out-exit",
+    "customProperties": [
+      "--layer-exit-intensity",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-zoom-out-exit {\n  0% {\n    opacity: 0;\n    transform: scale(calc(1.06 + (var(--layer-exit-intensity) - 0.1) / 0.9 * (0.54)));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  50% {\n    opacity: 1;\n  }\n  100% {\n    transform: scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-intensity: 0.5;\n--layer-exit-duration: 0.6s;\n--layer-exit-animation: tscaps-layer-zoom-out-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-exit-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"14\" y=\"15\" width=\"20\" height=\"18\" rx=\"3\" fill=\"currentColor\"/><path d=\"M9 11l5 4m25-4-5 4M9 37l5-4m25 4-5-4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-blur-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-blur-exit",
+    "customProperties": [
+      "--layer-exit-intensity",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-blur-exit {\n  0% {\n    opacity: 0;\n    filter: blur(calc(calc(0.006 + (var(--layer-exit-intensity) - 0.1) / 0.9 * (0.054)) * 100cqmin));\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  60% {\n    opacity: 1;\n  }\n  100% {\n    filter: blur(0px);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-intensity: 0.5;\n--layer-exit-duration: 0.6s;\n--layer-exit-animation: tscaps-layer-blur-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-exit-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><defs><filter id=\"tscaps-layer-exit-blur\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.5\"/></filter></defs><rect x=\"10\" y=\"12\" width=\"28\" height=\"24\" rx=\"3\" fill=\"currentColor\" opacity=\"0.6\" filter=\"url(#tscaps-layer-exit-blur)\"/><rect x=\"16\" y=\"18\" width=\"16\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>"
+  },
+  {
+    "id": "layer-wipe-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-wipe-exit",
+    "customProperties": [
+      "--layer-exit-direction",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-wipe-exit {\n  0% {\n    clip-path: inset(calc(max(0, -1 * sin(var(--layer-exit-direction) + 180deg)) * 100%) calc(max(0, cos(var(--layer-exit-direction) + 180deg)) * 100%) calc(max(0, sin(var(--layer-exit-direction) + 180deg)) * 100%) calc(max(0, -1 * cos(var(--layer-exit-direction) + 180deg)) * 100%));\n    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);\n  }\n  100% {\n    clip-path: inset(0 0 0 0);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-direction: 0deg;\n--layer-exit-duration: 0.5s;\n--layer-exit-animation: tscaps-layer-wipe-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.5
+      },
+      {
+        "id": "direction",
+        "label": "Direction",
+        "property": "--layer-exit-direction",
+        "part": "whole",
+        "type": "select",
+        "options": [
+          {
+            "value": "180deg",
+            "label": "Left"
+          },
+          {
+            "value": "0deg",
+            "label": "Right"
+          },
+          {
+            "value": "270deg",
+            "label": "Up"
+          },
+          {
+            "value": "90deg",
+            "label": "Down"
+          }
+        ],
+        "legend": "The way it travels as it leaves.",
+        "defaultValue": "0deg"
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"12\" width=\"32\" height=\"24\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><path d=\"M8 15a3 3 0 0 1 3-3h13v24H11a3 3 0 0 1-3-3z\" fill=\"currentColor\"/><path d=\"M24 8v32\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-spin-exit",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-spin-exit",
+    "customProperties": [
+      "--layer-exit-angle",
+      "--layer-exit-duration",
+      "--layer-exit-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-spin-exit {\n  0% {\n    opacity: 0;\n    transform: rotate(calc(-1 * var(--layer-exit-angle))) scale(0.3);\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  40% {\n    opacity: 1;\n  }\n  100% {\n    transform: rotate(0deg) scale(1);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--on-layer-ends": "--layer-exit-angle: 180deg;\n--layer-exit-duration: 0.6s;\n--layer-exit-animation: tscaps-layer-spin-exit min(var(--layer-exit-duration), calc(var(--layer-duration) / 2)) calc(var(--on-layer-ends) - min(var(--layer-exit-duration), calc(var(--layer-duration) / 2))) linear forwards reverse;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-exit-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "defaultValue": 0.6
+      },
+      {
+        "id": "angle",
+        "label": "Angle",
+        "property": "--layer-exit-angle",
+        "part": "whole",
+        "type": "number",
+        "unit": "deg",
+        "min": 45,
+        "max": 360,
+        "step": 15,
+        "defaultValue": 180
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"15\" y=\"15\" width=\"18\" height=\"18\" rx=\"3\" fill=\"currentColor\" transform=\"rotate(-20 24 24)\"/><path d=\"M38 24a14 14 0 0 1-24.2 9.6M10 24a14 14 0 0 1 24.2-9.6m0 0V9m0 5.4h-5.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-punch-in-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-punch-in-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-punch-in-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1.35;\n--layer-camera-end-scale: var(--layer-camera-start-scale);\n--layer-camera-animation: tscaps-layer-punch-in-camera var(--layer-duration) linear var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-start-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.35
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3\" y=\"14\" width=\"18\" height=\"20\" rx=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"9\" y=\"20.5\" width=\"6\" height=\"7\" rx=\"1.5\" fill=\"currentColor\" opacity=\"0.35\"/><rect x=\"25\" y=\"14\" width=\"20\" height=\"20\" rx=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"27.5\" y=\"16.5\" width=\"15\" height=\"15\" rx=\"2\" fill=\"currentColor\"/></svg>"
+  },
+  {
+    "id": "layer-slow-push-in-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-slow-push-in-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-slow-push-in-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1;\n--layer-camera-end-scale: 1.2;\n--layer-camera-animation: tscaps-layer-slow-push-in-camera var(--layer-duration) linear(0, 0.00082, 0.00326, 0.00725, 0.01274, 0.01968, 0.028, 0.03766, 0.04859, 0.06075, 0.07407, 0.08851, 0.104, 0.12049, 0.13793, 0.15625, 0.17541, 0.19534, 0.216, 0.23732, 0.25926, 0.28175, 0.30474, 0.32818, 0.352, 0.37616, 0.40059, 0.42525, 0.45007, 0.47501, 0.5, 0.52499, 0.54993, 0.57475, 0.59941, 0.62384, 0.648, 0.67182, 0.69526, 0.71825, 0.74074, 0.76268, 0.784, 0.80466, 0.82459, 0.84375, 0.86207, 0.87951, 0.896, 0.91149, 0.92593, 0.93925, 0.95141, 0.96234, 0.972, 0.98032, 0.98726, 0.99275, 0.99674, 0.99918, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-end-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.2
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"15\" y=\"15.5\" width=\"18\" height=\"17\" rx=\"3\" fill=\"currentColor\"/><path d=\"M13.8 14.5L7.9 9.6M34.2 14.5L40.1 9.6M13.8 33.5L7.9 38.4M34.2 33.5L40.1 38.4\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"0.01 3\"/><path d=\"M7.9 9.6l0.3 2.6M7.9 9.6l2.6 -0.1M40.1 9.6l-2.6 -0.1M40.1 9.6l-0.3 2.6M7.9 38.4l2.6 0.1M7.9 38.4l0.3 -2.6M40.1 38.4l-0.3 -2.6M40.1 38.4l-2.6 0.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-zoom-in-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-zoom-in-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-duration",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-zoom-in-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1;\n--layer-camera-end-scale: 1.3;\n--layer-camera-duration: 1s;\n--layer-camera-animation: tscaps-layer-zoom-in-camera var(--layer-camera-duration) linear(0, 0.00082, 0.00326, 0.00725, 0.01274, 0.01968, 0.028, 0.03766, 0.04859, 0.06075, 0.07407, 0.08851, 0.104, 0.12049, 0.13793, 0.15625, 0.17541, 0.19534, 0.216, 0.23732, 0.25926, 0.28175, 0.30474, 0.32818, 0.352, 0.37616, 0.40059, 0.42525, 0.45007, 0.47501, 0.5, 0.52499, 0.54993, 0.57475, 0.59941, 0.62384, 0.648, 0.67182, 0.69526, 0.71825, 0.74074, 0.76268, 0.784, 0.80466, 0.82459, 0.84375, 0.86207, 0.87951, 0.896, 0.91149, 0.92593, 0.93925, 0.95141, 0.96234, 0.972, 0.98032, 0.98726, 0.99275, 0.99674, 0.99918, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-end-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.3
+      },
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-camera-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 5,
+        "step": 0.05,
+        "defaultValue": 1
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"15\" y=\"15.5\" width=\"18\" height=\"17\" rx=\"3\" fill=\"currentColor\"/><path d=\"M13.8 14.5L7.9 9.6M7.9 9.6l0.3 2.6M7.9 9.6l2.6 -0.1M34.2 14.5L40.1 9.6M40.1 9.6l-2.6 -0.1M40.1 9.6l-0.3 2.6M13.8 33.5L7.9 38.4M7.9 38.4l2.6 0.1M7.9 38.4l0.3 -2.6M34.2 33.5L40.1 38.4M40.1 38.4l-0.3 -2.6M40.1 38.4l-2.6 0.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-fast-zoom-in-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-fast-zoom-in-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-duration",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-fast-zoom-in-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1;\n--layer-camera-end-scale: 1.4;\n--layer-camera-duration: 0.35s;\n--layer-camera-animation: tscaps-layer-fast-zoom-in-camera var(--layer-camera-duration) linear(0, 0.06502, 0.12681, 0.18549, 0.24117, 0.29393, 0.3439, 0.39117, 0.43583, 0.47799, 0.51775, 0.55519, 0.5904, 0.62348, 0.65452, 0.68359, 0.7108, 0.7362, 0.7599, 0.78196, 0.80247, 0.82149, 0.83911, 0.85539, 0.8704, 0.88421, 0.89689, 0.90849, 0.91909, 0.92874, 0.9375, 0.94543, 0.95257, 0.95899, 0.96474, 0.96986, 0.9744, 0.97841, 0.98192, 0.98499, 0.98765, 0.98994, 0.9919, 0.99356, 0.99494, 0.99609, 0.99704, 0.9978, 0.9984, 0.99887, 0.99923, 0.99949, 0.99968, 0.99981, 0.9999, 0.99995, 0.99998, 0.99999, 1, 1, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-end-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.4
+      },
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-camera-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 5,
+        "step": 0.05,
+        "defaultValue": 0.35
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"19\" y=\"19.5\" width=\"10\" height=\"9\" rx=\"3\" fill=\"currentColor\"/><path d=\"M17.9 18.5L7.9 9.7M7.9 9.7l0.3 2.6M7.9 9.7l2.6 -0.1M30.1 18.5L40.1 9.7M40.1 9.7l-2.6 -0.1M40.1 9.7l-0.3 2.6M17.9 29.5L7.9 38.3M7.9 38.3l2.6 0.1M7.9 38.3l0.3 -2.6M30.1 29.5L40.1 38.3M40.1 38.3l-0.3 -2.6M40.1 38.3l-2.6 0.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.3 15.8l-5 -4.4M27.7 15.8l5 -4.4M20.3 32.2l-5 4.4M27.7 32.2l5 4.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-crash-zoom-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-crash-zoom-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-duration",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-crash-zoom-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1;\n--layer-camera-end-scale: 1.9;\n--layer-camera-duration: 0.15s;\n--layer-camera-animation: tscaps-layer-crash-zoom-camera var(--layer-camera-duration) linear(0, 0.06502, 0.12681, 0.18549, 0.24117, 0.29393, 0.3439, 0.39117, 0.43583, 0.47799, 0.51775, 0.55519, 0.5904, 0.62348, 0.65452, 0.68359, 0.7108, 0.7362, 0.7599, 0.78196, 0.80247, 0.82149, 0.83911, 0.85539, 0.8704, 0.88421, 0.89689, 0.90849, 0.91909, 0.92874, 0.9375, 0.94543, 0.95257, 0.95899, 0.96474, 0.96986, 0.9744, 0.97841, 0.98192, 0.98499, 0.98765, 0.98994, 0.9919, 0.99356, 0.99494, 0.99609, 0.99704, 0.9978, 0.9984, 0.99887, 0.99923, 0.99949, 0.99968, 0.99981, 0.9999, 0.99995, 0.99998, 0.99999, 1, 1, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-end-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.9
+      },
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-camera-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 5,
+        "step": 0.05,
+        "defaultValue": 0.15
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"19\" y=\"19.5\" width=\"10\" height=\"9\" rx=\"2\" fill=\"currentColor\"/><path d=\"M24 15.5v-4M24 32.5v4M15 24h-4.5M33 24h4.5M16.5 16l-2.5-2.5M31.5 16l2.5-2.5M16.5 32l-2.5 2.5M31.5 32l2.5 2.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-slow-pull-out-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-slow-pull-out-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-slow-pull-out-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1.25;\n--layer-camera-end-scale: 1;\n--layer-camera-animation: tscaps-layer-slow-pull-out-camera var(--layer-duration) linear(0, 0.00082, 0.00326, 0.00725, 0.01274, 0.01968, 0.028, 0.03766, 0.04859, 0.06075, 0.07407, 0.08851, 0.104, 0.12049, 0.13793, 0.15625, 0.17541, 0.19534, 0.216, 0.23732, 0.25926, 0.28175, 0.30474, 0.32818, 0.352, 0.37616, 0.40059, 0.42525, 0.45007, 0.47501, 0.5, 0.52499, 0.54993, 0.57475, 0.59941, 0.62384, 0.648, 0.67182, 0.69526, 0.71825, 0.74074, 0.76268, 0.784, 0.80466, 0.82459, 0.84375, 0.86207, 0.87951, 0.896, 0.91149, 0.92593, 0.93925, 0.95141, 0.96234, 0.972, 0.98032, 0.98726, 0.99275, 0.99674, 0.99918, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-start-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.25
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"15\" y=\"15.5\" width=\"18\" height=\"17\" rx=\"3\" fill=\"currentColor\"/><path d=\"M7.9 9.6L13.8 14.5M40.1 9.6L34.2 14.5M7.9 38.4L13.8 33.5M40.1 38.4L34.2 33.5\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"0.01 3\"/><path d=\"M13.8 14.5l-0.3 -2.6M13.8 14.5l-2.6 0.1M34.2 14.5l2.6 0.1M34.2 14.5l0.3 -2.6M13.8 33.5l-2.6 -0.1M13.8 33.5l-0.3 2.6M34.2 33.5l0.3 2.6M34.2 33.5l2.6 -0.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-zoom-out-reveal-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-zoom-out-reveal-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-duration",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-zoom-out-reveal-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1.7;\n--layer-camera-end-scale: 1;\n--layer-camera-duration: 0.6s;\n--layer-camera-animation: tscaps-layer-zoom-out-reveal-camera var(--layer-camera-duration) linear(0, 0.06502, 0.12681, 0.18549, 0.24117, 0.29393, 0.3439, 0.39117, 0.43583, 0.47799, 0.51775, 0.55519, 0.5904, 0.62348, 0.65452, 0.68359, 0.7108, 0.7362, 0.7599, 0.78196, 0.80247, 0.82149, 0.83911, 0.85539, 0.8704, 0.88421, 0.89689, 0.90849, 0.91909, 0.92874, 0.9375, 0.94543, 0.95257, 0.95899, 0.96474, 0.96986, 0.9744, 0.97841, 0.98192, 0.98499, 0.98765, 0.98994, 0.9919, 0.99356, 0.99494, 0.99609, 0.99704, 0.9978, 0.9984, 0.99887, 0.99923, 0.99949, 0.99968, 0.99981, 0.9999, 0.99995, 0.99998, 0.99999, 1, 1, 1) var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-start-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.7
+      },
+      {
+        "id": "duration",
+        "label": "Duration",
+        "property": "--layer-camera-duration",
+        "part": "whole",
+        "type": "number",
+        "unit": "s",
+        "min": 0.1,
+        "max": 5,
+        "step": 0.05,
+        "defaultValue": 0.6
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"19\" y=\"19.5\" width=\"10\" height=\"9\" rx=\"3\" fill=\"currentColor\"/><path d=\"M7.9 9.7L17.9 18.5M17.9 18.5l-0.3 -2.6M17.9 18.5l-2.6 0.1M40.1 9.7L30.1 18.5M30.1 18.5l2.6 0.1M30.1 18.5l0.3 -2.6M7.9 38.3L17.9 29.5M17.9 29.5l-2.6 -0.1M17.9 29.5l-0.3 2.6M40.1 38.3L30.1 29.5M30.1 29.5l0.3 2.6M30.1 29.5l2.6 -0.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10.3 7l5 4.4M37.7 7l-5 4.4M10.3 41l5 -4.4M37.7 41l-5 -4.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-pan-right-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-pan-right-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-start-x",
+      "--layer-camera-end-x",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-pan-right-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1.3;\n--layer-camera-end-scale: var(--layer-camera-start-scale);\n--layer-camera-start-x: 0;\n--layer-camera-end-x: 1;\n--layer-camera-animation: tscaps-layer-pan-right-camera var(--layer-duration) linear var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-start-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.3
+      },
+      {
+        "id": "start-x",
+        "label": "Starts across",
+        "property": "--layer-camera-start-x",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it starts: 0% is the left of the picture, 100% the right.",
+        "defaultValue": 0
+      },
+      {
+        "id": "end-x",
+        "label": "Ends across",
+        "property": "--layer-camera-end-x",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it ends: 0% is the left of the picture, 100% the right.",
+        "defaultValue": 1
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"10\" width=\"40\" height=\"24\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"7\" y=\"13\" width=\"14\" height=\"18\" rx=\"2\" fill=\"currentColor\" opacity=\"0.3\"/><rect x=\"27\" y=\"13\" width=\"14\" height=\"18\" rx=\"2\" fill=\"currentColor\"/><path d=\"M14 41h18m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-pan-left-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-pan-left-camera",
+    "customProperties": [
+      "--layer-camera-start-scale",
+      "--layer-camera-end-scale",
+      "--layer-camera-start-x",
+      "--layer-camera-end-x",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-pan-left-camera {\n  from {\n    left: var(--layer-camera-from-left);\n    top: var(--layer-camera-from-top);\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  to {\n    left: var(--layer-camera-to-left);\n    top: var(--layer-camera-to-top);\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-start-scale: 1.3;\n--layer-camera-end-scale: var(--layer-camera-start-scale);\n--layer-camera-start-x: 1;\n--layer-camera-end-x: 0;\n--layer-camera-animation: tscaps-layer-pan-left-camera var(--layer-duration) linear var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "property": "--layer-camera-start-scale",
+        "part": "whole",
+        "type": "number",
+        "min": 1,
+        "max": 3,
+        "step": 0.01,
+        "readAs": "percent",
+        "defaultValue": 1.3
+      },
+      {
+        "id": "start-x",
+        "label": "Starts across",
+        "property": "--layer-camera-start-x",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it starts: 0% is the left of the picture, 100% the right.",
+        "defaultValue": 1
+      },
+      {
+        "id": "end-x",
+        "label": "Ends across",
+        "property": "--layer-camera-end-x",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it ends: 0% is the left of the picture, 100% the right.",
+        "defaultValue": 0
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"10\" width=\"40\" height=\"24\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"27\" y=\"13\" width=\"14\" height=\"18\" rx=\"2\" fill=\"currentColor\" opacity=\"0.3\"/><rect x=\"7\" y=\"13\" width=\"14\" height=\"18\" rx=\"2\" fill=\"currentColor\"/><path d=\"M34 41H16m4-4-4 4 4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-bounce-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-bounce-camera",
+    "customProperties": [
+      "--layer-camera-intensity",
+      "--layer-camera-anchor-x",
+      "--layer-camera-anchor-y",
+      "--layer-camera-end-scale",
+      "--layer-camera-end-x",
+      "--layer-camera-end-y",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-bounce-camera {\n  0% {\n    left: calc(var(--layer-camera-from-left) + 0 * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + 0 * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n  }\n  12% {\n    left: calc(var(--layer-camera-to-left) + 0 * var(--layer-camera-to-width));\n    top: calc(var(--layer-camera-to-top) + 0 * var(--layer-camera-to-height));\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n  }\n  82% {\n    left: calc(var(--layer-camera-to-left) + 0 * var(--layer-camera-to-width));\n    top: calc(var(--layer-camera-to-top) + 0 * var(--layer-camera-to-height));\n    width: var(--layer-camera-to-width);\n    height: var(--layer-camera-to-height);\n    object-position: var(--layer-camera-to-position);\n    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);\n  }\n  100% {\n    left: calc(var(--layer-camera-from-left) + 0 * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + 0 * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-intensity: 0.3;\n--layer-camera-anchor-x: 0.5;\n--layer-camera-anchor-y: 0.5;\n--layer-camera-end-scale: calc(1.1 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.5));\n--layer-camera-end-x: var(--layer-camera-anchor-x);\n--layer-camera-end-y: var(--layer-camera-anchor-y);\n--layer-camera-animation: tscaps-layer-bounce-camera var(--layer-duration) linear var(--on-layer-starts) 1 both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-camera-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.3
+      },
+      {
+        "id": "anchor-x",
+        "label": "Anchor across",
+        "property": "--layer-camera-anchor-x",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it closes in: 0% is the left edge, 100% the right.",
+        "defaultValue": 0.5
+      },
+      {
+        "id": "anchor-y",
+        "label": "Anchor down",
+        "property": "--layer-camera-anchor-y",
+        "part": "whole",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "readAs": "percent",
+        "legend": "Where it closes in: 0% is the top edge, 100% the bottom.",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"32\" rx=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"15\" y=\"15.5\" width=\"18\" height=\"17\" rx=\"3\" fill=\"currentColor\"/><path d=\"M7.7 9.4L14.1 14.7M14.1 14.7l-0.3 -2.6M14.1 14.7l-2.6 0.1M7.7 9.4l0.3 2.6M7.7 9.4l2.6 -0.1M40.3 9.4L33.9 14.7M33.9 14.7l2.6 0.1M33.9 14.7l0.3 -2.6M40.3 9.4l-2.6 -0.1M40.3 9.4l-0.3 2.6M7.7 38.6L14.1 33.3M14.1 33.3l-2.6 -0.1M14.1 33.3l-0.3 2.6M7.7 38.6l2.6 0.1M7.7 38.6l0.3 -2.6M40.3 38.6L33.9 33.3M33.9 33.3l0.3 2.6M33.9 33.3l2.6 -0.1M40.3 38.6l-0.3 -2.6M40.3 38.6l-2.6 0.1\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+    "id": "layer-shake-camera",
+    "kinds": [
+      "layer"
+    ],
+    "keyframeName": "tscaps-layer-shake-camera",
+    "customProperties": [
+      "--layer-camera-intensity",
+      "--layer-camera-start-scale",
+      "--layer-camera-animation"
+    ],
+    "keyframes": "@keyframes tscaps-layer-shake-camera {\n  0%, 100% {\n    left: calc(var(--layer-camera-from-left) + 0 * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + 0 * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  20% {\n    left: calc(var(--layer-camera-from-left) + calc(-1 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + calc(0.6 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  40% {\n    left: calc(var(--layer-camera-from-left) + calc(0.8 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + calc(-1 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  60% {\n    left: calc(var(--layer-camera-from-left) + calc(-0.5 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + calc(-0.4 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n  80% {\n    left: calc(var(--layer-camera-from-left) + calc(0.9 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-width));\n    top: calc(var(--layer-camera-from-top) + calc(0.7 * calc(0.003 + (var(--layer-camera-intensity) - 0.1) / 0.9 * (0.017))) * var(--layer-camera-from-height));\n    width: var(--layer-camera-from-width);\n    height: var(--layer-camera-from-height);\n    object-position: var(--layer-camera-from-position);\n  }\n}",
+    "declarationsByTimingVariable": {
+      "--layer-camera-clock": "--layer-camera-intensity: 0.5;\n--layer-camera-start-scale: 1.06;\n--layer-camera-animation: tscaps-layer-shake-camera 0.6s linear var(--on-layer-starts) infinite both;"
+    },
+    "animationByTimingVariable": {},
+    "generatedBox": null,
+    "controls": [
+      {
+        "id": "intensity",
+        "label": "Intensity",
+        "property": "--layer-camera-intensity",
+        "part": "whole",
+        "type": "number",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "readAs": "percent",
+        "defaultValue": 0.5
+      }
+    ],
+    "icon": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"13\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" opacity=\"0.3\" transform=\"rotate(9 24 24)\"/><rect x=\"13\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" transform=\"rotate(-6 24 24)\"/><path d=\"M6 17l-2 3.5 2 3.5-2 3.5M42 17l2 3.5-2 3.5 2 3.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  }
+]

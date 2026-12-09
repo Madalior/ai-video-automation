@@ -1,0 +1,97 @@
+@charset "UTF-8";
+
+.segment {
+  rotate: var(--tscaps-rotation, 0deg);
+  font-family: var(--tscaps-font-family, "Comfortaa Variable", "Comfortaa");
+  font-weight: var(--tscaps-font-weight, 700);
+  font-style: var(--tscaps-font-style, normal);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 4.6cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, 0.01em);
+  line-height: 1.3;
+  text-transform: var(--tscaps-text-transform, none);
+  --entrance-fade: 0;
+  --entrance-duration: 0.18s;
+  --segment-entrance-animation: tscaps-fade-in var(--entrance-duration) var(--on-segment-starts) ease both;
+  animation: var(--segment-entrance-animation, none), var(--segment-exit-animation, none);
+}
+@keyframes tscaps-fade-in {
+  from {
+    opacity: var(--entrance-fade);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.line {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  font-size: min(1em, 0.88 * 100cqw / var(--line-width-em, 1));
+}
+@container style(--tscaps-text-align: left) {
+  .line {
+    margin-left: 0;
+  }
+}
+@container style(--tscaps-text-align: right) {
+  .line {
+    margin-right: 0;
+  }
+}
+
+.line + .line {
+  margin-top: var(--tscaps-line-spacing, 0.05em);
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.14em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  --ziggy-tube: var(--tscaps-primary-color, #ff2fa8);
+  --ziggy-reach: var(--tscaps-glow-radius, 0.36em);
+  color: color-mix(in srgb, var(--ziggy-tube) 22%, #ffffff);
+  text-shadow: 0 0 0.03em #ffffff, 0 0 calc(var(--ziggy-reach) * 0.25) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 0.6) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 1.2) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 2.2) color-mix(in srgb, var(--ziggy-tube) 70%, transparent), 0 0.04em 0.55em color-mix(in srgb, var(--tscaps-shadow-color, #08000d) 80%, transparent);
+}
+
+.emphasis, .accent, .entity {
+  --ziggy-tube: var(--tscaps-tag-color, #2de0ff);
+}
+
+.word-being-narrated {
+  color: #ffffff;
+  text-shadow: 0 0 0.04em #ffffff, 0 0 0.1em #ffffff, 0 0 calc(var(--ziggy-reach) * 0.3) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 0.7) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 1.4) var(--ziggy-tube), 0 0 calc(var(--ziggy-reach) * 2.6) color-mix(in srgb, var(--ziggy-tube) 80%, transparent), 0 0.04em 0.55em color-mix(in srgb, var(--tscaps-shadow-color, #08000d) 80%, transparent);
+}
+
+.word {
+  --word-entrance-animation: tscaps-ziggy-ignite var(--tscaps-ignite-duration, 0.6s) var(--on-word-being-narrated-starts, 0s) linear both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+@keyframes tscaps-ziggy-ignite {
+  0%, 6% {
+    opacity: 0.8;
+    filter: brightness(0.42) saturate(0.7);
+  }
+  7%, 15% {
+    opacity: 1;
+    filter: brightness(1.15) saturate(1);
+  }
+  16%, 24% {
+    opacity: 0.8;
+    filter: brightness(0.5) saturate(0.7);
+  }
+  25%, 33% {
+    opacity: 1;
+    filter: brightness(1.1) saturate(1);
+  }
+  34%, 39% {
+    opacity: 0.9;
+    filter: brightness(0.75) saturate(0.85);
+  }
+  40%, 100% {
+    opacity: 1;
+    filter: brightness(1) saturate(1);
+  }
+}

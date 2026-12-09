@@ -17,7 +17,11 @@ from typing import List, Dict, Any, Tuple, Optional, Union
 import numpy as np
 import scipy.signal as signal
 
-sys.stdout.reconfigure(encoding='utf-8')
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 class AcousticDSP:

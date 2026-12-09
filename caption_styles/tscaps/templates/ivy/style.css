@@ -1,0 +1,128 @@
+@charset "UTF-8";
+
+.segment {
+  rotate: var(--tscaps-rotation, 0deg);
+  font-family: var(--tscaps-font-family, "Inter Variable", "Inter");
+  font-weight: var(--tscaps-font-weight, 800);
+  font-style: var(--tscaps-font-style, normal);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 4cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, -0.045em);
+  line-height: 1.05em;
+  text-transform: var(--tscaps-text-transform, none);
+  color: var(--tscaps-primary-color, #ffffff);
+}
+
+.line {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  font-size: min(1em, 0.9 * 100cqw / var(--line-width-em, 1));
+}
+@container style(--tscaps-text-align: left) {
+  .line {
+    margin-left: 0;
+  }
+}
+@container style(--tscaps-text-align: right) {
+  .line {
+    margin-right: 0;
+  }
+}
+.line {
+  position: relative;
+  z-index: 1;
+}
+
+.line + .line {
+  margin-top: var(--tscaps-line-spacing, 0em);
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.1em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.25em) var(--tscaps-shadow-color, #000000);
+  --word-entrance-animation: ivy-fade-in 0.15s var(--on-word-being-narrated-starts) ease-out both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+.segment:has(> .isolated-line) > .line {
+  font-size: min(1.7em, 90cqw / var(--line-width-em, 1));
+}
+.segment:has(> .isolated-line) .word {
+  --word-entrance-animation: ivy-focus-in 0.2s var(--on-word-being-narrated-starts) cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+.isolated-line > .word, .first-segment-in-document.last-segment-in-document .emphasis.first-word-in-segment.last-word-in-segment {
+  font-family: var(--tscaps-tag-font-family, "Playfair Display Variable", "Playfair Display");
+  font-weight: var(--tscaps-tag-font-weight, 900);
+  font-style: italic;
+  font-size: calc(1em * var(--tscaps-tag-font-scale, 1.6));
+  color: var(--tscaps-tag-color, #2bf52b);
+  text-shadow: 0 0 var(--tscaps-glow-radius, 0.1em) currentColor, 0 0 0.4em color-mix(in srgb, var(--tscaps-tag-color, #2bf52b) 55%, transparent), 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.25em) var(--tscaps-shadow-color, #000000);
+}
+
+.isolated-line {
+  z-index: 0;
+}
+
+.line + .isolated-line {
+  margin-top: calc(var(--tscaps-line-spacing, 0em) + 0.21em);
+}
+
+.isolated-line + .line {
+  margin-top: calc(var(--tscaps-line-spacing, 0em) + 0.2em);
+}
+
+.isolated-line > .word:has(.letter), .first-segment-in-document.last-segment-in-document .emphasis.first-word-in-segment.last-word-in-segment:has(.letter) {
+  --word-entrance-animation: none;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+.isolated-line > .word, .first-segment-in-document.last-segment-in-document .emphasis.first-word-in-segment.last-word-in-segment {
+  
+}
+.isolated-line > .word .letter:first-child, .first-segment-in-document.last-segment-in-document .emphasis.first-word-in-segment.last-word-in-segment .letter:first-child {
+  text-transform: uppercase;
+}
+.isolated-line > .word .letter, .first-segment-in-document.last-segment-in-document .emphasis.first-word-in-segment.last-word-in-segment .letter {
+  display: inline-block;
+  animation: ivy-letter-rise min(0.32s, (var(--on-segment-ends, 1s) - var(--on-word-being-narrated-starts)) * 0.45) calc(var(--on-word-being-narrated-starts) + min(var(--word-being-narrated-duration), 0.4s, (var(--on-segment-ends, 1s) - var(--on-word-being-narrated-starts)) * 0.45) * var(--letter-index) / var(--letter-count)) cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes ivy-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ivy-focus-in {
+  from {
+    opacity: 0;
+    filter: blur(0.12em);
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+@keyframes ivy-letter-rise {
+  from {
+    opacity: 0;
+    filter: blur(0.06em);
+    transform: translateY(0.35em);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}

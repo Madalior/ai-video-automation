@@ -47,7 +47,7 @@ class BoundarySniper:
             "-ss", f"{start_sec:.3f}",
             "-t", f"{duration_sec:.3f}",
             "-i", str(video_path),
-            "-filter_complex", f"select='gt(scene,{th})',metadata=print:file='{cache_log.as_posix()}'",
+            "-filter_complex", f"scale=320:-1,select='gt(scene,{th})',metadata=print:file='{cache_log.as_posix()}'",
             "-f", "null", "-"
         ]
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -106,13 +106,14 @@ class BoundarySniper:
         if not words:
             return (start_sec, end_sec, "")
 
-        # Find words starting within or immediately near the requested window
+        # Find words genuinely belonging to this cut window (avoid pulling in next speaker after tail padding)
         matching_words: List[Dict[str, Any]] = []
         for i, w in enumerate(words):
             w_st = float(w.get("start_sec", w.get("start", 0)))
-            if start_sec - 0.25 <= w_st <= end_sec + 0.15:
+            w_en = float(w.get("end_sec", w.get("end", w_st)))
+            if (start_sec - 0.08 <= w_st < end_sec) or (w_st < start_sec and w_en > start_sec + 0.05):
                 matching_words.append(w)
-                # Look-ahead: If the next word is part of the ongoing spoken sentence (pause < 0.5s)
+                # Look-ahead: If the next word continues an unfinished clause (pause < 0.5s)
                 # and end_sec cut just before it, pull it in so sentences like "800 years" are complete!
                 curr_idx = i
                 while curr_idx + 1 < len(words):

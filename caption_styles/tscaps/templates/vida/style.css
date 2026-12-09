@@ -1,0 +1,130 @@
+@charset "UTF-8";
+
+.segment {
+  rotate: var(--tscaps-rotation, 0deg);
+  font-family: var(--tscaps-font-family, "EB Garamond Variable", "EB Garamond");
+  font-weight: var(--tscaps-font-weight, 500);
+  font-style: var(--tscaps-font-style, italic);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 3.8cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, 0em);
+  line-height: 1.1;
+  text-transform: var(--tscaps-text-transform, none);
+  color: var(--tscaps-primary-color, #f6efe2);
+}
+
+.line {
+  display: block;
+}
+
+.line + .line {
+  margin-top: var(--tscaps-line-spacing, 0em);
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.18em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.3em) var(--tscaps-shadow-color, #000000), 0 0 0.6em rgb(0, 0, 0, calc(var(--tscaps-contrast-shadow, 0.45) * 0.9));
+}
+
+.segment:not(:has(.word.spotlight)) .word.emphasis.last-word-in-segment {
+  font-family: var(--tscaps-key-font-family, "Anton");
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--tscaps-key-word-color, #f6efe2);
+}
+
+.segment:has(.word.spotlight) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.segment:has(.word.spotlight) .line {
+  width: fit-content;
+}
+
+.segment:has(.word.spotlight) .line:not(.isolated-line) {
+  font-size: min(1.6em, 84cqw / var(--line-width-em, 1));
+}
+
+.segment:has(.word.spotlight) .isolated-line,
+.segment:has(.word.spotlight):not(:has(.isolated-line)) .line {
+  font-family: var(--tscaps-key-font-family, "Anton");
+  font-style: normal;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+  color: var(--tscaps-key-word-color, #f6efe2);
+}
+
+.segment:has(.word.spotlight) .isolated-line {
+  font-size: min(86cqw / var(--line-width-em, 3), 5.6em);
+}
+
+.segment:has(.word.spotlight):not(:has(.isolated-line)) .line {
+  font-size: min(86cqw / var(--line-width-em, 6), 3.2em);
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .segment:has(.word.spotlight) .line {
+    text-box: trim-both cap alphabetic;
+    margin-top: calc(var(--line-ink-ascent-em, 0.72) * 1em - 1cap);
+    margin-bottom: calc(var(--line-ink-descent-em, 0.2) * 1em);
+  }
+  .segment:has(.word.spotlight) .line:not(.first-line-in-segment) {
+    margin-top: calc(var(--line-ink-ascent-em, 0.72) * 1em - 1cap + calc(var(--tscaps-font-size, 3.8cqh) * 0.3 + var(--tscaps-line-spacing, 0em)));
+  }
+}
+
+.segment:has(.word.spotlight).opens-with-isolated-line {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.segment:has(.word.spotlight) .word {
+  margin-inline: 0;
+}
+
+.segment:has(.word.spotlight) .word + .word {
+  margin-left: calc(2 * var(--tscaps-word-spacing, 0.18em));
+}
+
+.segment:has(.word.spotlight) .word {
+  --entrance-rise: 0.12em;
+  --entrance-fade: 0;
+  --entrance-duration: 0.22s;
+  --word-entrance-animation: tscaps-rise-in var(--entrance-duration) var(--on-word-being-narrated-starts) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+@keyframes tscaps-rise-in {
+  from {
+    opacity: var(--entrance-fade);
+    transform: translateY(var(--entrance-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.segment:has(.word.spotlight).behind-actor-active {
+  translate: 0 calc((var(--tscaps-behind-y, 0.05) - var(--segment-anchor-y, 0.66)) * 100cqh + var(--segment-anchor-origin-y, 0%));
+}
+
+.segment:has(.word.spotlight).behind-actor-active .isolated-line {
+  font-size: min(94cqw / var(--line-width-em, 3), 5.4em);
+}
+
+.segment:has(.word.spotlight).behind-actor-active:not(:has(.isolated-line)) .line {
+  font-size: min(94cqw / var(--line-width-em, 6), 4em);
+}
+
+.segment:has(.word.spotlight).behind-actor-active .word {
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.3em) var(--tscaps-shadow-color, #000000), 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.3em) var(--tscaps-shadow-color, #000000), 0 0 0.6em rgb(0, 0, 0, calc(var(--tscaps-contrast-shadow, 0.45) * 0.9));
+}

@@ -12,7 +12,12 @@ import time
 from pathlib import Path
 from typing import Optional, Dict, Any
 from contextlib import contextmanager
-from playwright.sync_api import sync_playwright, BrowserContext, Page
+try:
+    from patchright.sync_api import sync_playwright, BrowserContext, Page
+    USING_PATCHRIGHT = True
+except ImportError:
+    from playwright.sync_api import sync_playwright, BrowserContext, Page
+    USING_PATCHRIGHT = False
 from clipper.uploader.profiles_manager import ProfileManager
 
 
@@ -103,10 +108,7 @@ class BrowserEngine:
             ]
             has_edge = any(os.path.exists(p) for p in edge_exe_candidates)
 
-            if platform_str == "youtube" or safe_session_dir.name == "youtube_profile":
-                use_channel = "chrome" if has_chrome else None
-            else:
-                use_channel = "chrome" if has_chrome else ("msedge" if has_edge else None)
+            use_channel = "chrome" if has_chrome else ("msedge" if has_edge else None)
 
         safe_session_dir.mkdir(parents=True, exist_ok=True)
 
@@ -131,7 +133,7 @@ class BrowserEngine:
         if custom_proxy:
             proxy_config = {"server": custom_proxy}
             print(f"[BROWSER] 🌐 Using configured proxy: {custom_proxy}")
-        elif use_home_tunnel:
+        elif use_home_tunnel and ((sys.platform != "win32") or (os.environ.get("FORCE_LOCAL_PROXY") == "1")):
             # Check if local home tunnel is responsive on host.docker.internal, 172.17.0.1, or 127.0.0.1
             tunnel_port = int(os.environ.get("SOCKS_TUNNEL_PORT", 1080))
             candidates = ["host.docker.internal", "172.17.0.1", "127.0.0.1"]
@@ -194,11 +196,13 @@ class BrowserEngine:
                 "slow_mo": slow_mo,
                 "viewport": {"width": 1920, "height": 1080} if headless else None,
                 "locale": "en-US",
-                "timezone_id": "America/New_York",
                 "permissions": ["clipboard-read", "clipboard-write"],
                 "ignore_default_args": ["--enable-automation"],
-                "user_agent": DEFAULT_USER_AGENT
             }
+            if os.environ.get("TZ_OVERRIDE"):
+                launch_kwargs["timezone_id"] = os.environ["TZ_OVERRIDE"]
+            if not use_channel and not USING_PATCHRIGHT:
+                launch_kwargs["user_agent"] = DEFAULT_USER_AGENT
             if proxy_config:
                 launch_kwargs["proxy"] = proxy_config
             if use_channel:
@@ -206,13 +210,13 @@ class BrowserEngine:
 
             context = playwright.chromium.launch_persistent_context(**launch_kwargs)
 
-            # Mask navigator.webdriver
             page = context.pages[0] if context.pages else context.new_page()
-            page.add_init_script("""
-                Object.defineProperty(navigator, 'webdriver', {
-                    get: () => undefined
-                });
-            """)
+            if not USING_PATCHRIGHT:
+                page.add_init_script("""
+                    Object.defineProperty(navigator, 'webdriver', {
+                        get: () => undefined
+                    });
+                """)
 
             # Load any saved cookies from workspace or localappdata into context
             local_app_data = os.environ.get("LOCALAPPDATA", "")
@@ -262,7 +266,8 @@ class BrowserEngine:
                             if valid_cookies:
                                 context.add_cookies(valid_cookies)
                                 print(f"[BROWSER_ENGINE] Loaded {len(valid_cookies)} cookies from {ck_file.name}")
-                            break
+                            if platform_str:
+                                break
                     except Exception as ce:
                         print(f"[BROWSER_ENGINE] Notice loading cookies from {ck_file}: {ce}")
 

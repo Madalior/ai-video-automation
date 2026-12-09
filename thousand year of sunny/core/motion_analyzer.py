@@ -63,6 +63,18 @@ class MotionAnalyzer:
                 pass
 
         print(f"  [*] Visual Telemetry: Analyzing kinetic energy across {len(scene_cuts)} scene cuts...")
+        # Defensive coercion to float pairs
+        clean_cuts = []
+        for pair in scene_cuts:
+            if isinstance(pair, (list, tuple)) and len(pair) >= 2:
+                s_raw, e_raw = pair[0], pair[1]
+                try:
+                    s_val = float(s_raw.get("start_sec", 0.0)) if isinstance(s_raw, dict) else float(s_raw)
+                    e_val = float(e_raw.get("start_sec", 0.0)) if isinstance(e_raw, dict) else float(e_raw)
+                    clean_cuts.append((s_val, e_val))
+                except (ValueError, TypeError):
+                    continue
+        scene_cuts = clean_cuts
         results: List[VisualSceneCue] = []
 
         # Fast Single-Pass Streaming Pipeline for full episodes (> 25 cuts):

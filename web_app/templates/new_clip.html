@@ -1,81 +1,254 @@
 {% extends "base.html" %}
 
-{% block title %}Create Clip / Follow Influencer — Going Merry{% endblock %}
+{% block title %}THOUSAND SUNNY // MISSION DISPATCH DECK{% endblock %}
 
 {% block content %}
-<div style="max-width: 680px; margin: 0 auto;">
-  <div class="glass-card">
-    <div style="margin-bottom: 24px;">
-      <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 6px;">Launch Viral Automation</h1>
-      <p style="color: var(--text-muted); font-size: 0.95rem;">
-        Paste a video URL to generate viral shorts immediately, or follow the influencer to automate daily completed livestreams.
-      </p>
+<div style="max-width: 860px; margin: 0 auto; padding-bottom: 40px;">
+
+  <!-- Header Banner -->
+  <div style="margin-bottom: 28px; border-bottom: 2px solid var(--color-brand-black); padding-bottom: 18px;">
+    <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <span class="led-pulse"></span>
+      <span style="font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.2em; color: var(--color-muted); text-transform: uppercase;">
+        // THOUSAND SUNNY ⛵ • MISSION DISPATCH CENTER
+      </span>
     </div>
+    <h1 style="font-family: var(--font-wordmark); font-size: 2.1rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-brand-black); margin: 0 0 8px;">
+      Launch Mission Dispatch
+    </h1>
+    <p style="font-family: var(--font-mono); color: var(--color-muted); font-size: 0.85rem; margin: 0;">
+      SELECT YOUR PIRATE CAPTAIN ENGINE • ATTACH MEDIA • CONFIGURE TELEMETRY & AUTO-UPLOAD
+    </p>
+  </div>
 
-    <form method="POST" action="{{ url_for('clips.new_clip') }}">
-      
-      <!-- Video / Channel URL Input -->
-      <div class="form-group">
-        <label class="form-label" for="source_url">Creator Stream, Channel, or Telegram URL</label>
-        <input 
-          type="text" 
-          id="source_url" 
-          name="source_url" 
-          class="form-input" 
-          placeholder="e.g. https://www.youtube.com/@IShowSpeed, https://t.me/channel_name, or stream link"
-          required
-          autofocus
-        >
-        <p class="form-hint">Paste a YouTube/Twitch livestream, completed VOD, creator handle (@creator), or public Telegram channel (https://t.me/...).</p>
+  <form method="POST" action="{{ url_for('clips.new_clip') }}" class="glass-card" style="background: #FFFFFF; border: 2px solid var(--color-brand-black); box-shadow: 4px 4px 0px rgba(0,0,0,0.8); padding: 28px; border-radius: 4px;">
+
+    <!-- ══ STEP 1: ENGINE SELECTION ══ -->
+    <div style="margin-bottom: 28px;">
+      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; color: var(--color-brand-black); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: 3px;">[PHASE 01]</span>
+        <span>// CHOOSE PIRATE CAPTAIN ENGINE</span>
       </div>
 
-      <!-- Follow Influencer Toggle Option -->
-      <label class="toggle-card" for="follow_influencer">
-        <input type="checkbox" id="follow_influencer" name="follow_influencer" checked>
-        <div class="toggle-info">
-          <h4>🌟 Follow this Influencer (Auto-Fetch Daily)</h4>
-          <p>Going Merry will automatically monitor this creator's channel daily. When they conclude any livestream, it will instantly slice viral moments, reframe the active speaker, and post on autopilot.</p>
-        </div>
-      </label>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+        <!-- Engine: Luffy -->
+        <label id="engineCardLuffy" class="engine-choice-card selected" onclick="selectEngine('luffy')" style="border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.04); padding: 16px; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.15s ease;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #ef4444;">🍖 LUFFY</span>
+              <input type="radio" name="engine" value="luffy" checked style="accent-color: #ef4444;">
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: #111; margin-bottom: 6px;">ANIME HYPE & AMV</div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); line-height: 1.4;">
+              Sakuga anime fight scenes (One Piece, JJK, Solo Leveling). 1:1 stage on 9:16 canvas, BGM drop alignment, Remotion GumGum pop subtitles.
+            </div>
+          </div>
+        </label>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-        <!-- Number of Clips -->
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label" for="num_clips">Clips to Generate</label>
-          <select id="num_clips" name="num_clips" class="form-select">
-            <option value="3">3 Clips (Fastest)</option>
-            <option value="5" selected>5 Clips (Recommended)</option>
-            <option value="8">8 Clips</option>
-            <option value="10">10 Clips</option>
-          </select>
-        </div>
+        <!-- Engine: Zoro -->
+        <label id="engineCardZoro" class="engine-choice-card" onclick="selectEngine('zoro')" style="border: 1px solid var(--color-border); background: #FAF9F6; padding: 16px; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.15s ease;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #10b981;">⚔️ ZORO</span>
+              <input type="radio" name="engine" value="zoro" style="accent-color: #10b981;">
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: #111; margin-bottom: 6px;">STREAM & REACTIONS</div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); line-height: 1.4;">
+              Fast-paced streamers (Speed, Kai Cenat, gaming VODs). 2-pass stream sweep, -6 dBFS scream limiter & 9:16 corner split-screen.
+            </div>
+          </div>
+        </label>
 
-        <!-- Target Platform -->
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label" for="platform">Destination Platform</label>
-          <select id="platform" name="platform" class="form-select">
-            <option value="all" selected>All (TikTok + Shorts + Reels)</option>
-            <option value="tiktok">TikTok Only</option>
-            <option value="shorts">YouTube Shorts Only</option>
-            <option value="reels">Instagram Reels Only</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Auto Upload Checkbox -->
-      <div class="form-group" style="margin-bottom: 28px;">
-        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-          <input type="checkbox" name="auto_upload" id="auto_upload" checked style="accent-color: var(--primary); width: 18px; height: 18px;">
-          <span style="font-size: 0.95rem; font-weight: 500;">Auto-Upload via Postiz once clips finish rendering</span>
+        <!-- Engine: Sanji -->
+        <label id="engineCardSanji" class="engine-choice-card" onclick="selectEngine('sanji')" style="border: 1px solid var(--color-border); background: #FAF9F6; padding: 16px; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.15s ease;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #f59e0b;">🍳 SANJI</span>
+              <input type="radio" name="engine" value="sanji" style="accent-color: #f59e0b;">
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: #111; margin-bottom: 6px;">PODCAST & WHOP</div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); line-height: 1.4;">
+              Long-form educational lessons, Whop videos & interviews. 1:1 face tracking with 1.2s debounce, static dashboard split & ducked audio.
+            </div>
+          </div>
         </label>
       </div>
+    </div>
 
-      <!-- Submit Button -->
-      <button type="submit" class="btn-primary" id="submit_clip_btn">
-        <span>🚀</span> Start Automation Pipeline
+    <!-- ══ STEP 2: MEDIA SOURCE INGESTION ══ -->
+    <div style="margin-bottom: 28px;">
+      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; color: var(--color-brand-black); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: 3px;">[PHASE 02]</span>
+        <span>// MEDIA INTAKE (LOCAL FILE OR ONLINE URL)</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <!-- Option A: Existing Local File -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">📂 Pick Local Episode / Input File</label>
+          <select id="local_file" name="local_file" class="form-select" onchange="handleFileSelect(this)">
+            <option value="none">-- Select from input/ directory --</option>
+            {% for f in input_files %}
+              <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+          <div class="form-hint">Stored in <code>ai-video-automation/input/</code></div>
+        </div>
+
+        <!-- Option B: Direct URL -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">🌐 Or Paste Video / Stream URL</label>
+          <input 
+            type="text" 
+            id="source_url" 
+            name="source_url" 
+            class="form-input" 
+            placeholder="e.g. YouTube watch URL, Twitch VOD, or Telegram link"
+          >
+          <div class="form-hint">Downloader will automatically cache high-speed CFR MP4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: AUDIO & TELEMETRY CONTROLS ══ -->
+    <div style="margin-bottom: 28px;">
+      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; color: var(--color-brand-black); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: 3px;">[PHASE 03]</span>
+        <span>// SOUNDTRACK & AUDIO SCULPTING</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <!-- BGM Search Query -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">🎵 Custom Soundtrack / Song Query (Optional)</label>
+          <input 
+            type="text" 
+            id="bgm_query" 
+            name="bgm_query" 
+            class="form-input" 
+            placeholder="e.g. Montagem Kuro Phonk, Brazilian Phonk, L's Theme"
+          >
+          <div class="form-hint">Leave blank to let AI Director auto-discover trending viral tracks</div>
+        </div>
+
+        <!-- Framing & Aspect Ratio -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">📐 Framing & Aspect Ratio</label>
+          <select id="aspect_ratio" name="aspect_ratio" class="form-select">
+            <option value="1:1" selected>1:1 Center Stage (Recommended for Anime & Podcast)</option>
+            <option value="9:16">9:16 Vertical (Split-Screen / Gaming Reactions)</option>
+          </select>
+          <div class="form-hint">Dual-mode multi-shot assembly</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4: SUBTITLES & FLEET DESTINATION ══ -->
+    <div style="margin-bottom: 28px;">
+      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; color: var(--color-brand-black); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: 3px;">[PHASE 04]</span>
+        <span>// CAPTIONS & FLEET DISTRIBUTION</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+        <!-- Subtitles Engine -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">💬 Caption Engine & Styling</label>
+          <select id="caption_engine" name="caption_engine" class="form-select">
+            <option value="remotion" selected>Remotion Option B (GumGumCaption • Komika Axis + Neon Pop)</option>
+            <option value="ass">Dual-Sword ASS (Fast local render)</option>
+          </select>
+          <div class="form-hint">Dynamic spring pop scale with rotating neon highlights</div>
+        </div>
+
+        <!-- Target Account Persona -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">👤 Target Fleet Persona (Account ID)</label>
+          <select id="account_id" name="account_id" class="form-select">
+            <option value="acc_01">acc_01 (Default Fleet Node)</option>
+            {% for persona in personas %}
+              <option value="{{ persona.id }}" {% if loop.first %}selected{% endif %}>
+                {{ persona.username }} ({{ persona.name }}) [{{ persona.content_type }}]
+              </option>
+            {% endfor %}
+          </select>
+          <div class="form-hint">Physical disk isolation profile for YouTube / IG / TikTok</div>
+        </div>
+      </div>
+
+      <!-- Auto Upload & Monitoring Toggles -->
+      <div style="background: #F9FAFB; border: 1px solid var(--color-border); padding: 14px 18px; border-radius: 4px; display: flex; flex-direction: column; gap: 10px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;">
+          <input type="checkbox" name="auto_upload" id="auto_upload" checked style="accent-color: #4CE616; width: 18px; height: 18px;">
+          <span style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: #111;">
+            Auto-Upload directly to connected platforms (YouTube Studio / IG Reels / TikTok)
+          </span>
+        </label>
+        <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); margin-left: 28px;">
+          Dispatches through persistent Chrome profile. Applies 20–30m human jitter & residential proxy anti-ban shielding.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SUBMIT BUTTON ══ -->
+    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px; border-top: 2px solid var(--color-brand-black); padding-top: 20px;">
+      <a href="{{ url_for('dash.dashboard') }}" class="btn-secondary" style="padding: 12px 24px; text-decoration: none; font-size: 0.85rem; font-family: var(--font-mono);">
+        CANCEL
+      </a>
+      <button type="submit" id="btnLaunchDispatch" class="nav-btn-primary" style="padding: 14px 38px; font-size: 1rem; letter-spacing: 0.08em; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; border: 2px solid var(--color-brand-black); box-shadow: 0 6px 20px rgba(76, 230, 22, 0.35);">
+        <span>🚀</span>
+        <strong id="btnLaunchText">DISPATCH MISSION (LUFFY)</strong>
       </button>
+    </div>
 
-    </form>
-  </div>
+  </form>
 </div>
+
+<script>
+function selectEngine(engine) {
+  const cards = {
+    luffy: { id: "engineCardLuffy", color: "#ef4444", text: "DISPATCH MISSION (LUFFY)" },
+    zoro: { id: "engineCardZoro", color: "#10b981", text: "DISPATCH MISSION (ZORO)" },
+    sanji: { id: "engineCardSanji", color: "#f59e0b", text: "DISPATCH MISSION (SANJI)" }
+  };
+
+  Object.entries(cards).forEach(([key, cfg]) => {
+    const card = document.getElementById(cfg.id);
+    if (!card) return;
+    const isSelected = (key === engine);
+    card.classList.toggle("selected", isSelected);
+    const radio = card.querySelector("input[type=radio]");
+    if (radio) radio.checked = isSelected;
+
+    if (isSelected) {
+      card.style.borderColor = cfg.color;
+      card.style.background = cfg.color + "0A";
+      document.getElementById("btnLaunchText").innerText = cfg.text;
+    } else {
+      card.style.borderColor = "var(--color-border)";
+      card.style.background = "#FAF9F6";
+    }
+  });
+
+  // Adjust aspect ratio recommended defaults
+  const aspectSelect = document.getElementById("aspect_ratio");
+  if (aspectSelect) {
+    if (engine === "zoro") {
+      aspectSelect.value = "9:16";
+    } else {
+      aspectSelect.value = "1:1";
+    }
+  }
+}
+
+function handleFileSelect(selectEl) {
+  const urlInput = document.getElementById("source_url");
+  if (selectEl.value && selectEl.value !== "none") {
+    urlInput.value = "";
+    urlInput.placeholder = "(Using selected local file: " + selectEl.value + ")";
+  } else {
+    urlInput.placeholder = "e.g. YouTube watch URL, Twitch VOD, or Telegram link";
+  }
+}
+</script>
 {% endblock %}

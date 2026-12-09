@@ -18,7 +18,11 @@ from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 from dotenv import load_dotenv
 
-sys.stdout.reconfigure(encoding='utf-8')
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 load_dotenv(override=True)
 
 class SandwichSniper:

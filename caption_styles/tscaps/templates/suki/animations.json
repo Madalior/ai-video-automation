@@ -1,0 +1,65 @@
+[
+  {
+    "id": "smear-in",
+    "element": "word",
+    "values": {
+      "--entrance-stretch": {
+        "kind": "number",
+        "amount": 1.8,
+        "unit": ""
+      },
+      "--entrance-smear": {
+        "kind": "number",
+        "amount": 0.1,
+        "unit": "em"
+      },
+      "--entrance-fade": {
+        "kind": "number",
+        "amount": 0,
+        "unit": ""
+      },
+      "--entrance-duration": {
+        "kind": "number",
+        "amount": 0.14,
+        "unit": "s"
+      }
+    },
+    "keyframes": [
+      "tscaps-smear-in"
+    ]
+  },
+  {
+    "id": "suki-word-out",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-suki-word-out"
+    ],
+    "end": "exit"
+  },
+  {
+    "id": "suki-headline-in",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-suki-headline-in"
+    ]
+  },
+  {
+    "id": "suki-punch-out",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-suki-punch-out"
+    ],
+    "end": "exit"
+  },
+  {
+    "id": "suki-blended-in",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-suki-blended-in"
+    ]
+  }
+]

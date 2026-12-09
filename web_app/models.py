@@ -56,7 +56,40 @@ class AccountPersona(db.Model):
     facebook_status  = db.Column(db.String(30), default="not_connected")
     tiktok_handle    = db.Column(db.String(120), default="")
     tiktok_status    = db.Column(db.String(30), default="not_connected")
-    
+
+    # Crew Content Configuration (Luffy / Zoro / Sanji)
+    anime_name            = db.Column(db.String(200), default="")
+    anime_id              = db.Column(db.String(64), default="")
+    anime_audio_type      = db.Column(db.String(16), default="sub")       # sub | dub
+    anime_mode            = db.Column(db.String(32), default="particular")# particular | popular | sequential
+    anime_target_episode  = db.Column(db.Integer, default=1)
+    anime_episode_cursor  = db.Column(db.Integer, default=0)              # 0..n sequential tracker
+    anime_total_episodes  = db.Column(db.Integer, default=0)
+
+    streamer_name         = db.Column(db.String(160), default="")
+    streamer_url          = db.Column(db.Text, default="")
+    stream_mode           = db.Column(db.String(32), default="recent")    # recent | popular
+
+    podcast_url           = db.Column(db.Text, default="")
+    whop_campaign_id      = db.Column(db.Integer, nullable=True)
+    whop_campaign_name    = db.Column(db.String(250), default="")
+
+    # Daily Upload Schedule
+    videos_per_day        = db.Column(db.Integer, default=1)
+    upload_times_json     = db.Column(db.Text, default='["18:00"]')
+    schedule_timezone     = db.Column(db.String(64), default="Asia/Kolkata")
+    schedule_platforms    = db.Column(db.String(120), default="all")
+    schedule_enabled      = db.Column(db.Boolean, default=False)
+    last_scheduled_dispatch = db.Column(db.DateTime, nullable=True)
+
+    # Cached Follower / Subscriber & Monthly Views Telemetry
+    youtube_subscribers   = db.Column(db.Integer, default=0)
+    instagram_followers   = db.Column(db.Integer, default=0)
+    facebook_followers    = db.Column(db.Integer, default=0)
+    tiktok_followers      = db.Column(db.Integer, default=0)
+    monthly_views_cache   = db.Column(db.Integer, default=0)
+    metrics_updated_at    = db.Column(db.DateTime, nullable=True)
+
     is_active        = db.Column(db.Boolean, default=True)
     created_at       = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -81,6 +114,37 @@ class AccountPersona(db.Model):
         fb_info = disk_status.get("facebook", {})
         tt_info = disk_status.get("tiktok", {})
 
+        import json as _json
+        try:
+            upload_times = _json.loads(self.upload_times_json or '["18:00"]')
+            if not isinstance(upload_times, list):
+                upload_times = ["18:00"]
+        except Exception:
+            upload_times = ["18:00"]
+
+        yt_subs = max(int(yt_info.get("subscribers") or 0), int(self.youtube_subscribers or 0))
+        ig_fols = int(self.instagram_followers or 0)
+        fb_fols = int(self.facebook_followers or 0)
+        tt_fols = int(self.tiktok_followers or 0)
+
+        def _pick_handle(plat: str, disk_h: str, db_h: str, fallback: str) -> str:
+            import re as _re
+            def _is_generic(v: str) -> bool:
+                s = (v or "").strip().lower()
+                if not s or "profile" in s or _re.search(r"_(yt|ig|fb|tt)$", s):
+                    return True
+                if plat == "instagram" and _re.fullmatch(r"@?user_\d+", s):
+                    return True
+                if plat == "facebook" and _re.fullmatch(r"@?fb_\d+", s):
+                    return True
+                return False
+            for cand in (db_h, disk_h):
+                if cand and not _is_generic(cand):
+                    return cand
+            return disk_h or db_h or fallback
+
+        monthly_views = max(int(self.monthly_views_cache or 0), int(yt_info.get("views_28d") or 0))
+
         return {
             "id": self.id,
             "username": self.username,
@@ -90,28 +154,69 @@ class AccountPersona(db.Model):
             "niche": self.niche,
             "fleet": self.fleet,
             "proxy": self.proxy,
+            "anime": {
+                "name": self.anime_name or "",
+                "id": self.anime_id or "",
+                "audio_type": self.anime_audio_type or "sub",
+                "mode": self.anime_mode or "particular",
+                "target_episode": int(self.anime_target_episode or 1),
+                "episode_cursor": int(self.anime_episode_cursor or 0),
+                "total_episodes": int(self.anime_total_episodes or 0),
+            },
+            "streamer": {
+                "name": self.streamer_name or "",
+                "url": self.streamer_url or "",
+                "mode": self.stream_mode or "recent",
+            },
+            "podcast": {
+                "url": self.podcast_url or "",
+            },
+            "whop": {
+                "campaign_id": self.whop_campaign_id,
+                "campaign_name": self.whop_campaign_name or "",
+            },
+            "schedule": {
+                "enabled": bool(self.schedule_enabled),
+                "videos_per_day": int(self.videos_per_day or 1),
+                "upload_times": upload_times,
+                "timezone": self.schedule_timezone or "Asia/Kolkata",
+                "platforms": self.schedule_platforms or "all",
+                "last_dispatch": self.last_scheduled_dispatch.isoformat() if self.last_scheduled_dispatch else None,
+            },
+            "metrics": {
+                "youtube_subscribers": yt_subs,
+                "instagram_followers": ig_fols,
+                "facebook_followers": fb_fols,
+                "tiktok_followers": tt_fols,
+                "total_followers": yt_subs + ig_fols + fb_fols + tt_fols,
+                "monthly_views": monthly_views,
+                "updated_at": self.metrics_updated_at.isoformat() if self.metrics_updated_at else None,
+            },
             "platforms": {
                 "youtube": {
-                    "handle": yt_info.get("handle") or self.youtube_handle or f"{self.username}_yt",
-                    "status": "connected" if yt_info.get("connected") else (self.youtube_status if self.youtube_status == "connected" else "not_connected"),
+                    "handle": _pick_handle("youtube", yt_info.get("handle", ""), self.youtube_handle or "", f"{self.username}_yt"),
+                    "status": "connected" if yt_info.get("connected") else "not_connected",
                     "connected": yt_info.get("connected", False),
                     "channel_title": yt_info.get("channel_title", ""),
-                    "subscribers": yt_info.get("subscribers", 0)
+                    "subscribers": yt_subs
                 },
                 "instagram": {
-                    "handle": ig_info.get("handle") or self.instagram_handle or f"{self.username}_ig",
-                    "status": "connected" if ig_info.get("connected") else (self.instagram_status if self.instagram_status == "connected" else "not_connected"),
+                    "handle": _pick_handle("instagram", ig_info.get("handle", ""), self.instagram_handle or "", f"{self.username}_ig"),
+                    "status": "connected" if ig_info.get("connected") else "not_connected",
                     "connected": ig_info.get("connected", False),
+                    "followers": ig_fols
                 },
                 "facebook": {
-                    "handle": fb_info.get("handle") or self.facebook_handle or f"{self.username}_fb",
-                    "status": "connected" if fb_info.get("connected") else (self.facebook_status if self.facebook_status == "connected" else "not_connected"),
+                    "handle": _pick_handle("facebook", fb_info.get("handle", ""), self.facebook_handle or "", f"{self.username}_fb"),
+                    "status": "connected" if fb_info.get("connected") else "not_connected",
                     "connected": fb_info.get("connected", False),
+                    "followers": fb_fols
                 },
                 "tiktok": {
-                    "handle": tt_info.get("handle") or self.tiktok_handle or f"{self.username}_tt",
-                    "status": "connected" if tt_info.get("connected") else (self.tiktok_status if self.tiktok_status == "connected" else "not_connected"),
+                    "handle": _pick_handle("tiktok", tt_info.get("handle", ""), self.tiktok_handle or "", f"{self.username}_tt"),
+                    "status": "connected" if tt_info.get("connected") else "not_connected",
                     "connected": tt_info.get("connected", False),
+                    "followers": tt_fols
                 },
             },
             "is_active": self.is_active,
@@ -256,6 +361,10 @@ class Clip(db.Model):
 
     # Multi-account persona & Viral tracking
     account_persona_id   = db.Column(db.String(50), db.ForeignKey("account_personas.id"), nullable=True)
+    platform             = db.Column(db.String(30), default="youtube")
+    crew                 = db.Column(db.String(20), default="luffy")
+    kaggle_job_id        = db.Column(db.String(64), default="")
+    published_at         = db.Column(db.DateTime, nullable=True)
     is_viral             = db.Column(db.Boolean, default=False)
     viral_criteria_views = db.Column(db.Integer, default=1000)
     viral_alert_sent     = db.Column(db.Boolean, default=False)
@@ -381,6 +490,64 @@ class TaskQueueItem(db.Model):
         return f"<TaskQueueItem {self.job_id} ({self.job_type}) [{self.status}]>"
 
 
+class LoginAttempt(db.Model):
+    """
+    Tracks failed passcode attempts by client IP to enforce a strict 3-attempt lock gate.
+    """
+    __tablename__ = "login_attempts"
+
+    id              = db.Column(db.Integer, primary_key=True)
+    ip_address      = db.Column(db.String(64), unique=True, nullable=False)
+    failed_attempts = db.Column(db.Integer, default=0)
+    locked_until    = db.Column(db.DateTime, nullable=True)
+    last_attempt_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f"<LoginAttempt {self.ip_address} fails={self.failed_attempts}>"
+
+
+class KaggleJob(db.Model):
+    """
+    Tracks remote GPU rendering missions dispatched to the 3 crew Kaggle accounts
+    (Luffy = Anime, Zoro = Streams, Sanji = Podcasts & Whop).
+    """
+    __tablename__ = "kaggle_jobs"
+
+    id                 = db.Column(db.Integer, primary_key=True)
+    job_id             = db.Column(db.String(64), unique=True, nullable=False)
+    account_persona_id = db.Column(db.String(50), db.ForeignKey("account_personas.id"), nullable=True)
+    crew               = db.Column(db.String(20), nullable=False)        # luffy | zoro | sanji
+    kaggle_account     = db.Column(db.String(120), default="")
+    kaggle_kernel_slug = db.Column(db.String(200), default="")
+    payload_json       = db.Column(db.Text, nullable=False, default="{}")
+    status             = db.Column(db.String(30), default="queued")      # queued | pushed | running | rendered | uploaded | failed
+    stage_message      = db.Column(db.String(250), default="")
+    output_video_path  = db.Column(db.Text, default="")
+    error_msg          = db.Column(db.Text, default="")
+    created_at         = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at         = db.Column(db.DateTime, default=datetime.utcnow)
+    completed_at       = db.Column(db.DateTime, nullable=True)
+
+    def __repr__(self):
+        return f"<KaggleJob {self.job_id} crew={self.crew} status={self.status}>"
+
+    def to_dict(self):
+        return {
+            "job_id": self.job_id,
+            "account_persona_id": self.account_persona_id,
+            "crew": self.crew,
+            "kaggle_account": self.kaggle_account,
+            "kaggle_kernel_slug": self.kaggle_kernel_slug,
+            "status": self.status,
+            "stage_message": self.stage_message,
+            "output_video_path": self.output_video_path,
+            "error_msg": self.error_msg,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+        }
+
+
 def seed_master_user(username: str = "admin", password: str = "Booma@07", email: str = "captain@goingmerry.ai") -> User:
     """
     Ensures master account exists matching flowchart credentials (default password: Booma@07).
@@ -426,6 +593,10 @@ def migrate_db():
                 ("viral_criteria_views", "INTEGER DEFAULT 1000"),
                 ("viral_alert_sent", "BOOLEAN DEFAULT 0"),
                 ("viral_notified_at", "DATETIME"),
+                ("platform", "VARCHAR(30) DEFAULT 'youtube'"),
+                ("crew", "VARCHAR(20) DEFAULT 'luffy'"),
+                ("kaggle_job_id", "VARCHAR(64) DEFAULT ''"),
+                ("published_at", "DATETIME"),
             ]
             for col_name, col_def in clip_cols:
                 if col_name not in existing_clip_cols:
@@ -449,6 +620,31 @@ def migrate_db():
             persona_cols = [
                 ("gmail", "VARCHAR(120) DEFAULT ''"),
                 ("content_type", "VARCHAR(50) DEFAULT 'whop_content'"),
+                ("anime_name", "VARCHAR(200) DEFAULT ''"),
+                ("anime_id", "VARCHAR(64) DEFAULT ''"),
+                ("anime_audio_type", "VARCHAR(16) DEFAULT 'sub'"),
+                ("anime_mode", "VARCHAR(32) DEFAULT 'particular'"),
+                ("anime_target_episode", "INTEGER DEFAULT 1"),
+                ("anime_episode_cursor", "INTEGER DEFAULT 0"),
+                ("anime_total_episodes", "INTEGER DEFAULT 0"),
+                ("streamer_name", "VARCHAR(160) DEFAULT ''"),
+                ("streamer_url", "TEXT DEFAULT ''"),
+                ("stream_mode", "VARCHAR(32) DEFAULT 'recent'"),
+                ("podcast_url", "TEXT DEFAULT ''"),
+                ("whop_campaign_id", "INTEGER"),
+                ("whop_campaign_name", "VARCHAR(250) DEFAULT ''"),
+                ("videos_per_day", "INTEGER DEFAULT 1"),
+                ("upload_times_json", "TEXT DEFAULT '[\"18:00\"]'"),
+                ("schedule_timezone", "VARCHAR(64) DEFAULT 'Asia/Kolkata'"),
+                ("schedule_platforms", "VARCHAR(120) DEFAULT 'all'"),
+                ("schedule_enabled", "BOOLEAN DEFAULT 0"),
+                ("last_scheduled_dispatch", "DATETIME"),
+                ("youtube_subscribers", "INTEGER DEFAULT 0"),
+                ("instagram_followers", "INTEGER DEFAULT 0"),
+                ("facebook_followers", "INTEGER DEFAULT 0"),
+                ("tiktok_followers", "INTEGER DEFAULT 0"),
+                ("monthly_views_cache", "INTEGER DEFAULT 0"),
+                ("metrics_updated_at", "DATETIME"),
             ]
             for col_name, col_def in persona_cols:
                 if col_name not in existing_persona_cols:

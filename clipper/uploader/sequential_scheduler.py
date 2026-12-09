@@ -99,23 +99,33 @@ class SequentialUploadScheduler:
         self._running = False
 
     def _process_queue_loop(self):
-        """Main loop that continuously pulls tasks and processes them sequentially."""
-        from clipper.uploader.bulk_dispatcher import BulkDispatcher
+        """Main loop that pulls due tasks and processes them sequentially across all 4 platforms."""
+        from clipper.uploader.uploader_manager import LocalUploaderManager
 
-        dispatcher = None
+        uploader = None
         try:
-            dispatcher = BulkDispatcher()
+            uploader = LocalUploaderManager()
         except Exception as e:
-            logger.warning(f"[SCHEDULER] Could not initialize BulkDispatcher: {e}")
+            logger.warning(f"[SCHEDULER] Could not initialize LocalUploaderManager: {e}")
 
         while self._running:
             task = None
+            now_utc = datetime.utcnow()
             with self._lock:
-                if self.queue:
-                    task = self.queue.pop(0)
+                for idx, candidate in enumerate(self.queue):
+                    sched_str = candidate.get("scheduled_for")
+                    if sched_str:
+                        try:
+                            sched_dt = datetime.fromisoformat(sched_str)
+                            if sched_dt > now_utc:
+                                continue
+                        except Exception:
+                            pass
+                    task = self.queue.pop(idx)
                     self.current_job = task
                     task["status"] = "processing"
-                    task["started_at"] = datetime.utcnow().isoformat()
+                    task["started_at"] = now_utc.isoformat()
+                    break
 
             if not task:
                 time.sleep(5)
@@ -127,32 +137,27 @@ class SequentialUploadScheduler:
             error_msg = None
 
             try:
-                if dispatcher:
-                    if task["platform"] == "instagram":
-                        res = dispatcher.upload_instagram_reel(
-                            account_id=task["account_id"],
-                            video_path=task["video_path"],
-                            caption=task["caption"] or task["title"],
-                            hashtags=task["tags"]
-                        )
-                        success = (res.get("status") == "success")
-                        if not success:
-                            error_msg = res.get("message", "Upload failed")
-                    elif task["platform"] == "youtube":
-                        res = dispatcher.upload_youtube_short(
-                            account_id=task["account_id"],
-                            video_path=task["video_path"],
-                            title=task["title"],
-                            description=task["caption"],
-                            tags=task["tags"]
-                        )
-                        success = (res.get("status") == "success")
-                        if not success:
-                            error_msg = res.get("message", "Upload failed")
-                    else:
-                        error_msg = f"Unsupported platform: {task['platform']}"
+                if uploader and task["platform"] in ("youtube", "instagram", "tiktok", "facebook", "all"):
+                    up_res = uploader.publish_clip(
+                        video_path=task["video_path"],
+                        title=task["title"] or "Going Merry Short",
+                        caption=task["caption"] or task["title"],
+                        hashtags=task["tags"],
+                        target_platform=task["platform"],
+                        account_id=task["account_id"],
+                        headless=True,
+                    )
+                    plat_outcomes = up_res.get("platforms") or {}
+                    success = any(
+                        isinstance(v, dict) and v.get("status") in ("success", "uploaded")
+                        for v in plat_outcomes.values()
+                    )
+                    if not success:
+                        error_msg = str(plat_outcomes)
+                elif not uploader:
+                    error_msg = "Uploader unavailable"
                 else:
-                    error_msg = "Dispatcher unavailable"
+                    error_msg = f"Unsupported platform: {task['platform']}"
             except Exception as ex:
                 error_msg = str(ex)
                 logger.error(f"[SCHEDULER] Upload error on {task['id']}: {ex}")

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "nova-entrance",
+    "element": "segment",
+    "values": {},
+    "keyframes": [
+      "tscaps-nova-rise-1",
+      "tscaps-nova-rise-2"
+    ]
+  }
+]

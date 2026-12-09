@@ -330,7 +330,9 @@ class YouTubeStudioUploader:
         # Wait for confirmation modal or dialog close
         self.page.wait_for_timeout(8000)
         try:
-            self.page.screenshot(path="/app/output/yt_published_confirmation.png")
+            out_dir = Path(__file__).resolve().parent.parent.parent.parent / "output"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(out_dir / "yt_published_confirmation.png"))
         except Exception:
             pass
 

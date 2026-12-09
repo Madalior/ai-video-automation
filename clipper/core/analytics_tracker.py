@@ -94,15 +94,15 @@ class AnalyticsTracker:
             # Fallback or simulation for private/test URLs
             pass
 
-        # Simulated fallback for mock or unreachable test URLs
+        # Return zeroed unavailable telemetry instead of fake/hardcoded numbers
         return {
-            "views": 1850,
-            "likes": 74,
-            "comments": 12,
-            "shares": 5,
-            "channel_name": "Going Merry Creator",
-            "follower_count": 64200,
-            "status": "simulated_fallback"
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "shares": 0,
+            "channel_name": "",
+            "follower_count": 0,
+            "status": "unavailable"
         }
 
     def update_clip_analytics(self, clip_id: int, db_session) -> Optional[Dict[str, Any]]:
@@ -115,7 +115,18 @@ class AnalyticsTracker:
         if not clip:
             return None
 
-        url = clip.post_url or clip.source_url
+        url = clip.post_url
+        if not url or not str(url).startswith("http"):
+            return {
+                "clip_id": clip.id,
+                "title": clip.title,
+                "views": int(clip.views or 0),
+                "likes": int(clip.likes or 0),
+                "comments": int(clip.comments or 0),
+                "shares": int(clip.shares or 0),
+                "channel_name": "",
+                "follower_count": 0,
+            }
         metrics = self.fetch_clip_metrics(url)
 
         clip.views = max(clip.views, metrics.get("views", 0))

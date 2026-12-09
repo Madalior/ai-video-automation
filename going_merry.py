@@ -249,7 +249,7 @@ def step_add_overlay(video_path: str, overlay_text: str, output_path: str) -> st
     """
     import subprocess
     escaped = overlay_text.replace(":", "\\:").replace("'", "\\'")
-    vf = f"drawtext=text='{escaped}':fontcolor=white:fontsize=36:box=1:boxcolor=black@0.75:boxborderw=12:x=(w-text_w)/2:y=130"
+    vf = f"drawtext=text='{escaped}':expansion=none:fontcolor=white:fontsize=36:box=1:boxcolor=black@0.75:boxborderw=12:x=(w-text_w)/2:y=130"
     cmd = ["ffmpeg", "-y", "-i", video_path, "-vf", vf, "-c:a", "copy", output_path]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if res.returncode == 0 and os.path.exists(output_path):

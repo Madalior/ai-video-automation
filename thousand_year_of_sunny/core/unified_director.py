@@ -14,6 +14,7 @@ import os
 import sys
 import json
 import re
+import time
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any, Tuple
@@ -111,37 +112,50 @@ DIRECTORIAL CONSTRAINTS & REQUIREMENTS:
 2. STRICT DURATION WINDOW (50s - 90s):
    Total edit duration (sum of all shot durations) MUST be strictly between 50.0s and 90.0s (ideal 60s - 75s).
    Never return a short edit under 50.0s. Build a natural emotional escalation with 15s - 25s of climax shots after `video_impact_timestamp_sec`.
-3. CONTEXT CLARITY & SINGLE COHERENT STORYLINE (MOST IMPORTANT RULE):
-   - Derive the EXACT real characters, conflict, and stakes ONLY from the verified transcript in Dataset 3 — NEVER invent characters or force a generic template if those characters aren't fighting!
-   - A viewer who has NOT seen this episode MUST immediately understand WHO is fighting, WHY it matters, and WHAT just happened!
-   - Focus strictly on ONE coherent battle/emotional arc (5 - 8 clean shots, 5s - 15s each) that flows like a mini-movie: Setup/Stakes -> Emotional Escalation/Oath -> Attack Name / Climax Impact -> Aftermath.
-   - ZERO PREVIEWS / ZERO RECAPS / ZERO OUTRO COMEDY: NEVER include Opening Recaps ("Previously on..."), End Credits, "To be continued", "Next time on...", or post-credits comedy segments (e.g., "Bartolomeo's Secret Room").
+3. CONTEXT CLARITY & UNIVERSAL MINI-MOVIE STORYLINE (BY EPISODE ARCHETYPE):
+   - Derive the real characters, conflict, and stakes directly from Dataset 3. A viewer who hasn't seen the episode MUST immediately understand the story!
+   - Select 5 to 8 clean cuts (5s - 15s each) that flow seamlessly like a complete mini-movie.
+   - Choose the narrative structure matching the episode's true archetype:
+     * BATTLE / SAKUGA: Stakes & Oppression -> Counter Awakening -> Climax Special Move on Drop -> Decisive Victory.
+     * EMOTIONAL / TRAGEDY: Cherished Memory -> Tragic Turning Point / Loss -> Peak Emotional Grief -> Sacred Oath to Carry On.
+     * COMEDY / GAG / MEME: Deadpan Serious Setup -> Awkward Escalation -> Absurd Punchline Action -> Anime Jaw-Drop Reaction Face / Outro Freeze.
+     * DARK PSYCHOLOGICAL / AURA: Target's False Confidence -> Cold Reality Check -> Chilling Philosophical Monologue -> Total Dominance.
+     * MYSTERY / LORE REVEAL: Ancient Myth/Question -> Cryptic Clues Unfolding -> Mind-Blowing Historical Truth -> World-Altering Implications.
+     * SAVAGE RAGE / REVENGE: The Line is Crossed -> Blackout / Sanity Loss -> Relentless Carnage Rampage -> Cold Breathing Over the Fallen.
+     * WHOLESOME / NAKAMA NOSTALGIA: Hardships Surpassed -> Shared Feast & Laughter -> Horizon / Dream Declaration -> Setting Sail Together.
+   - ZERO PREVIEWS / ZERO RECAPS: NEVER include Opening Recaps ("Previously on..."), End Credits, or Next-Episode Teasers ("Next time on...", "On the next episode").
+
 4. COMPLETE SPOKEN CLAUSES (NEVER CUT OFF WORDS OR OVERLAP SHOTS):
    - Every dialogue cut MUST start at the beginning of a complete sentence and finish the full spoken thought cleanly (zero mid-sentence starts/ends).
    - Every shot's `start_sec` MUST be strictly >= the previous shot's `end_sec` (ZERO overlapping timestamps between consecutive shots!).
+
 5. UNIQUE NARRATIVE BEATS (ZERO ECHO DUPLICATION):
    Every cut must be unique. Never select consecutive cuts repeating the same dialogue or footage.
+
 6. STRICT ANTI-FODDER RULE:
-   Focus exclusively on central characters, mythic lore, and climax sakuga animation. Never include random minor background grunts/fodder chatter or long looping laughter.
-7. LLM VIRAL TRENDING SOUNDTRACK CURATION & AUDIO PLACEMENT (UNIVERSAL FOR EVERY EPISODE):
-   You are an expert anime edit sound director plugged into global TikTok / Reels / YouTube anime edit trends!
-   - Step A: Analyze this episode's narrative and emotional archetype (`dominant_emotion`):
-     * e.g. "grief_oath", "dark_aura_disrespect", "sakuga_awakening", "rage_combat", "epic_war", "tragic_sacrifice", "cold_walk"
-   - Step B: Curate a selection of 3 to 4 REAL VIRAL TRENDING ANIME EDIT SONGS (`trending_song_candidates`) that top creators use for this exact emotion:
-     * Grief / Sacred Oath / Tragic Will: e.g. VØJ & Narvent - Memory Reboot (Slowed), Ludovico Einaudi - Experience, JVKE - Golden Hour (Violin), Tom Odell - Another Love (Slowed), Duncan Laurence - Arcade.
-     * Dark Aura / Cold Walk / Disrespect: e.g. INTERWORLD - Metamorphosis, Kordhell - Murder In My Mind, DVRST - Close Eyes, Portwave - Shadow Lady (Slowed), Hensonn - Sahara.
-     * Awakening / God Mode / Divine Sakuga: e.g. Kuro - Montagem Kuro (Brazilian Phonk), Automotivo Bibi Fogosa, Jan J. Močnik - Svetovid, Apashe - Majesty.
-     * Rage / Bloodlust / Savage Combat: e.g. Ghostface Playa - Why Not, Kaito Shoma - Scary Garry, Playboi Carti - FE!N (Guitar Remix), Aggressive Drift Phonk.
-     * For ANY other unique mood: provide the real viral trending tracks from anime edit culture that fit best.
+   Focus exclusively on central characters, mythic lore, and iconic character moments. Never include random minor background grunts/fodder chatter or long looping laughter.
+
+7. LLM VIRAL TRENDING SOUNDTRACK CURATION & AUDIO PLACEMENT (UNIVERSAL FOR ANY GENRE):
+   You are an expert anime edit sound director plugged into global TikTok / Reels / YouTube anime edit trends across ALL genres!
+   - Step A: Analyze this episode's true narrative tone (`dominant_emotion`):
+     * "sakuga_awakening" | "grief_oath" | "comedy_gag_chaos" | "dark_aura_disrespect" | "mystery_lore_reveal" | "rage_climax" | "wholesome_nostalgia"
+   - Step B: Curate a selection of 3 to 4 REAL VIRAL TRENDING EDIT TRACKS (`trending_song_candidates`) that top creators use for this exact genre:
+     * Battle / Sakuga / God Mode: Kuro - Montagem Kuro (Brazilian Phonk), Jan J. Močnik - Svetovid, Apashe - Majesty (feat. Wasiu), Automotivo Bibi Fogosa.
+     * Emotional / Grief / Sacred Oath: Ludovico Einaudi - Experience, VØJ & Narvent - Memory Reboot (Slowed), Tom Odell - Another Love (Slowed), JVKE - Golden Hour (Violin).
+     * Comedy / Gag / Chaos / Meme: Jack Stauber - Buttercup, Kevin MacLeod - Sneaky Snitch, Curb Your Enthusiasm Theme (Frolic Outro), George Michael - Careless Whisper (for simping/romance gags), Kazoo/Recorder Anime OST Parodies.
+     * Dark Aura / Disrespect / Cold Walk: INTERWORLD - Metamorphosis (Slowed), Hensonn - Sahara, DVRST - Close Eyes, Portwave - Shadow Lady (Slowed).
+     * Mystery / Lore Drop: Sawano Hiroyuki - Vogel im Kafig (Cinematic Ambient), Hans Zimmer - Interstellar Synth Theme, Solitude Ambient.
+     * Savage Rage / Carnage: Playboi Carti - FE!N (Guitar Remix), Ghostface Playa - Why Not, Kaito Shoma - Scary Garry, Aggressive Drift Phonk.
+     * Wholesome / Friendship / Adventure: Binks' Sake (Lo-Fi Chill Beat), Joe Hisaishi - Merry Go Round of Life, We Are (Acoustic Nostalgia).
    - Step C: Select the single #1 winning trending song (`chosen_music_track`) and provide its YouTube download search query (`recommended_song_query`).
    - Step D: Design the audio placement:
      * `music_entry_video_sec`: When should the music enter the video? (e.g. 0.0s for immediate music, or 3.0s-5.0s to let an opening line land in pure cold silence before music creeps in).
-     * `chosen_music_start_offset_sec`: Target phrase start (0.0s for intro, or riser start). Set null for automatic downbeat drop alignment.
-     * `video_impact_timestamp_sec`: Exact video second where the climax hit/slash occurs.
-     * `bgm_volume_dialogue`: BGM gain during spoken dialogue (0.26 - 0.32, audible and emotional without masking speech).
-     * `bgm_volume_climax`: BGM gain during climax sakuga (0.92 - 0.98).
-     * `pre_drop_vacuum_sec`: Silence vacuum duration right before impact (0.30s - 0.40s).
-     * `audio_energy_arc`: Narrative description of how the audio builds from setup to climax.
+     * `chosen_music_start_offset_sec`: Target phrase start (set null for automatic downbeat drop alignment based on acoustic waveform analysis).
+     * `video_impact_timestamp_sec`: Exact video second where the climax hit/punchline/reveal occurs.
+     * `bgm_volume_dialogue`: BGM gain during spoken dialogue (0.50 - 0.65 for punchy audible edit vibe without drowning speech).
+     * `bgm_volume_climax`: BGM gain during climax/punchline (0.95 - 1.00, maximum impact).
+     * `pre_drop_vacuum_sec`: Silence vacuum duration right before impact/punchline (0.30s - 0.40s, or hard record-scratch pause for comedy).
+     * `audio_energy_arc`: Narrative description of how the audio builds from setup to payoff.
 8. 0.3s PRE-DROP AUDIO VACUUM & BREATHING GAPS:
    - A silence vacuum plunges audio right before the climax impact to maximize perceived explosion power.
    - Leave 0.45s - 0.65s trailing breathing air at the end of spoken dialogue cuts across scene jumps so lines finish cleanly and never collide mid-word with the next speaker.
@@ -152,7 +166,7 @@ Return ONLY a valid JSON object matching this schema:
 {{
   "title": "String",
   "narrative_arc": "String",
-  "dominant_emotion": "grief_oath | dark_aura_disrespect | sakuga_awakening | epic_war | rage_climax",
+  "dominant_emotion": "sakuga_awakening | grief_oath | comedy_gag_chaos | dark_aura_disrespect | mystery_lore_reveal | rage_climax | wholesome_nostalgia",
   "trending_song_candidates": [
     {{
       "track_name": "String",
@@ -164,10 +178,10 @@ Return ONLY a valid JSON object matching this schema:
   "chosen_music_track": "String",
   "recommended_song_query": "String for youtube search",
   "music_entry_video_sec": 0.0,
-  "chosen_music_start_offset_sec": 0.0,
+  "chosen_music_start_offset_sec": null,
   "video_impact_timestamp_sec": 42.50,
-  "bgm_volume_dialogue": 0.28,
-  "bgm_volume_climax": 0.94,
+  "bgm_volume_dialogue": 0.58,
+  "bgm_volume_climax": 0.98,
   "pre_drop_vacuum_sec": 0.30,
   "audio_energy_arc": "String",
   "rationale": "String",
@@ -229,29 +243,33 @@ Return ONLY a valid JSON object matching this schema:
         response_json = None
         last_error = None
         for m_name in models_to_try:
-            try:
-                import google.genai as genai
-                from google.genai import types as genai_types
-                client = genai.Client(
-                    api_key=self.api_key,
-                    http_options=genai_types.HttpOptions(timeout=45000)
-                )
-                response = client.models.generate_content(
-                    model=m_name,
-                    contents=payload,
-                )
-                raw_text = response.text.strip()
-                # Parse JSON block
-                m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', raw_text, re.DOTALL)
-                if m:
-                    response_json = json.loads(m.group(1))
-                else:
-                    response_json = json.loads(raw_text)
-                if response_json and isinstance(response_json, dict) and "shots" in response_json:
-                    break
-            except Exception as e:
-                last_error = e
-                continue
+            for attempt in range(3):
+                try:
+                    import google.genai as genai
+                    from google.genai import types as genai_types
+                    client = genai.Client(
+                        api_key=self.api_key,
+                        http_options=genai_types.HttpOptions(timeout=60000)
+                    )
+                    response = client.models.generate_content(
+                        model=m_name,
+                        contents=payload,
+                    )
+                    raw_text = response.text.strip()
+                    # Parse JSON block
+                    m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', raw_text, re.DOTALL)
+                    if m:
+                        response_json = json.loads(m.group(1))
+                    else:
+                        response_json = json.loads(raw_text)
+                    if response_json and isinstance(response_json, dict) and "shots" in response_json:
+                        break
+                except Exception as e:
+                    last_error = e
+                    time.sleep(2)
+                    continue
+            if response_json and isinstance(response_json, dict) and "shots" in response_json:
+                break
 
         if not response_json or not isinstance(response_json, dict) or "shots" not in response_json:
             raise DirectorialIntelligenceError(
@@ -730,19 +748,30 @@ Return ONLY a valid JSON object matching this schema:
     ) -> UnifiedDirectorialPlan:
         """Parses JSON data into UnifiedDirectorialPlan with 50s-90s enforcement & calculated audio drop alignment."""
         shots = []
-        for s in data["shots"]:
-            dur = round(s["end_sec"] - s["start_sec"], 2)
+        for s in data.get("shots", []):
+            st = float(s.get("start_sec") if s.get("start_sec") is not None else s.get("start", 0.0))
+            if "end_sec" in s and s["end_sec"] is not None:
+                en = float(s["end_sec"])
+            elif "end" in s and s["end"] is not None:
+                en = float(s["end"])
+            elif "duration_sec" in s and s["duration_sec"] is not None:
+                en = st + float(s["duration_sec"])
+            elif "duration" in s and s["duration"] is not None:
+                en = st + float(s["duration"])
+            else:
+                en = st + 5.0
+            dur = round(en - st, 2)
             if dur <= 0.1:
                 continue
             shots.append(DirectorialShot(
-                shot_id=s["shot_id"],
-                start_sec=s["start_sec"],
-                end_sec=s["end_sec"],
+                shot_id=str(s.get("shot_id") or f"shot_{len(shots)+1}"),
+                start_sec=st,
+                end_sec=en,
                 duration_sec=dur,
-                speaker=s.get("speaker", ""),
-                dialogue_or_visual=s.get("text", ""),
-                emotional_frequency=s.get("emotional_frequency", "AURA"),
-                gold_subtitle_keyphrase=s.get("gold_keyphrase")
+                speaker=str(s.get("speaker") or ""),
+                dialogue_or_visual=str(s.get("text") or s.get("dialogue_or_visual") or ""),
+                emotional_frequency=str(s.get("emotional_frequency") or "AURA"),
+                gold_subtitle_keyphrase=s.get("gold_keyphrase") or s.get("gold_subtitle_keyphrase")
             ))
 
         # Preserve deterministic storyboard timings verbatim while giving live AI plans breathing gaps
@@ -770,10 +799,12 @@ Return ONLY a valid JSON object matching this schema:
             )
         skip_dialogue_padding = bool(data.get("_deterministic", False))
 
-        raw_durations = [s.duration_sec for s in shots]
         if not skip_dialogue_padding:
             shots = self._deduplicate_and_clean_shots(shots)
+            raw_durations = [s.duration_sec for s in shots]
             shots = self._pad_dialogue_shots(shots)
+        else:
+            raw_durations = [s.duration_sec for s in shots]
 
         if "video_impact_timestamp_sec" in data and data["video_impact_timestamp_sec"] is not None:
             raw_impact = float(data["video_impact_timestamp_sec"])
@@ -808,8 +839,8 @@ Return ONLY a valid JSON object matching this schema:
 
         music_entry_video_sec = float(data.get("music_entry_video_sec") or 0.0)
         music_start_offset_sec = float(data["chosen_music_start_offset_sec"]) if data.get("chosen_music_start_offset_sec") is not None else None
-        dlg_vol = float(data.get("bgm_volume_dialogue") or 0.28)
-        climax_vol = float(data.get("bgm_volume_climax") or 0.94)
+        dlg_vol = float(data.get("bgm_volume_dialogue") or 0.55)
+        climax_vol = float(data.get("bgm_volume_climax") or 0.98)
         vac_dur = float(data.get("pre_drop_vacuum_sec") or 0.30)
         audio_energy_arc = str(data.get("audio_energy_arc") or "")
 

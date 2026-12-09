@@ -22,6 +22,7 @@ Architectural Guarantees:
 
 import itertools
 import re
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from typing import List, Dict, Optional, Tuple, Any
 
@@ -231,83 +232,272 @@ class SanjiRubiksMontageEngine:
         candidates: List[SanjiHypeCutCandidate] = []
         outros = outros or []
 
+        def _precheck_ok(t: SanjiEditorialTile, is_outro: bool = False) -> bool:
+            if t.vocal_db < -45.0:
+                return False
+            if is_outro and t.duration > 12.0:
+                return False
+            return True
+
+        hooks_valid = [t for t in hooks if _precheck_ok(t)]
+        builds_valid = [t for t in buildups if _precheck_ok(t)]
+        climaxes_valid = [t for t in climaxes if _precheck_ok(t)]
+        outros_valid = [t for t in outros if _precheck_ok(t, is_outro=True)]
+
         # 0A. Evaluate 1-Stage Standalone Moments (quality-gated: must meet min_dur & strong vocal emphasis)
         if allow_single_stage:
             standalone_min = max(12.0, self.min_dur)
-            for p in climaxes:
+            for p in climaxes_valid:
                 if standalone_min <= p.duration <= self.max_dur and p.vocal_db > -20.5:
                     cand = self._build_candidate([p], "1_STAGE", p.duration)
                     if cand:
                         candidates.append(cand)
 
-        # 0B. Evaluate 2-Stage Recipes (Hook -> Climax: fast Q&A / Direct Payoff)
-        if allow_two_stage:
-            two_stage_min = max(8.0, self.min_dur * 0.75)
-            for h in hooks:
-                for p in climaxes:
-                    tiles = [h, p]
-                    if not self._is_forward_chronological(tiles):
+        if self.strict_forward_flow:
+            hooks_s = sorted(hooks_valid, key=lambda t: (t.start_sec, t.end_sec))
+            builds_s = sorted(builds_valid, key=lambda t: (t.start_sec, t.end_sec))
+            climaxes_s = sorted(climaxes_valid, key=lambda t: (t.start_sec, t.end_sec))
+            outros_s = sorted(outros_valid, key=lambda t: (t.start_sec, t.end_sec))
+
+            b_starts = [t.start_sec for t in builds_s]
+            c_starts = [t.start_sec for t in climaxes_s]
+            o_starts = [t.start_sec for t in outros_s]
+
+            all_nonneg = all(
+                t.duration >= 0.0
+                for lst in (hooks_s, builds_s, climaxes_s, outros_s)
+                for t in lst
+            )
+            max_gap = self.max_inter_tile_gap_sec if self.max_inter_tile_gap_sec > 0 else float("inf")
+            max_span = self.max_arc_span_sec if self.max_arc_span_sec > 0 else float("inf")
+
+            def _hi_start(prev_tile: SanjiEditorialTile, first_tile: SanjiEditorialTile) -> float:
+                hi = prev_tile.end_sec + max_gap
+                if max_span < float("inf") and all_nonneg:
+                    hi = min(hi, first_tile.start_sec + max_span)
+                return hi
+
+            # 0B. Evaluate 2-Stage Recipes (Hook -> Climax: fast Q&A / Direct Payoff)
+            if allow_two_stage:
+                two_stage_min = max(8.0, self.min_dur * 0.75)
+                n_c = len(climaxes_s)
+                for h in hooks_s:
+                    if all_nonneg and h.duration > self.max_dur:
                         continue
+                    hi_p = _hi_start(h, h)
+                    j = bisect_left(c_starts, h.end_sec)
+                    while j < n_c and c_starts[j] <= hi_p:
+                        p = climaxes_s[j]
+                        j += 1
+                        if p.start_sec <= h.start_sec or p.start_sec < h.end_sec:
+                            continue
+                        total_dur = h.duration + p.duration
+                        if not (two_stage_min <= total_dur <= self.max_dur):
+                            continue
+                        tiles = [h, p]
+                        if not self._is_forward_chronological(tiles):
+                            continue
+                        cand = self._build_candidate(tiles, "2_STAGE", total_dur)
+                        if cand:
+                            candidates.append(cand)
 
-                    total_dur = sum(t.duration for t in tiles)
-                    if not (two_stage_min <= total_dur <= self.max_dur):
+            # 1. Evaluate 3-Stage Recipes (Hook -> Build -> Climax)
+            n_b = len(builds_s)
+            n_c = len(climaxes_s)
+            for h in hooks_s:
+                if all_nonneg and h.duration > self.max_dur:
+                    continue
+                hi_b = _hi_start(h, h)
+                ib = bisect_left(b_starts, h.end_sec)
+                while ib < n_b and b_starts[ib] <= hi_b:
+                    b = builds_s[ib]
+                    ib += 1
+                    if b.start_sec <= h.start_sec or b.start_sec < h.end_sec:
                         continue
-
-                    cand = self._build_candidate(tiles, "2_STAGE", total_dur)
-                    if cand:
-                        candidates.append(cand)
-
-        # 1. Evaluate 3-Stage Recipes (Hook -> Build -> Climax)
-        for h in hooks:
-            for b in buildups:
-                for p in climaxes:
-                    tiles = [h, b, p]
-                    if not self._is_forward_chronological(tiles):
+                    dur_hb = h.duration + b.duration
+                    if all_nonneg and dur_hb > self.max_dur:
                         continue
+                    hi_p = _hi_start(b, h)
+                    ic = bisect_left(c_starts, b.end_sec)
+                    while ic < n_c and c_starts[ic] <= hi_p:
+                        p = climaxes_s[ic]
+                        ic += 1
+                        if p.start_sec <= b.start_sec or p.start_sec < b.end_sec:
+                            continue
+                        total_dur = dur_hb + p.duration
+                        if not (self.min_dur <= total_dur <= self.max_dur):
+                            continue
+                        tiles = [h, b, p]
+                        if not self._is_forward_chronological(tiles):
+                            continue
+                        cand = self._build_candidate(tiles, "3_STAGE", total_dur)
+                        if cand:
+                            candidates.append(cand)
 
-                    total_dur = sum(t.duration for t in tiles)
-                    if not (self.min_dur <= total_dur <= self.max_dur):
+            # 2. Evaluate 4-Stage Recipes (Hook -> Build -> Climax -> Outro)
+            if outros_s:
+                n_o = len(outros_s)
+                for h in hooks_s:
+                    if all_nonneg and h.duration > self.max_dur:
                         continue
-
-                    cand = self._build_candidate(tiles, "3_STAGE", total_dur)
-                    if cand:
-                        candidates.append(cand)
-
-        # 2. Evaluate 4-Stage Recipes (Hook -> Build -> Climax -> Outro)
-        if outros:
-            for h in hooks:
-                for b in buildups:
-                    for p in climaxes:
-                        for o in outros:
-                            tiles = [h, b, p, o]
-                            if not self._is_forward_chronological(tiles):
+                    hi_b = _hi_start(h, h)
+                    ib = bisect_left(b_starts, h.end_sec)
+                    while ib < n_b and b_starts[ib] <= hi_b:
+                        b = builds_s[ib]
+                        ib += 1
+                        if b.start_sec <= h.start_sec or b.start_sec < h.end_sec:
+                            continue
+                        dur_hb = h.duration + b.duration
+                        if all_nonneg and dur_hb > self.max_dur:
+                            continue
+                        hi_p = _hi_start(b, h)
+                        ic = bisect_left(c_starts, b.end_sec)
+                        while ic < n_c and c_starts[ic] <= hi_p:
+                            p = climaxes_s[ic]
+                            ic += 1
+                            if p.start_sec <= b.start_sec or p.start_sec < b.end_sec:
                                 continue
-
-                            total_dur = sum(t.duration for t in tiles)
-                            if not (self.min_dur <= total_dur <= self.max_dur):
+                            dur_hbp = dur_hb + p.duration
+                            if all_nonneg and dur_hbp > self.max_dur:
                                 continue
+                            hi_o = _hi_start(p, h)
+                            io = bisect_left(o_starts, p.end_sec)
+                            while io < n_o and o_starts[io] <= hi_o:
+                                o = outros_s[io]
+                                io += 1
+                                if o.start_sec <= p.start_sec or o.start_sec < p.end_sec:
+                                    continue
+                                total_dur = dur_hbp + o.duration
+                                if not (self.min_dur <= total_dur <= self.max_dur):
+                                    continue
+                                tiles = [h, b, p, o]
+                                if not self._is_forward_chronological(tiles):
+                                    continue
+                                cand = self._build_candidate(tiles, "4_STAGE", total_dur)
+                                if cand:
+                                    candidates.append(cand)
 
-                            cand = self._build_candidate(tiles, "4_STAGE", total_dur)
-                            if cand:
-                                candidates.append(cand)
-
-        # 3. Evaluate 5-Stage Recipes (Hook -> Build_1 -> Build_2 -> Climax -> Outro)
-        if allow_double_build and outros and len(buildups) >= 2:
-            for h in hooks:
-                for b1, b2 in itertools.permutations(buildups, 2):
-                    for p in climaxes:
-                        for o in outros:
-                            tiles = [h, b1, b2, p, o]
-                            if not self._is_forward_chronological(tiles):
+            # 3. Evaluate 5-Stage Recipes (Hook -> Build_1 -> Build_2 -> Climax -> Outro)
+            if allow_double_build and outros_s and len(builds_s) >= 2:
+                n_o = len(outros_s)
+                for h in hooks_s:
+                    if all_nonneg and h.duration > self.max_dur:
+                        continue
+                    hi_b1 = _hi_start(h, h)
+                    ib1 = bisect_left(b_starts, h.end_sec)
+                    while ib1 < n_b and b_starts[ib1] <= hi_b1:
+                        b1 = builds_s[ib1]
+                        ib1 += 1
+                        if b1.start_sec <= h.start_sec or b1.start_sec < h.end_sec:
+                            continue
+                        dur_hb1 = h.duration + b1.duration
+                        if all_nonneg and dur_hb1 > self.max_dur:
+                            continue
+                        hi_b2 = _hi_start(b1, h)
+                        ib2 = bisect_left(b_starts, b1.end_sec)
+                        while ib2 < n_b and b_starts[ib2] <= hi_b2:
+                            b2 = builds_s[ib2]
+                            ib2 += 1
+                            if b2 is b1 or b2.start_sec <= b1.start_sec or b2.start_sec < b1.end_sec:
                                 continue
-
-                            total_dur = sum(t.duration for t in tiles)
-                            if not (self.min_dur <= total_dur <= self.max_dur):
+                            dur_hb12 = dur_hb1 + b2.duration
+                            if all_nonneg and dur_hb12 > self.max_dur:
                                 continue
+                            hi_p = _hi_start(b2, h)
+                            ic = bisect_left(c_starts, b2.end_sec)
+                            while ic < n_c and c_starts[ic] <= hi_p:
+                                p = climaxes_s[ic]
+                                ic += 1
+                                if p.start_sec <= b2.start_sec or p.start_sec < b2.end_sec:
+                                    continue
+                                dur_hbp = dur_hb12 + p.duration
+                                if all_nonneg and dur_hbp > self.max_dur:
+                                    continue
+                                hi_o = _hi_start(p, h)
+                                io = bisect_left(o_starts, p.end_sec)
+                                while io < n_o and o_starts[io] <= hi_o:
+                                    o = outros_s[io]
+                                    io += 1
+                                    if o.start_sec <= p.start_sec or o.start_sec < p.end_sec:
+                                        continue
+                                    total_dur = dur_hbp + o.duration
+                                    if not (self.min_dur <= total_dur <= self.max_dur):
+                                        continue
+                                    tiles = [h, b1, b2, p, o]
+                                    if not self._is_forward_chronological(tiles):
+                                        continue
+                                    cand = self._build_candidate(tiles, "5_STAGE", total_dur)
+                                    if cand:
+                                        candidates.append(cand)
+        else:
+            # 0B. Evaluate 2-Stage Recipes (Hook -> Climax: fast Q&A / Direct Payoff)
+            if allow_two_stage:
+                two_stage_min = max(8.0, self.min_dur * 0.75)
+                for h in hooks_valid:
+                    for p in climaxes_valid:
+                        tiles = [h, p]
+                        if not self._is_forward_chronological(tiles):
+                            continue
 
-                            cand = self._build_candidate(tiles, "5_STAGE", total_dur)
-                            if cand:
-                                candidates.append(cand)
+                        total_dur = sum(t.duration for t in tiles)
+                        if not (two_stage_min <= total_dur <= self.max_dur):
+                            continue
+
+                        cand = self._build_candidate(tiles, "2_STAGE", total_dur)
+                        if cand:
+                            candidates.append(cand)
+
+            # 1. Evaluate 3-Stage Recipes (Hook -> Build -> Climax)
+            for h in hooks_valid:
+                for b in builds_valid:
+                    for p in climaxes_valid:
+                        tiles = [h, b, p]
+                        if not self._is_forward_chronological(tiles):
+                            continue
+
+                        total_dur = sum(t.duration for t in tiles)
+                        if not (self.min_dur <= total_dur <= self.max_dur):
+                            continue
+
+                        cand = self._build_candidate(tiles, "3_STAGE", total_dur)
+                        if cand:
+                            candidates.append(cand)
+
+            # 2. Evaluate 4-Stage Recipes (Hook -> Build -> Climax -> Outro)
+            if outros_valid:
+                for h in hooks_valid:
+                    for b in builds_valid:
+                        for p in climaxes_valid:
+                            for o in outros_valid:
+                                tiles = [h, b, p, o]
+                                if not self._is_forward_chronological(tiles):
+                                    continue
+
+                                total_dur = sum(t.duration for t in tiles)
+                                if not (self.min_dur <= total_dur <= self.max_dur):
+                                    continue
+
+                                cand = self._build_candidate(tiles, "4_STAGE", total_dur)
+                                if cand:
+                                    candidates.append(cand)
+
+            # 3. Evaluate 5-Stage Recipes (Hook -> Build_1 -> Build_2 -> Climax -> Outro)
+            if allow_double_build and outros_valid and len(builds_valid) >= 2:
+                for h in hooks_valid:
+                    for b1, b2 in itertools.permutations(builds_valid, 2):
+                        for p in climaxes_valid:
+                            for o in outros_valid:
+                                tiles = [h, b1, b2, p, o]
+                                if not self._is_forward_chronological(tiles):
+                                    continue
+
+                                total_dur = sum(t.duration for t in tiles)
+                                if not (self.min_dur <= total_dur <= self.max_dur):
+                                    continue
+
+                                cand = self._build_candidate(tiles, "5_STAGE", total_dur)
+                                if cand:
+                                    candidates.append(cand)
 
         candidates.sort(key=lambda x: x.quality_score, reverse=True)
         return candidates

@@ -32,7 +32,8 @@ class InstagramWebUploader:
         try:
             self.page.goto(self.IG_URL, wait_until="domcontentloaded", timeout=25000)
             self.page.wait_for_timeout(3000)
-            if "accounts/login" in self.page.url:
+            u = (self.page.url or "").lower()
+            if any(tok in u for tok in ("accounts/login", "accounts/suspended", "checkpoint", "challenge", "two_factor", "/confirm")):
                 return False
             # Look for create icon or profile icon
             return (
@@ -67,13 +68,14 @@ class InstagramWebUploader:
         self.page.goto(self.IG_URL, wait_until="domcontentloaded", timeout=45000)
         self.page.wait_for_timeout(3000)
 
-        if "accounts/login" in self.page.url:
+        u = (self.page.url or "").lower()
+        if any(tok in u for tok in ("accounts/login", "accounts/suspended", "checkpoint", "challenge", "two_factor", "/confirm")):
             return {
                 "status": "error",
-                "message": "Session expired or not logged in. Please run the 1-time login command."
+                "message": "Instagram session needs login or verification checkpoint. Re-open Connect Instagram in dashboard."
             }
 
-        shots_dir = Path("/app/output")
+        shots_dir = Path(__file__).resolve().parent.parent.parent.parent / "output"
         shots_dir.mkdir(parents=True, exist_ok=True)
         try:
             self.page.screenshot(path=str(shots_dir / "ig_step1_nav.png"))

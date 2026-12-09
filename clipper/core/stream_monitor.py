@@ -31,11 +31,13 @@ class StreamMonitor:
     """
 
     def __init__(self):
+        from clipper.utils.downloader import resolve_ytdlp_cmd
+        self.ytdlp_cmd = resolve_ytdlp_cmd()
         self._check_dependencies()
 
     def _check_dependencies(self):
         try:
-            r = subprocess.run(["yt-dlp", "--version"], capture_output=True, text=True, timeout=15)
+            r = subprocess.run([*self.ytdlp_cmd, "--version"], capture_output=True, text=True, timeout=15)
             if r.returncode == 0:
                 print(f"[STREAM MONITOR] yt-dlp v{r.stdout.strip()} ready")
         except Exception:
@@ -149,7 +151,7 @@ class StreamMonitor:
 
         try:
             cmd = [
-                "yt-dlp",
+                *self.ytdlp_cmd,
                 "--flat-playlist",
                 "--playlist-end", "1",
                 "--dump-json",
@@ -250,7 +252,7 @@ class StreamMonitor:
 
         try:
             cmd = [
-                "yt-dlp",
+                *self.ytdlp_cmd,
                 "--flat-playlist",
                 "--playlist-end", str(limit),
                 "--dump-json",
@@ -408,7 +410,7 @@ class StreamMonitor:
 
         # 2. YouTube / Twitch Archive & Viral Stream Handling
         try:
-            cmd = ["yt-dlp", "--flat-playlist", "--dump-json"]
+            cmd = [*self.ytdlp_cmd, "--flat-playlist", "--dump-json"]
             if mode == "old_archive":
                 start_idx = offset_or_post_id if (offset_or_post_id and offset_or_post_id > 0) else 8
                 cmd.extend(["--playlist-start", str(start_idx), "--playlist-end", str(start_idx + limit + 3)])

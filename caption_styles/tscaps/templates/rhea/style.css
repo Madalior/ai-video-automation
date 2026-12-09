@@ -1,0 +1,49 @@
+@charset "UTF-8";
+
+.segment {
+  rotate: var(--tscaps-rotation, 0deg);
+  font-family: var(--tscaps-font-family, "Montserrat Variable", "Montserrat");
+  font-weight: var(--tscaps-font-weight, 700);
+  font-style: var(--tscaps-font-style, normal);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 3.6cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, -0.03em);
+  line-height: 1.1;
+  text-transform: var(--tscaps-text-transform, none);
+  color: var(--tscaps-primary-color, #ffffff);
+  --entrance-scale: 0.9;
+  --entrance-fade: 0;
+  --entrance-duration: 0.1s;
+  --segment-entrance-animation: tscaps-scale-in var(--entrance-duration) var(--on-segment-starts) cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation: var(--segment-entrance-animation, none), var(--segment-exit-animation, none);
+}
+@keyframes tscaps-scale-in {
+  0% {
+    opacity: var(--entrance-fade);
+    transform: scale(var(--entrance-scale));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.line {
+  display: block;
+}
+
+.line + .line {
+  margin-top: var(--tscaps-line-spacing, 0);
+}
+
+.line-not-narrated-yet,
+.line-already-narrated {
+  font-weight: var(--tscaps-resting-line-weight, 300);
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.09em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.03em) var(--tscaps-shadow-blur, 0.12em) var(--tscaps-shadow-color, #000000);
+}

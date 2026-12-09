@@ -57,6 +57,9 @@ temp_proxy_ext/
 sessions/
 gmail_tokens/
 youtube_tokens/
+uploader_profiles/accounts/
+*cookies*.json
+*cookies*.txt
 
 # Media & Heavy Dumps
 *.mp4

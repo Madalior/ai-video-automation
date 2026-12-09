@@ -59,6 +59,8 @@ from web_app.routes.social      import social_bp      # noqa: E402
 from web_app.routes.influencers import influencers_bp # noqa: E402
 from web_app.routes.platform_auth import platform_auth_bp # noqa: E402
 from web_app.routes.pipeline    import pipeline_bp    # noqa: E402
+from web_app.routes.command_center import command_bp  # noqa: E402
+from web_app.routes.kaggle_bridge import kaggle_bridge_bp  # noqa: E402
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(dash_bp)
@@ -67,6 +69,8 @@ app.register_blueprint(social_bp)
 app.register_blueprint(influencers_bp)
 app.register_blueprint(platform_auth_bp)
 app.register_blueprint(pipeline_bp)
+app.register_blueprint(command_bp)
+app.register_blueprint(kaggle_bridge_bp)
 
 # ── Real-Time SSE Event Streaming ──────────────────────────────────────────
 import json

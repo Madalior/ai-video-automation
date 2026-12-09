@@ -1,0 +1,42 @@
+[
+  {
+    "id": "rise-in",
+    "element": "segment",
+    "values": {
+      "--entrance-rise": {
+        "kind": "number",
+        "amount": 0.4,
+        "unit": "em"
+      },
+      "--entrance-fade": {
+        "kind": "number",
+        "amount": 0,
+        "unit": ""
+      },
+      "--entrance-duration": {
+        "kind": "number",
+        "amount": 0.4,
+        "unit": "s"
+      }
+    },
+    "keyframes": [
+      "tscaps-rise-in"
+    ]
+  },
+  {
+    "id": "nina-sing",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-nina-sing"
+    ]
+  },
+  {
+    "id": "nina-settle",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-nina-settle"
+    ]
+  }
+]

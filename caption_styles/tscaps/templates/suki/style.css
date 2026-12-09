@@ -1,0 +1,227 @@
+@charset "UTF-8";
+
+.segment {
+  font-family: var(--tscaps-font-family, "Inter Variable", "Inter");
+  font-weight: var(--tscaps-font-weight, 600);
+  font-style: var(--tscaps-font-style, normal);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 3cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, -0.01em);
+  line-height: 1.2;
+  text-transform: var(--tscaps-text-transform, none);
+  color: var(--tscaps-primary-color, #ffffff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  --suki-running-line-height: calc(1.2 * var(--tscaps-font-size, 3cqh) * var(--tscaps-font-size-scale, 1));
+  
+  --suki-headline-gap: max(
+    0px,
+    (var(--segment-anchor-y, 0.8) - var(--tscaps-headline-y, 0.18)) * 100cqh - var(--suki-running-line-height)
+  );
+}
+
+.tscaps-video-frame-layer {
+  z-index: -1;
+}
+
+@container style(--tscaps-text-align: left) or style(--tscaps-text-align: start) {
+  .segment {
+    align-items: flex-start;
+  }
+}
+@container style(--tscaps-text-align: right) or style(--tscaps-text-align: end) {
+  .segment {
+    align-items: flex-end;
+  }
+}
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.12em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.16em) var(--tscaps-shadow-color, #000000);
+}
+
+.first-line-in-segment:not(.last-line-in-segment) {
+  align-self: flex-start;
+  margin-inline: 0.45em 0;
+  margin-bottom: calc(var(--tscaps-line-spacing, 0em) - 0.5em);
+}
+
+@container style(--tscaps-text-direction: rtl) {
+  .first-line-in-segment:not(.last-line-in-segment) {
+    align-self: flex-end;
+    margin-inline: 0 0.45em;
+  }
+}
+.first-line-in-segment:not(.last-line-in-segment) > .word {
+  --entrance-stretch: 1.8;
+  --entrance-smear: 0.1em;
+  --entrance-fade: 0;
+  --entrance-duration: 0.14s;
+  --word-entrance-animation: tscaps-smear-in var(--entrance-duration) var(--on-word-being-narrated-starts) linear both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+@keyframes tscaps-smear-in {
+  0% {
+    opacity: var(--entrance-fade);
+    transform: scaleX(var(--entrance-stretch));
+    text-shadow: calc(var(--entrance-smear) * -1) 0 calc(var(--entrance-smear) * 0.5) color-mix(in srgb, currentColor 70%, transparent), var(--entrance-smear) 0 calc(var(--entrance-smear) * 0.5) color-mix(in srgb, currentColor 70%, transparent);
+  }
+  30% {
+    opacity: calc(var(--entrance-fade) + (1 - var(--entrance-fade)) * 0.55);
+    transform: scaleX(calc(1 + (var(--entrance-stretch) - 1) * 0.5));
+    text-shadow: calc(var(--entrance-smear) * -0.64) 0 calc(var(--entrance-smear) * 0.36) color-mix(in srgb, currentColor 55%, transparent), calc(var(--entrance-smear) * 0.64) 0 calc(var(--entrance-smear) * 0.36) color-mix(in srgb, currentColor 55%, transparent);
+  }
+  65% {
+    opacity: calc(var(--entrance-fade) + (1 - var(--entrance-fade)) * 0.9);
+    transform: scaleX(calc(1 + (var(--entrance-stretch) - 1) * 0.11));
+    text-shadow: calc(var(--entrance-smear) * -0.21) 0 calc(var(--entrance-smear) * 0.17) color-mix(in srgb, currentColor 30%, transparent), calc(var(--entrance-smear) * 0.21) 0 calc(var(--entrance-smear) * 0.17) color-mix(in srgb, currentColor 30%, transparent);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+.first-line-in-segment:not(.last-line-in-segment) > .word {
+  --word-exit-animation: tscaps-suki-word-out var(--tscaps-exit-duration, 0.16s) calc(var(--on-segment-ends, 0s) - var(--tscaps-exit-duration, 0.16s)) ease-in both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+:is(.first-line-in-segment + .line, .line:has(> .first-word-in-segment.last-word-in-segment)) {
+  font-size: clamp(1.9em, 46cqw / var(--line-width-em, 4), 2.8em);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.first-line-in-segment + .line.last-line-in-segment {
+  margin-bottom: calc(var(--suki-headline-gap) + var(--suki-running-line-height));
+}
+
+:is(.first-line-in-segment + .line, .line:has(> .first-word-in-segment.last-word-in-segment)) > .word {
+  --suki-ink: var(--tscaps-highlight-color, var(--tscaps-highlight-color-1, #ffffff));
+  margin: -0.25em -0.08em;
+  padding: 0.25em 0.08em;
+  background-image: linear-gradient(165deg, color-mix(in oklab, var(--suki-ink), #ffffff 28%) 5%, var(--suki-ink) 48%, color-mix(in oklab, var(--suki-ink), #000000 14%) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  mix-blend-mode: difference;
+  
+  will-change: opacity;
+  --word-entrance-animation: tscaps-suki-headline-in var(--tscaps-big-word-duration, 0.36s) var(--on-word-being-narrated-starts) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --word-exit-animation: tscaps-suki-punch-out var(--tscaps-exit-duration, 0.16s) calc(var(--on-segment-ends, 0s) - var(--tscaps-exit-duration, 0.16s)) ease-in both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+.first-line-in-segment.last-line-in-segment:not(:has(> .first-word-in-segment.last-word-in-segment)), .first-line-in-segment + .line + .line {
+  display: grid;
+  justify-items: center;
+}
+
+.first-line-in-segment + .line + .line {
+  margin-top: var(--suki-headline-gap);
+}
+
+:is(.first-line-in-segment.last-line-in-segment:not(:has(> .first-word-in-segment.last-word-in-segment)), .first-line-in-segment + .line + .line) > .word {
+  grid-area: 1/1;
+  visibility: hidden;
+  --entrance-stretch: 1.8;
+  --entrance-smear: 0.1em;
+  --entrance-fade: 0;
+  --entrance-duration: 0.14s;
+  --word-entrance-animation: tscaps-smear-in var(--entrance-duration) var(--on-word-being-narrated-starts) linear both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+:is(.first-line-in-segment.last-line-in-segment:not(:has(> .first-word-in-segment.last-word-in-segment)), .first-line-in-segment + .line + .line) > .word {
+  --word-exit-animation: tscaps-suki-word-out var(--tscaps-exit-duration, 0.16s) calc(var(--on-segment-ends, 0s) - var(--tscaps-exit-duration, 0.16s)) ease-in both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+:is(.first-line-in-segment.last-line-in-segment:not(:has(> .first-word-in-segment.last-word-in-segment)), .first-line-in-segment + .line + .line) > :is(.word-being-narrated,
+.word-already-narrated:has(+ .word-not-narrated-yet),
+.word-already-narrated.last-word-in-line) {
+  visibility: visible;
+}
+
+:is(.first-line-in-segment.last-line-in-segment:not(:has(> .first-word-in-segment.last-word-in-segment)), .first-line-in-segment + .line + .line) > :is(.entity, .number, .stat) {
+  font-size: 1.45em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--tscaps-tag-color, #ffffff);
+  text-shadow: none;
+  mix-blend-mode: difference;
+  
+  will-change: opacity;
+  --word-entrance-animation: tscaps-suki-blended-in 0.14s var(--on-word-being-narrated-starts) linear both;
+  --word-exit-animation: tscaps-suki-word-out var(--tscaps-exit-duration, 0.16s) calc(var(--on-segment-ends, 0s) - var(--tscaps-exit-duration, 0.16s)) ease-in both;
+  animation: var(--word-entrance-animation, none), var(--word-exit-animation, none);
+}
+
+@keyframes tscaps-suki-blended-in {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.8);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tscaps-suki-headline-in {
+  0% {
+    opacity: 0;
+    translate: 0 calc(var(--tscaps-big-word-drop, 0.6em) * -1);
+  }
+  22% {
+    opacity: 0.6;
+  }
+  36% {
+    opacity: 0.6;
+  }
+  40% {
+    opacity: 0;
+  }
+  52% {
+    opacity: 0;
+  }
+  56% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tscaps-suki-word-out {
+  0% {
+    filter: opacity(1) blur(0);
+    translate: 0 0;
+  }
+  100% {
+    filter: opacity(0) blur(0.06em);
+    translate: 0 0.25em;
+  }
+}
+@keyframes tscaps-suki-punch-out {
+  0% {
+    filter: opacity(1) blur(0);
+    transform: none;
+  }
+  100% {
+    filter: opacity(0) blur(0.03em);
+    transform: translateY(0.1em);
+  }
+}

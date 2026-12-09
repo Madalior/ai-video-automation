@@ -1,0 +1,42 @@
+[
+  {
+    "id": "settle-in",
+    "element": "segment",
+    "values": {
+      "--entrance-rise": {
+        "kind": "number",
+        "amount": 0.15,
+        "unit": "em"
+      },
+      "--entrance-fade": {
+        "kind": "number",
+        "amount": 0,
+        "unit": ""
+      },
+      "--entrance-duration": {
+        "kind": "number",
+        "amount": 0.28,
+        "unit": "s"
+      }
+    },
+    "keyframes": [
+      "tscaps-settle-in"
+    ]
+  },
+  {
+    "id": "pippa-ink",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-pippa-ink"
+    ]
+  },
+  {
+    "id": "pippa-stroke",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-pippa-stroke"
+    ]
+  }
+]

@@ -13,12 +13,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from telethon import TelegramClient
 
-sys.stdout.reconfigure(encoding='utf-8')
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 load_dotenv()
 
 API_ID = int(os.getenv("TELEGRAM_API_ID", "38405840"))
 API_HASH = os.getenv("TELEGRAM_API_HASH", "f4fbe82dae9571225d56aaad91cf8349")
-SESSION_FILE = "telegram_anime_session"
+SESSION_FILE = os.getenv("TELEGRAM_SESSION_FILE", "telegram_anime_session")
 
 
 def _match_episode_number(fname: str, episode_num: int) -> bool:
@@ -44,7 +48,7 @@ async def download_episode(episode_num=1071, output_dir="input", random_pick=Fal
         return None
 
     os.makedirs(output_dir, exist_ok=True)
-    exclude_set = set(exclude_episodes or [1015, 1071])
+    exclude_set = set(exclude_episodes or [1004, 1015, 1066, 1071])
     
     bot = await client.get_entity('@English_Anime_Sharing_Bot')
     target_msg = None
@@ -136,15 +140,21 @@ async def download_episode(episode_num=1071, output_dir="input", random_pick=Fal
 
 
 def fetch_episode_sync(episode_num=None, output_dir="input", random_pick=False, exclude_episodes=None):
-    """Synchronous wrapper callable directly by LuffyAnimeEngine."""
-    return asyncio.run(
-        download_episode(
-            episode_num=episode_num or 1071,
-            output_dir=output_dir,
-            random_pick=random_pick,
-            exclude_episodes=exclude_episodes
-        )
+    """Synchronous wrapper callable directly by LuffyAnimeEngine (safe inside Jupyter/Kaggle loops)."""
+    coro = download_episode(
+        episode_num=episode_num or 1071,
+        output_dir=output_dir,
+        random_pick=random_pick,
+        exclude_episodes=exclude_episodes,
     )
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
 
 
 if __name__ == "__main__":

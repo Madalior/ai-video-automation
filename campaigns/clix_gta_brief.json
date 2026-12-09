@@ -1,0 +1,19 @@
+{
+  "id": "985dc674-c75e-44fc-ac87-1b1506324389",
+  "title": "$5,000 CLIX GTA VI Marathon Pool Campaign",
+  "brand": "Reach",
+  "category": "Streamer",
+  "campaign_type": "pool",
+  "pool_budget": "$5,000.00",
+  "platforms": ["tiktok", "instagram", "youtube", "x"],
+  "rules": {
+    "primary_focus": "Clix",
+    "required_overlay": "CLIX",
+    "required_hashtags": ["#Clix"],
+    "audience": "English Speaking (50%+ US/UK/CA/AU)",
+    "no_ai": true,
+    "no_logos": true
+  },
+  "badge_suggestion": "CLIX | GTA VI",
+  "campaign_url": "https://contentrewards.com/c/campaigns/985dc674-c75e-44fc-ac87-1b1506324389"
+}

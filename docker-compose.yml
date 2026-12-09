@@ -37,6 +37,8 @@ services:
       - ./uploader_profiles:/app/uploader_profiles
       - ./campaigns:/app/campaigns
       - ./deploy:/app/deploy
+      - ./kaggle_workers:/app/kaggle_workers
+      - ./temp:/app/temp
       - ./instance:/app/instance
       - ./youtube_tokens:/app/youtube_tokens
       - ./client_secrets.json:/app/client_secrets.json

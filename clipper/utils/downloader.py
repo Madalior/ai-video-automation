@@ -66,6 +66,35 @@ def classify_copyright(title: str, description: str,
             "reason": "No copyright signals found"}
 
 
+def resolve_ytdlp_cmd() -> list:
+    """Resolves a working yt-dlp command across PATH, active venv Scripts/bin, or python -m yt_dlp."""
+    try:
+        r = subprocess.run(["yt-dlp", "--version"], capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            return ["yt-dlp"]
+    except Exception:
+        pass
+
+    script_dir = Path(sys.prefix) / ("Scripts" if sys.platform == "win32" else "bin")
+    cand_exe = script_dir / ("yt-dlp.exe" if sys.platform == "win32" else "yt-dlp")
+    if cand_exe.exists():
+        try:
+            r = subprocess.run([str(cand_exe), "--version"], capture_output=True, text=True, timeout=5)
+            if r.returncode == 0:
+                return [str(cand_exe)]
+        except Exception:
+            pass
+
+    try:
+        r = subprocess.run([sys.executable, "-m", "yt_dlp", "--version"], capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            return [sys.executable, "-m", "yt_dlp"]
+    except Exception:
+        pass
+
+    return ["yt-dlp"]
+
+
 class Downloader:
     """
     Download videos from any URL using yt-dlp.
@@ -78,38 +107,9 @@ class Downloader:
         self.ytdlp_cmd = self._resolve_ytdlp_cmd()
 
     def _resolve_ytdlp_cmd(self) -> list:
-        # 1. Direct command on PATH
-        try:
-            r = subprocess.run(["yt-dlp", "--version"], capture_output=True, text=True, timeout=5)
-            if r.returncode == 0:
-                print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} ready")
-                return ["yt-dlp"]
-        except Exception:
-            pass
-
-        # 2. Virtualenv Scripts/bin path
-        script_dir = Path(sys.prefix) / ("Scripts" if sys.platform == "win32" else "bin")
-        cand_exe = script_dir / ("yt-dlp.exe" if sys.platform == "win32" else "yt-dlp")
-        if cand_exe.exists():
-            try:
-                r = subprocess.run([str(cand_exe), "--version"], capture_output=True, text=True, timeout=5)
-                if r.returncode == 0:
-                    print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} ready at {cand_exe}")
-                    return [str(cand_exe)]
-            except Exception:
-                pass
-
-        # 3. Python module
-        try:
-            r = subprocess.run([sys.executable, "-m", "yt_dlp", "--version"], capture_output=True, text=True, timeout=5)
-            if r.returncode == 0:
-                print(f"[DOWNLOADER] yt-dlp v{r.stdout.strip()} (module) ready")
-                return [sys.executable, "-m", "yt_dlp"]
-        except Exception:
-            pass
-
-        print("[DOWNLOADER] yt-dlp not found — run: pip install yt-dlp")
-        return ["yt-dlp"]
+        cmd = resolve_ytdlp_cmd()
+        print(f"[DOWNLOADER] yt-dlp ready ({cmd[0]})")
+        return cmd
 
     def _get_cookie_args(self) -> list:
         cookie_file = os.getenv("YTDLP_COOKIES")

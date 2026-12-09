@@ -1,0 +1,32 @@
+{
+  "campaign_name": "Whop Creator Rewards — Official Clipping Program",
+  "sponsor_brand": "Whop",
+  "cpm_rate": 2.50,
+  "currency": "USD",
+  "payout_model": "CPM ($2.50 per 1,000 verified views)",
+  "min_duration_sec": 20.0,
+  "max_duration_sec": 60.0,
+  "required_overlay": "WHOP: AF527550 (20% OFF)",
+  "required_bio_link": "https://whop.com/creator-rewards?ref=AF527550",
+  "required_tag": "@whop",
+  "required_hashtags": [
+    "#whop",
+    "#whopcreator",
+    "#makemoneyonline",
+    "#sidehustle",
+    "#creatorrewards",
+    "#digitalproducts"
+  ],
+  "description": "High-velocity clipping campaign targeting aspiring entrepreneurs and creators. Focus on actionable insights: selling digital products, building community memberships, automated SaaS payouts, and monetizing knowledge through Whop. Highlight transparent revenue screenshots, actual creator earnings ($10k-$40k/month), and how easy it is to start without inventory.",
+  "rules_and_restrictions": [
+    "Strictly prioritize high-conviction moments with real earning metrics or actionable strategies.",
+    "No fake claims or 'get-rich-quick' gambling framing — must emphasize real software/digital products.",
+    "Must clearly burn the compliance discount badge / overlay code at the top of the video.",
+    "Video length must be between 20 and 60 seconds (strictly enforced for short-form payout eligibility).",
+    "Keep dialogue clean and intelligible (no loud background music overpowering the speaker).",
+    "Include mandatory affiliate bio link and @whop tag in final post metadata."
+  ],
+  "source_video_links": [
+    "https://www.youtube.com/watch?v=whop_money_2025"
+  ]
+}

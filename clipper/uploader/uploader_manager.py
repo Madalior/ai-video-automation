@@ -17,6 +17,7 @@ from clipper.uploader.browser_engine import BrowserEngine
 from clipper.uploader.drivers.youtube_studio import YouTubeStudioUploader
 from clipper.uploader.drivers.tiktok_web import TikTokWebUploader
 from clipper.uploader.drivers.instagram_web import InstagramWebUploader
+from clipper.uploader.drivers.facebook_web import FacebookWebUploader
 
 
 class LocalUploaderManager:
@@ -27,10 +28,16 @@ class LocalUploaderManager:
 
     PLATFORM_MAPPING = {
         "shorts": "youtube",
+        "yt": "youtube",
         "youtube": "youtube",
         "tiktok": "tiktok",
+        "tt": "tiktok",
         "reels": "instagram",
+        "ig": "instagram",
+        "insta": "instagram",
         "instagram": "instagram",
+        "fb": "facebook",
+        "facebook": "facebook",
         "all": "all"
     }
 
@@ -98,60 +105,66 @@ class LocalUploaderManager:
             "platforms": {}
         }
 
-        # Normalize target platforms
+        # Normalize target platforms (supports comma-separated lists or 'all')
         platforms_to_run = []
         if target == "all":
-            platforms_to_run = ["youtube", "tiktok", "instagram"]
+            try:
+                from clipper.uploader.platform_auth_manager import PlatformAuthManager
+                status_map = PlatformAuthManager().get_account_platform_status(account_id)
+                connected = [
+                    p for p in ("youtube", "instagram", "tiktok", "facebook")
+                    if status_map.get(p, {}).get("connected")
+                ]
+                platforms_to_run = connected or ["youtube", "instagram", "tiktok", "facebook"]
+            except Exception:
+                platforms_to_run = ["youtube", "instagram", "tiktok", "facebook"]
+        elif "," in target:
+            for part in target.split(","):
+                mapped = self.PLATFORM_MAPPING.get(part.strip().lower(), part.strip().lower())
+                if mapped in ("youtube", "instagram", "tiktok", "facebook") and mapped not in platforms_to_run:
+                    platforms_to_run.append(mapped)
         else:
             platforms_to_run = [target]
 
         print(f"\n[LOCAL_UPLOADER] 🚀 Dispatching clip to [{account_id}] across: {platforms_to_run}")
 
-        # Execute upload session
-        with self.browser_engine.open_session(account_id=account_id, headless=headless) as (context, page):
-            # 1. YouTube Upload
-            if "youtube" in platforms_to_run:
-                try:
-                    yt = YouTubeStudioUploader(page)
-                    yt_result = yt.upload_short(
-                        video_path=video_path,
-                        title=title,
-                        caption=caption,
-                        hashtags=hashtags,
-                        privacy="public"
-                    )
-                    results["platforms"]["youtube"] = yt_result
-                except Exception as e:
-                    print(f"[LOCAL_UPLOADER] ❌ YouTube upload failed: {e}")
-                    results["platforms"]["youtube"] = {"status": "error", "message": str(e)}
-
-            # 2. TikTok Upload
-            if "tiktok" in platforms_to_run:
-                try:
-                    tt = TikTokWebUploader(page)
-                    tt_result = tt.upload_video(
-                        video_path=video_path,
-                        caption=caption,
-                        hashtags=hashtags
-                    )
-                    results["platforms"]["tiktok"] = tt_result
-                except Exception as e:
-                    print(f"[LOCAL_UPLOADER] ❌ TikTok upload failed: {e}")
-                    results["platforms"]["tiktok"] = {"status": "error", "message": str(e)}
-
-            # 3. Instagram Reels Upload
-            if "instagram" in platforms_to_run:
-                try:
-                    ig = InstagramWebUploader(page)
-                    ig_result = ig.upload_reel(
-                        video_path=video_path,
-                        caption=caption,
-                        hashtags=hashtags
-                    )
-                    results["platforms"]["instagram"] = ig_result
-                except Exception as e:
-                    print(f"[LOCAL_UPLOADER] ❌ Instagram upload failed: {e}")
-                    results["platforms"]["instagram"] = {"status": "error", "message": str(e)}
+        # Execute upload per platform with its isolated persistent profile directory
+        for plat in platforms_to_run:
+            try:
+                with self.browser_engine.open_session(account_id=account_id, headless=headless, platform=plat) as (context, page):
+                    if plat == "youtube":
+                        yt = YouTubeStudioUploader(page)
+                        results["platforms"]["youtube"] = yt.upload_short(
+                            video_path=video_path,
+                            title=title,
+                            caption=caption,
+                            hashtags=hashtags,
+                            privacy="public"
+                        )
+                    elif plat == "tiktok":
+                        tt = TikTokWebUploader(page)
+                        results["platforms"]["tiktok"] = tt.upload_video(
+                            video_path=video_path,
+                            caption=caption,
+                            hashtags=hashtags
+                        )
+                    elif plat == "instagram":
+                        ig = InstagramWebUploader(page)
+                        results["platforms"]["instagram"] = ig.upload_reel(
+                            video_path=video_path,
+                            caption=caption,
+                            hashtags=hashtags
+                        )
+                    elif plat == "facebook":
+                        fb = FacebookWebUploader(page)
+                        results["platforms"]["facebook"] = fb.upload_reel(
+                            video_path=video_path,
+                            caption=caption,
+                            hashtags=hashtags
+                        )
+            except Exception as e:
+                print(f"[LOCAL_UPLOADER] ❌ {plat.title()} upload failed: {e}")
+                results["platforms"][plat] = {"status": "error", "message": str(e)}
 
         self.profile_mgr.update_last_upload(account_id)
         print(f"[LOCAL_UPLOADER] ✨ Finished upload run for [{account_id}].")

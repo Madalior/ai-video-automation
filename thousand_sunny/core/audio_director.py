@@ -69,8 +69,17 @@ def compute_bgm_gains(raw_bgm_db: float, profile: str = "standard") -> Tuple[flo
     - standard: Conservative speech-bed gain (0.22 - 0.34) for uncompressed/orchestral masters.
     - podcast: Calibrated audible speech-bed gain (0.38 - 0.50) designed to sit clearly behind
                dialogue under gentle sidechain compression without being crushed into inaudibility.
+    - anime: Viral anime edit mix where music is punchy and clearly heard (0.50 - 0.65)
+             under dialogue, surging to (0.95 - 1.0) during climax and sakuga impacts.
     Returns: (dlg_vol, climax_vol)
     """
+    if profile == "anime":
+        if raw_bgm_db > -13.0:
+            return 0.50, 0.95
+        elif raw_bgm_db > -18.0:
+            return 0.58, 0.98
+        return 0.65, 1.00
+
     if profile == "podcast":
         if raw_bgm_db > -13.0:
             return 0.38, 0.65
@@ -164,8 +173,8 @@ class AudioDirector:
         video_total_duration: float,
         vacuum_duration_sec: float = 0.30,
         profile: str = "anime",
-        dlg_vol: float = 0.28,
-        climax_vol: float = 0.94,
+        dlg_vol: float = 0.55,
+        climax_vol: float = 0.98,
         music_entry_video_sec: float = 0.0,
         music_start_offset_sec: Optional[float] = None,
         audio_energy_arc: str = "",

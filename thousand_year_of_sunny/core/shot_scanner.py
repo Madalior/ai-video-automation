@@ -14,7 +14,11 @@ import subprocess
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 
-sys.stdout.reconfigure(encoding='utf-8')
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 class ShotScanner:

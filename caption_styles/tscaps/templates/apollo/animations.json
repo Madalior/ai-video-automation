@@ -1,0 +1,42 @@
+[
+  {
+    "id": "rise-in",
+    "element": "segment",
+    "values": {
+      "--entrance-rise": {
+        "kind": "number",
+        "amount": 0.15,
+        "unit": "em"
+      },
+      "--entrance-fade": {
+        "kind": "number",
+        "amount": 0,
+        "unit": ""
+      },
+      "--entrance-duration": {
+        "kind": "number",
+        "amount": 0.22,
+        "unit": "s"
+      }
+    },
+    "keyframes": [
+      "tscaps-rise-in"
+    ]
+  },
+  {
+    "id": "apollo-glint",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-apollo-glint"
+    ]
+  },
+  {
+    "id": "apollo-sparkle",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "tscaps-apollo-sparkle"
+    ]
+  }
+]

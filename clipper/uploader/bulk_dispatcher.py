@@ -129,14 +129,10 @@ class BulkDispatcher:
                 cl.load_settings(session_file)
             except Exception as e:
                 print(f"[INSTAGRAM] Session load failed ({e}), falling back to browser session...")
-                with self.browser_engine.open_session(account_id=account_id, headless=True) as (context, page):
+                with self.browser_engine.open_session(account_id=account_id, headless=True, platform="instagram") as (context, page):
                     from clipper.uploader.drivers.instagram_web import InstagramWebUploader
                     ig_driver = InstagramWebUploader(page)
                     return ig_driver.upload_reel(video_path=video_path, caption=caption, hashtags=hashtags)
-
-            print(f"[INSTAGRAM] Logging in user {username}...")
-            cl.login(username, password)
-            cl.dump_settings(session_file)
 
 
         # 2. Upload Reel
@@ -165,14 +161,13 @@ class BulkDispatcher:
         caption: str = "",
         hashtags: Optional[List[str]] = None
     ) -> Dict[str, Any]:
-        """Uploads a video to TikTok via tiktok-uploader."""
-        if not TIKTOK_UPLOADER_AVAILABLE:
-            return {"status": "error", "message": "tiktok-uploader is not installed."}
-
+        """Uploads a video to TikTok via tiktok-uploader or Playwright TikTokWebUploader fallback."""
         cfg = self.get_account_config(account_id)
         tt_cfg = cfg.get("tiktok", {})
         cookies_txt = self.accounts_dir / f"{account_id}_tiktok_cookies.txt"
-        cookies_json = self.accounts_dir / f"{account_id}_cookies.json"
+        cookies_json = self.accounts_dir / f"{account_id}_tiktok_cookies.json"
+        if not cookies_json.exists():
+            cookies_json = self.accounts_dir / f"{account_id}_cookies.json"
 
         hashtags = hashtags or []
         tag_str = " ".join(h if h.startswith("#") else f"#{h}" for h in hashtags)
@@ -190,10 +185,11 @@ class BulkDispatcher:
             except Exception as e:
                 print(f"[TIKTOK] Warning loading JSON cookies: {e}")
 
-        # Fallback to browser session if neither cookie file is found
-        if not cookies_arg and not cookies_list_arg:
-            print(f"[TIKTOK] No cookie file found -> Uploading via persistent Chrome browser session...")
-            with self.browser_engine.open_session(account_id=account_id, headless=True) as (context, page):
+        # Fallback to browser session if tiktok-uploader unavailable or neither cookie file is found
+        if not TIKTOK_UPLOADER_AVAILABLE or (not cookies_arg and not cookies_list_arg):
+            print(f"[TIKTOK] Uploading via persistent Chrome browser session for [{account_id}]...")
+            use_headless = not bool(os.getenv("DISPLAY"))
+            with self.browser_engine.open_session(account_id=account_id, headless=use_headless, platform="tiktok") as (context, page):
                 from clipper.uploader.drivers.tiktok_web import TikTokWebUploader
                 tt_driver = TikTokWebUploader(page)
                 return tt_driver.upload_video(video_path=video_path, caption=caption, hashtags=hashtags)
@@ -245,6 +241,25 @@ class BulkDispatcher:
             )
 
     # -------------------------------------------------------------
+    # 4. Facebook Reels Upload (Playwright Chrome Session)
+    # -------------------------------------------------------------
+    def upload_facebook_reel(
+        self,
+        account_id: str,
+        video_path: str,
+        caption: str = "",
+        hashtags: Optional[List[str]] = None,
+        headless: bool = True
+    ) -> Dict[str, Any]:
+        """Uploads a Reel to Facebook using persistent Chrome session."""
+        print(f"[FACEBOOK] Uploading Reel for [{account_id}]...")
+        use_headless = headless and (not bool(os.getenv("DISPLAY")))
+        with self.browser_engine.open_session(account_id=account_id, headless=use_headless, platform="facebook") as (context, page):
+            from clipper.uploader.drivers.facebook_web import FacebookWebUploader
+            fb = FacebookWebUploader(page)
+            return fb.upload_reel(video_path=video_path, caption=caption, hashtags=hashtags)
+
+    # -------------------------------------------------------------
     # Master Dispatch
     # -------------------------------------------------------------
     def dispatch(
@@ -261,7 +276,7 @@ class BulkDispatcher:
         """
         Dispatches a clip to the target platforms for the given account.
         """
-        platforms = platforms or ["youtube", "instagram", "tiktok"]
+        platforms = platforms or ["youtube", "instagram", "tiktok", "facebook"]
         results = {
             "timestamp": datetime.utcnow().isoformat(),
             "account_id": account_id,
@@ -315,6 +330,20 @@ class BulkDispatcher:
             except Exception as e:
                 print(f"[TIKTOK] ⚠️ Upload notice (e.g. region network/proxy requirement): {e}")
                 results["results"]["tiktok"] = {"success": False, "error": str(e)}
+
+        # 4. Facebook Reels
+        if "facebook" in platforms or "fb" in platforms:
+            try:
+                results["results"]["facebook"] = self.upload_facebook_reel(
+                    account_id=account_id,
+                    video_path=video_path,
+                    caption=caption,
+                    hashtags=hashtags,
+                    headless=headless,
+                )
+            except Exception as e:
+                print(f"[FACEBOOK] ⚠️ Upload exception: {e}")
+                results["results"]["facebook"] = {"success": False, "error": str(e)}
 
         print(f"✨ [BULK DISPATCH] Completed dispatch for {account_id}.\n")
         return results

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "miso-emoji-enter",
+    "element": "decoration",
+    "values": {},
+    "keyframes": [
+      "tscaps-miso-emoji-enter"
+    ]
+  }
+]

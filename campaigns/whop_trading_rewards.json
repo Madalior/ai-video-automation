@@ -1,0 +1,28 @@
+{
+  "campaign_name": "Whop Trading & Alpha Signals Clipping",
+  "sponsor_brand": "Whop Trading Hub",
+  "cpm_rate": 3.00,
+  "currency": "USD",
+  "payout_model": "CPM ($3.00 per 1,000 verified views)",
+  "min_duration_sec": 25.0,
+  "max_duration_sec": 70.0,
+  "required_overlay": "JOIN ALPHA: CODE TRADER50",
+  "required_bio_link": "https://whop.com/alpha-signals?a=trader50",
+  "required_tag": "@whoptrading",
+  "required_hashtags": [
+    "#whop",
+    "#trading",
+    "#stockmarket",
+    "#crypto",
+    "#daytrading",
+    "#wealthmindset"
+  ],
+  "description": "Clipping campaign focusing on high-energy trade breakdowns, risk management lessons, trading psychology, and platform community perks hosted on Whop.",
+  "rules_and_restrictions": [
+    "Must include financial disclaimer or highlight educational purpose only.",
+    "Show real charting UI, dashboard stats, or clear trade execution breakdowns.",
+    "Must display 'JOIN ALPHA: CODE TRADER50' badge at all times.",
+    "Original voice dialogue only — no distracting background phonk that masks explanations."
+  ],
+  "source_video_links": []
+}

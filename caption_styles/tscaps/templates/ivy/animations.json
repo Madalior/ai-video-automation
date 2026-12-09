@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ivy-fade-in",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "ivy-fade-in"
+    ]
+  },
+  {
+    "id": "ivy-focus-in",
+    "element": "word",
+    "values": {},
+    "keyframes": [
+      "ivy-focus-in"
+    ]
+  },
+  {
+    "id": "ivy-letter-rise",
+    "element": "letter",
+    "values": {},
+    "keyframes": [
+      "ivy-letter-rise"
+    ]
+  }
+]

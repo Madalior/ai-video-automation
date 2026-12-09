@@ -1,0 +1,70 @@
+@charset "UTF-8";
+
+.segment {
+  rotate: var(--tscaps-rotation, 0deg);
+  font-family: var(--tscaps-font-family, "Poppins");
+  font-weight: var(--tscaps-font-weight, 700);
+  font-style: var(--tscaps-font-style, normal);
+  text-align: var(--tscaps-text-align, center);
+  font-size: calc(var(--tscaps-font-size, 3.2cqh) * var(--tscaps-font-size-scale, 1));
+  letter-spacing: var(--tscaps-letter-spacing, -0.02em);
+  line-height: 1.05;
+  text-transform: var(--tscaps-text-transform, none);
+  color: var(--tscaps-primary-color, #ffffff);
+}
+
+.line {
+  display: block;
+}
+
+.line:first-child {
+  font-size: calc(var(--tscaps-font-size, 3.2cqh) * var(--tscaps-font-size-scale, 1) * 1.5);
+  color: var(--tscaps-highlight-color, #ffea00);
+  --line-entrance-animation: tscaps-nova-rise-1 var(--tscaps-rise-duration, 0.25s) var(--on-line-being-narrated-starts) cubic-bezier(0, 0.85, 0.4, 1) both;
+  animation: var(--line-entrance-animation, none), var(--line-exit-animation, none);
+}
+
+.line + .line {
+  margin-top: var(--tscaps-line-spacing, -0.25em);
+  color: var(--tscaps-primary-color, #ffffff);
+  --line-entrance-animation: tscaps-nova-rise-2 calc(var(--tscaps-rise-duration, 0.25s) + 0.05s) var(--on-line-being-narrated-starts) cubic-bezier(0, 0.85, 0.4, 1) both;
+  animation: var(--line-entrance-animation, none), var(--line-exit-animation, none);
+}
+
+.word {
+  display: inline-block;
+  margin: 0 var(--tscaps-word-spacing, 0.12em);
+  text-decoration: var(--tscaps-text-decoration, none);
+  text-shadow: 0 var(--tscaps-shadow-distance, 0.04em) var(--tscaps-shadow-blur, 0.25em) var(--tscaps-shadow-color, #000000);
+}
+
+@keyframes tscaps-nova-rise-1 {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--tscaps-rise-distance, 0.75em));
+    filter: blur(0.25em);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@keyframes tscaps-nova-rise-2 {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--tscaps-rise-distance, 0.75em) * 1.5));
+    filter: blur(0.25em);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}

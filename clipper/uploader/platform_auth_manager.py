@@ -161,19 +161,20 @@ class PlatformAuthManager:
         acc_session_root = SESSIONS_DIR / account_id
         accounts_dir = PROJECT_ROOT / "uploader_profiles" / "accounts"
 
+        # Strictly platform-isolated directories so IG, TikTok, FB, and YT never cross-contaminate
         candidate_dirs = [
             safe_profile,
             profile_dir,
-            acc_session_root,
+            acc_session_root / f"{platform}_profile",
         ]
 
         candidate_cookie_files = [
             safe_profile / "cookies.json",
             profile_dir / "cookies.json",
-            acc_session_root / "cookies.json",
             acc_session_root / f"{platform}_profile" / "cookies.json",
             accounts_dir / f"{account_id}_{platform}_cookies.json",
-            accounts_dir / f"{account_id}_cookies.json"
+            acc_session_root / "cookies.json",
+            accounts_dir / f"{account_id}_cookies.json",
         ]
 
         auth_keys = {
@@ -182,31 +183,59 @@ class PlatformAuthManager:
             "facebook": ["c_user"],
             "youtube": ["LOGIN_INFO", "SAPISID", "SID", "SSID"]
         }
+        platform_domains = {
+            "instagram": ("instagram.com",),
+            "tiktok": ("tiktok.com",),
+            "facebook": ("facebook.com",),
+            "youtube": ("youtube.com", "google.com"),
+        }
         required_keys = auth_keys.get(platform, ["sessionid"])
+        allowed_domains = platform_domains.get(platform, (platform,))
 
         has_auth_cookies = False
         detected_handle = ""
+        placeholder_handle = ""
         saved_timestamp = ""
+        extra_meta: Dict[str, Any] = {}
 
-        # 1. Check all candidate cookies.json files
+        def _is_placeholder(val: str) -> bool:
+            v = (val or "").strip().lower()
+            if not v or "profile" in v:
+                return True
+            import re as _re
+            if platform == "instagram" and _re.fullmatch(r"@?user_\d+", v):
+                return True
+            if platform == "facebook" and _re.fullmatch(r"@?fb_\d+", v):
+                return True
+            return False
+
+        # 1. Check all candidate cookies.json files, strictly filtered by platform domain
         for cf in candidate_cookie_files:
             if cf.exists():
                 try:
                     with open(cf, "r", encoding="utf-8") as f:
                         data = json.load(f)
                     cookie_list = data if isinstance(data, list) else data.get("cookies", [])
-                    c_map = {c.get("name"): c.get("value") for c in cookie_list if isinstance(c, dict)}
-                    if any(k in c_map for k in required_keys):
+                    domain_cookies = [
+                        c for c in cookie_list
+                        if isinstance(c, dict)
+                        and any(dom in str(c.get("domain", "")).lower() for dom in allowed_domains)
+                    ]
+                    c_map = {c.get("name"): c.get("value") for c in domain_cookies}
+                    fb_ok = (platform != "facebook") or (bool(c_map.get("c_user")) and bool(c_map.get("xs")))
+                    if fb_ok and any(k in c_map for k in required_keys):
                         has_auth_cookies = True
-                        if platform == "instagram" and "ds_user" in c_map:
-                            detected_handle = f"@{c_map['ds_user']}"
-                        elif platform == "facebook" and "c_user" in c_map:
-                            detected_handle = f"fb_{c_map['c_user']}"
+                        if platform == "instagram" and c_map.get("ds_user"):
+                            detected_handle = f"@{str(c_map['ds_user']).lstrip('@')}"
+                        elif platform == "instagram" and c_map.get("ds_user_id") and not placeholder_handle:
+                            placeholder_handle = f"user_{c_map['ds_user_id']}"
+                        elif platform == "facebook" and c_map.get("c_user") and not placeholder_handle:
+                            placeholder_handle = f"fb_{c_map['c_user']}"
                         break
                 except Exception:
                     pass
 
-        # 2. Check for Chromium Cookies SQLite DB with substantial size (> 10KB)
+        # 2. Check for platform-isolated Chromium Cookies SQLite DB (> 10KB)
         has_cookies_db = False
         for cdir in candidate_dirs:
             for p in [cdir / "Default" / "Network" / "Cookies", cdir / "Default" / "Cookies"]:
@@ -216,7 +245,7 @@ class PlatformAuthManager:
             if has_cookies_db:
                 break
 
-        # 3. Read status.json for handle and timestamp
+        # 3. Read status.json from platform-isolated dirs only (prefer real handles over cookie placeholders)
         st_connected = False
         for cdir in candidate_dirs:
             st_file = cdir / "status.json"
@@ -224,16 +253,38 @@ class PlatformAuthManager:
                 try:
                     with open(st_file, "r", encoding="utf-8") as f:
                         st_data = json.load(f)
-                    if st_data.get("connected"):
-                        st_connected = True
-                    if st_data.get("handle") and not detected_handle:
-                        detected_handle = st_data.get("handle")
-                    if st_data.get("timestamp"):
-                        saved_timestamp = st_data.get("timestamp")
+                    if st_data.get("platform") in (None, "", platform):
+                        if st_data.get("connected"):
+                            st_connected = True
+                        st_h = (st_data.get("handle") or "").strip()
+                        if st_h:
+                            if not _is_placeholder(st_h):
+                                detected_handle = st_h
+                            elif not placeholder_handle:
+                                placeholder_handle = st_h
+                        if st_data.get("timestamp") and not saved_timestamp:
+                            saved_timestamp = st_data.get("timestamp")
                 except Exception:
                     pass
 
-        is_connected = has_auth_cookies or (has_cookies_db and (bool(detected_handle) or st_connected)) or st_connected
+        # 3b. For YouTube browser sessions, merge channel snapshot JSON if present
+        if platform == "youtube":
+            ch_file = YOUTUBE_TOKENS_DIR / f"channel_{account_id}.json"
+            if ch_file.exists():
+                try:
+                    ch_data = json.loads(ch_file.read_text(encoding="utf-8"))
+                    if ch_data.get("title") and not detected_handle:
+                        detected_handle = ch_data["title"]
+                    extra_meta["channel_title"] = ch_data.get("title", "")
+                    extra_meta["channel_id"] = ch_data.get("id", "")
+                    extra_meta["custom_url"] = ch_data.get("custom_url", "")
+                    extra_meta["subscribers"] = int(ch_data.get("subscriber_count") or 0)
+                    extra_meta["views_28d"] = int(ch_data.get("views_28d") or 0)
+                except Exception:
+                    pass
+
+        best_handle = detected_handle or placeholder_handle
+        is_connected = has_auth_cookies or st_connected or (has_cookies_db and bool(best_handle))
 
         if not is_connected:
             return {
@@ -244,14 +295,16 @@ class PlatformAuthManager:
                 "profile_path": str(profile_dir)
             }
 
-        return {
+        res = {
             "connected": True,
             "status_label": f"Connected ({platform.title()} Session Saved)",
-            "handle": detected_handle or f"@{platform.capitalize()} Profile",
+            "handle": best_handle or f"@{platform.capitalize()} Profile",
             "profile_path": str(profile_dir),
             "badge": "badge-active",
             "saved_at": saved_timestamp
         }
+        res.update(extra_meta)
+        return res
 
     # ── 2. Interactive Login Process Controller ───────────────────────────────
 
@@ -476,6 +529,24 @@ class PlatformAuthManager:
                                 handle = channel_info.get("custom_url") or f"@{channel_info.get('title')}"
                                 persona.youtube_handle = handle
                                 persona.youtube_status = "connected"
+                                if channel_info.get("subscriber_count") is not None:
+                                    persona.youtube_subscribers = int(channel_info.get("subscriber_count") or 0)
+                                soc = SocialAccount.query.filter_by(user_id=persona.user_id, platform="youtube").first()
+                                if not soc:
+                                    soc = SocialAccount(
+                                        user_id=persona.user_id,
+                                        platform="youtube",
+                                        channel_name=handle,
+                                        channel_id=channel_info.get("id", ""),
+                                        follower_count=int(channel_info.get("subscriber_count") or 0),
+                                        is_active=True,
+                                    )
+                                    db.session.add(soc)
+                                else:
+                                    soc.channel_name = handle
+                                    soc.channel_id = channel_info.get("id", "") or soc.channel_id
+                                    soc.follower_count = int(channel_info.get("subscriber_count") or 0)
+                                    soc.is_active = True
                                 db.session.commit()
                     except Exception as db_err:
                         print(f"[OAUTH] DB notice: {db_err}")
@@ -568,9 +639,9 @@ class PlatformAuthManager:
                 except Exception:
                     pass
 
-        # 3. If worker signaled success or connected
+        # 3. If worker finished saving session or process ended
         if status_data.get("connected") is True or status_data.get("status") == "connected":
-            should_finalize = (not is_running) or status_data.get("phase") in ("logged_in_finalizing", "completed") or (status_data.get("verified_by") == "user_confirmation")
+            should_finalize = (not is_running) or status_data.get("phase") == "completed" or (status_data.get("verified_by") == "user_confirmation")
             if should_finalize:
                 self.cancel_login(account_id, platform)
                 return {
@@ -647,7 +718,7 @@ class PlatformAuthManager:
                 try:
                     with open(st_file, "r", encoding="utf-8") as f:
                         cur = json.load(f)
-                    if cur.get("status") in ("in_progress", "launching", "waiting_for_user"):
+                    if cur.get("connected") is not True and cur.get("status") in ("in_progress", "launching", "waiting_for_user") and cur.get("phase") not in ("completed", "saving_session"):
                         with open(st_file, "w", encoding="utf-8") as f:
                             json.dump({"status": "not_connected", "connected": False}, f)
                 except Exception:
@@ -700,19 +771,29 @@ class PlatformAuthManager:
                     if f.exists():
                         f.unlink()
             elif platform in ("instagram", "tiktok", "facebook"):
+                local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
+                safe_dir = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile"
+                if safe_dir.exists():
+                    shutil.rmtree(safe_dir, ignore_errors=True)
                 profile_dir = SESSIONS_DIR / account_id / f"{platform}_profile"
                 if profile_dir.exists():
                     shutil.rmtree(profile_dir, ignore_errors=True)
 
-                # Clean up any exported cookies json for this account/platform
+                # Clean up exported cookies json for this platform without deleting other platforms
                 accounts_dir = PROJECT_ROOT / "uploader_profiles" / "accounts"
-                for ck_file in [
-                    accounts_dir / f"{account_id}_{platform}_cookies.json",
-                    accounts_dir / f"{account_id}_cookies.json",
-                ]:
-                    if ck_file.exists():
+                plat_ck = accounts_dir / f"{account_id}_{platform}_cookies.json"
+                if plat_ck.exists():
+                    try:
+                        plat_ck.unlink()
+                    except Exception:
+                        pass
+                dom_filter = {"instagram": "instagram.com", "tiktok": "tiktok.com", "facebook": "facebook.com"}.get(platform, platform)
+                for shared_ck in (accounts_dir / f"{account_id}_cookies.json", SESSIONS_DIR / account_id / "cookies.json"):
+                    if shared_ck.exists():
                         try:
-                            ck_file.unlink()
+                            cur_cks = json.loads(shared_ck.read_text(encoding="utf-8"))
+                            kept = [c for c in cur_cks if isinstance(c, dict) and dom_filter not in str(c.get("domain", "")).lower()]
+                            shared_ck.write_text(json.dumps(kept, indent=2), encoding="utf-8")
                         except Exception:
                             pass
 

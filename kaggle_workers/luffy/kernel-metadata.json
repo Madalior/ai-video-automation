@@ -1,0 +1,15 @@
+{
+  "id": "YOUR_KAGGLE_USERNAME/going-merry-luffy-anime",
+  "title": "Going Merry Luffy Anime GPU Worker",
+  "code_file": "luffy_worker.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

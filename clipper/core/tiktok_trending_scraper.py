@@ -274,9 +274,12 @@ class TikTokTrendingScraper:
         """
         logger.info(f"[TIKTOK] Launching headless browser for TikTok Creative Center ({mood})...")
         try:
-            from playwright.sync_api import sync_playwright
+            try:
+                from patchright.sync_api import sync_playwright
+            except ImportError:
+                from playwright.sync_api import sync_playwright
         except ImportError:
-            logger.warning("[TIKTOK] Playwright not installed. Using verified trend catalog.")
+            logger.warning("[TIKTOK] Patchright/Playwright not installed. Using verified trend catalog.")
             return []
 
         songs = []

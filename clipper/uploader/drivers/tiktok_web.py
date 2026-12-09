@@ -26,13 +26,15 @@ class TikTokWebUploader:
         try:
             self.page.goto(self.UPLOAD_URL, wait_until="domcontentloaded", timeout=25000)
             self.page.wait_for_timeout(3000)
-            if "login" in self.page.url:
+            u = (self.page.url or "").lower()
+            if any(tok in u for tok in ("/login", "captcha", "verify", "passport")):
                 return False
             # Check for upload container or user profile icon
             return (
                 self.page.locator("input[type='file']").count() > 0 or
                 self.page.locator("iframe[src*='upload']").count() > 0 or
-                "creator-center" in self.page.url
+                "creator-center" in u or
+                "tiktokstudio" in u
             )
         except Exception as e:
             print(f"[TIKTOK_BOT] Login check error: {e}")
@@ -72,10 +74,11 @@ class TikTokWebUploader:
                 }
             raise e
 
-        if "login" in self.page.url:
+        u = (self.page.url or "").lower()
+        if any(tok in u for tok in ("/login", "captcha", "verify", "passport")):
             return {
                 "status": "error",
-                "message": "Session expired or not logged in. Please run the 1-time login command."
+                "message": "TikTok session expired or verification required. Re-connect TikTok via dashboard."
             }
 
         # Handle potential iframe on TikTok Creator Center
@@ -105,19 +108,28 @@ class TikTokWebUploader:
 
         self.page.wait_for_timeout(2000)
 
-        # 4. Click Post Button
+        # 4. Click Post Button and confirm submission
         print("[TIKTOK_BOT] Clicking Post...")
-        post_btn = target_frame.locator("button:has-text('Post'), .btn-post, button[type='button']:has-text('Post')").first
+        post_btn = target_frame.locator("button[data-e2e='post_video_button'], button:has-text('Post'), .btn-post, div[role='button']:has-text('Post')").first
         post_btn.wait_for(state="visible", timeout=20000)
-        
-        # Ensure upload progress is complete before clicking post
-        self.page.wait_for_timeout(4000)
+
+        self.page.wait_for_timeout(3000)
         post_btn.click()
 
-        self.page.wait_for_timeout(5000)
-        print("[TIKTOK_BOT] ✅ Video posted to TikTok successfully!")
+        confirmed = False
+        for _ in range(20):
+            self.page.wait_for_timeout(3000)
+            try:
+                txt = (target_frame.locator("body").inner_text() or "").lower()
+            except Exception:
+                txt = ""
+            if any(k in txt for k in ("your video has been uploaded", "manage your posts", "video uploaded", "post another video")):
+                confirmed = True
+                break
+
+        print(f"[TIKTOK_BOT] {'✅ Video posted to TikTok!' if confirmed else '⚠️ Post clicked; processing continues.'}")
         return {
-            "status": "success",
+            "status": "success" if confirmed else "unverified",
             "platform": "tiktok",
             "caption": full_caption
         }

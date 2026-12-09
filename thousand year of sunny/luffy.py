@@ -73,21 +73,22 @@ class LuffyAnimeEngine:
         video_path: str = "input/onepiece_1015.mp4",
         bgm_path: Optional[str] = None,
         output_path: str = "output/1015_cold_walk_experience_masterpiece.mp4",
-        aspect_ratio: str = "1:1",
-        style: str = "gum_gum",
+        aspect_ratio: str = "9:10",
+        style: str = "ivy",
         caption_engine: str = "remotion",
         use_cache: bool = True,
         keep_intermediates: bool = False,
         work_dir: Optional[str] = None,
         model_name: str = os.getenv("GEMINI_MODEL_NAME", "gemini-3-flash-preview"),
-        auto_song: bool = False,
+        auto_song: bool = True,
         song_query: Optional[str] = None,
         scene_query: Optional[str] = None,
         preset: Optional[str] = None,
         synopsis: Optional[str] = None,
         fan_sentiment: Optional[str] = None,
         telegram_episode: Optional[int] = None,
-        telegram_random: bool = False
+        telegram_random: bool = False,
+        hook_text: Optional[str] = None
     ):
         self.video_path = Path(video_path)
         self.user_specified_bgm = bgm_path is not None
@@ -107,6 +108,8 @@ class LuffyAnimeEngine:
         self.custom_fan_sentiment = fan_sentiment
         self.telegram_episode = telegram_episode
         self.telegram_random = telegram_random
+        self.custom_hook_text = hook_text
+        self._last_plan_obj: Optional[UnifiedDirectorialPlan] = None
 
         # Cache & Working Directories
         if work_dir:
@@ -216,16 +219,30 @@ class LuffyAnimeEngine:
         preview_markers = [
             "secret room", "barto club", "bartolomeo's secret", "next time on",
             "next episode", "to be continued", "on the next episode", "last time on",
-            "previously on", "king of the pirates! next", "don't miss it"
+            "previously on", "king of the pirates! next", "king of the pirates",
+            "don't miss it", "what will be waiting", "reckless dream"
         ]
 
         # If a preview/outro marker appears in the final 18% of the episode, cut everything from there onward
+        # Also cut the preview prologue block that leads into the preview announcement
         cutoff_t = None
-        for d in dialogues:
+        for i, d in enumerate(dialogues):
             st = float(d.get("start_sec", 0.0))
             txt_low = str(d.get("text") or "").lower()
-            if st >= max_t * 0.82 and any(m in txt_low for m in preview_markers):
+            if st >= max_t * 0.80 and any(m in txt_low for m in preview_markers):
+                # Trace back to find if this is part of a preview teaser sequence
+                # Look at previous dialogues within 35s
                 cutoff_t = st - 0.5
+                for j in range(i - 1, -1, -1):
+                    prev_d = dialogues[j]
+                    prev_end = float(prev_d.get("end_sec", 0.0))
+                    prev_st = float(prev_d.get("start_sec", 0.0))
+                    if st - prev_end > 12.0:
+                        # Found a clean scene boundary before the preview package started
+                        cutoff_t = prev_end + 0.5
+                        break
+                    if prev_st >= max_t * 0.80 and (st - prev_st < 30.0):
+                        cutoff_t = prev_st - 0.5
                 break
 
         cleaned = []
@@ -1031,10 +1048,32 @@ class LuffyAnimeEngine:
 
         tiles.sort(key=lambda t: t.start_sec)
 
-        # Cap tile pools to top 10 dramatic/kinetic tiles so combinatorial solving stays instant (<50ms)
+        # Cap tile pools to top 12 dramatic/kinetic tiles so combinatorial solving stays instant (<50ms)
+        reaction_peaks = []
+        fandom_quotes = []
+        if hivemind_dna:
+            p3 = hivemind_dna.get("pillar_3_reaction_heatmap", {})
+            reaction_peaks = p3.get("reaction_peaks", [])
+            for s in hivemind_dna.get("scenes", []):
+                for q in s.get("whisper_anchor_quotes", []):
+                    if q and len(q) > 3:
+                        fandom_quotes.append(q.lower())
+
         if len(tiles) > 12:
             def _tile_priority(t: EditorialTile) -> float:
                 bonus = 2.0 if t.theme_color in ("SACRED_OATH", "TRAGEDY", "GEAR5_AWAKENING", "SILENT_AURA", "ROARING_SAKUGA") else 1.0
+                # Pillar 3: YouTube live reaction peak timestamp boost (12:40 🔥, 18:45 😭)
+                for rp in reaction_peaks:
+                    peak_sec = rp.get("timestamp_sec")
+                    if peak_sec is not None and (t.start_sec - 15.0 <= peak_sec <= t.end_sec + 15.0):
+                        bonus *= 2.5
+                        break
+                # Pillar 2: Reddit / Fandom iconic spoken quote match
+                t_lower = t.transcript.lower()
+                for fq in fandom_quotes:
+                    if fq in t_lower:
+                        bonus *= 2.0
+                        break
                 return (t.duration * 0.4 + len(t.transcript.split()) * 0.3 + (5.0 if t.has_subbass else 0.0)) * bonus
             top_tiles = sorted(tiles, key=_tile_priority, reverse=True)[:12]
             top_tiles.sort(key=lambda t: t.start_sec)
@@ -1071,16 +1110,26 @@ class LuffyAnimeEngine:
             color_set = {t.theme_color for t in top_tiles}
 
         hive_emotions = {str(s.get("emotion_category", "")).upper() for s in (hivemind_dna.get("scenes", []) if hivemind_dna else [])}
+        p3_vibe = str(hivemind_dna.get("pillar_3_reaction_heatmap", {}).get("dominant_vibe", "")).lower() if hivemind_dna else ""
 
-        if any(e in hive_emotions for e in ("SACRED_OATH", "DESPAIR_GRIEF", "TRAGEDY", "OATH")) or any(c in color_set for c in ("TRAGEDY", "SACRED_OATH", "DESPAIR")) or any(k in storyline_name for k in ("GRIEF", "OATH")):
+        if "grief" in p3_vibe or "oath" in p3_vibe or any(e in hive_emotions for e in ("SACRED_OATH", "DESPAIR_GRIEF", "TRAGEDY", "OATH")) or any(c in color_set for c in ("TRAGEDY", "SACRED_OATH", "DESPAIR")) or any(k in storyline_name for k in ("GRIEF", "OATH")):
             rubiks_emotion = "grief_oath"
             rubiks_tags = ["grief", "tragedy", "oath", "tears", "catharsis", "emotional"]
-        elif any(e in hive_emotions for e in ("GEAR5_AWAKENING", "MYTHIC_REVELATION", "PROPHECY", "AWAKENING")) or "GEAR5_AWAKENING" in color_set or any(k in storyline_name for k in ("PROPHECY", "AWAKENING", "TRIUMPH")):
-            rubiks_emotion = "sakuga_awakening"
-            rubiks_tags = ["awakening", "liberation", "sakuga", "hype", "transformation"]
-        elif any(e in hive_emotions for e in ("SILENT_AURA", "QUIET_FURY", "DISRESPECT")) or "SILENT_AURA" in color_set or any(k in storyline_name for k in ("COLD_WALK", "AURA", "DISRESPECT")):
+        elif "comedy" in p3_vibe or "gag" in p3_vibe or any(e in hive_emotions for e in ("COMEDY_GAG", "GAG", "MEME", "CHAOS")):
+            rubiks_emotion = "comedy_gag_chaos"
+            rubiks_tags = ["comedy", "gag", "chaos", "humor", "reaction_face", "parody"]
+        elif "mystery" in p3_vibe or "lore" in p3_vibe or any(e in hive_emotions for e in ("MYSTERY_LORE_REVEAL", "MYTHIC_REVELATION", "LORE")):
+            rubiks_emotion = "mystery_lore_reveal"
+            rubiks_tags = ["mystery", "lore", "mythic", "ancient", "revelation", "chills"]
+        elif "wholesome" in p3_vibe or "nostalgia" in p3_vibe or any(e in hive_emotions for e in ("WHOLESOME_NOSTALGIA", "NAKAMA", "FRIENDSHIP")):
+            rubiks_emotion = "wholesome_nostalgia"
+            rubiks_tags = ["wholesome", "nakama", "friendship", "nostalgia", "adventure", "tears"]
+        elif "dark_aura" in p3_vibe or "disrespect" in p3_vibe or any(e in hive_emotions for e in ("SILENT_AURA", "QUIET_FURY", "DISRESPECT")) or "SILENT_AURA" in color_set or any(k in storyline_name for k in ("COLD_WALK", "AURA", "DISRESPECT")):
             rubiks_emotion = "dark_aura_disrespect"
             rubiks_tags = ["dark_aura", "disrespect", "cold_walk", "domain", "aura", "combat"]
+        elif "awakening" in p3_vibe or "sakuga" in p3_vibe or any(e in hive_emotions for e in ("GEAR5_AWAKENING", "PROPHECY", "AWAKENING")) or "GEAR5_AWAKENING" in color_set or any(k in storyline_name for k in ("PROPHECY", "AWAKENING", "TRIUMPH")):
+            rubiks_emotion = "sakuga_awakening"
+            rubiks_tags = ["awakening", "liberation", "sakuga", "hype", "transformation"]
         else:
             rubiks_emotion = "rage_combat"
             rubiks_tags = ["rage", "combat", "action", "sakuga", "hype"]
@@ -1350,36 +1399,69 @@ class LuffyAnimeEngine:
                     cache_path=dna_cache
                 )
                 if hivemind_dna:
-                    thesis = hivemind_dna.get("cultural_thesis", "")
-                    scenes = hivemind_dna.get("scenes", [])
-                    traps = hivemind_dna.get("traps_to_avoid", [])
+                    # Print full 4-Pillar Human Editorial Report to console
+                    try:
+                        print(self.hivemind_scout.format_4pillar_report(hivemind_dna))
+                    except Exception:
+                        pass
 
-                    # Enrich Dataset 1 (Macro Synopsis) with the exact episode plot & stakes
+                    p1 = hivemind_dna.get("pillar_1_story_context", {})
+                    p2 = hivemind_dna.get("pillar_2_fandom_consensus", {})
+                    p3 = hivemind_dna.get("pillar_3_reaction_heatmap", {})
+                    p4 = hivemind_dna.get("pillar_4_sakuga_highlights", {})
+
+                    thesis = hivemind_dna.get("cultural_thesis", "")
+                    fandom_scenes = hivemind_dna.get("scenes", [])
+                    traps = p2.get("traps_to_avoid") or hivemind_dna.get("traps_to_avoid", [])
+
+                    # Enrich Dataset 1 (Macro Synopsis) with Pillar 1 Story Stakes
                     macro_synopsis = (
-                        f"{anime_profile['title']} Episode {ep_num} Cultural & Narrative Synopsis:\n"
-                        f"{thesis}\n"
-                        f"Core Narrative Arc: The edit MUST build toward the central confrontation: "
-                        + " -> ".join(s.get("alias", "") for s in scenes)
+                        f"{anime_profile['title']} Episode {ep_num} Narrative Stakes & Cultural Context (Pillar 1 MAL/Wiki):\n"
+                        f"Cultural Core: {thesis}\n"
+                        f"Synopsis: {p1.get('synopsis', thesis)}\n"
+                        f"Macro Stakes: {p1.get('macro_stakes', '')}\n"
+                        f"Protagonist Goal: {p1.get('protagonist_goal', '')}\n"
+                        f"Climax Turning Point: {p1.get('climax_turning_point', '')}\n"
+                        f"Target Narrative Arc: " + " -> ".join(s.get("alias", "") for s in fandom_scenes)
                     )
 
-                    # Enrich Dataset 2 (Fandom Pulse & Viral Reactions) with real internet discussions
+                    # Enrich Dataset 2 (Fandom Pulse & Viral Reactions) with Pillar 2 & Pillar 3
                     fan_lines = [
-                        f"Viral Community Consensus (Reddit r/{anime_profile['title'].replace(' ', '')}, TikTok, YouTube Anime Community for {anime_profile['title']} Ep {ep_num}):",
+                        f"Viral Community Consensus (Reddit r/{anime_profile['title'].replace(' ', '')}, MAL, YouTube, TikTok):",
                         f"• Cultural Core: {thesis}",
-                        "• Culturally Verified Chills-Inducing Peaks (What global fans consider the absolute best moments):"
                     ]
-                    for s in scenes:
-                        quotes = ", ".join(f'"{q}"' for q in s.get("whisper_anchor_quotes", []))
-                        fan_lines.append(f"  - [{s.get('emotion_category', 'CLIMAX')}] {s.get('alias', '')} (Role: {s.get('editorial_role', 'CLIMAX_DROP')}) | Iconic Spoken Lines: {quotes} | Visual: {s.get('visual_anchor_description', '')}")
+                    reddit_top = p2.get("reddit_top_moments", [])
+                    if reddit_top:
+                        fan_lines.append("• Reddit r/anime Top Discussions & Consensus:")
+                        for rm in reddit_top:
+                            fan_lines.append(f"  - {rm}")
+
+                    iconic_lines = p2.get("iconic_lines", [])
+                    if iconic_lines:
+                        fan_lines.append("• Culturally Iconic Spoken Lines:")
+                        for q in iconic_lines:
+                            fan_lines.append(f"  - \"{q}\"")
+
+                    reaction_peaks = p3.get("reaction_peaks", [])
+                    if reaction_peaks:
+                        fan_lines.append("• YouTube Reaction Peaks & Timestamps (Where Live Fans Screamed/Cried):")
+                        for rp in reaction_peaks:
+                            fan_lines.append(f"  - [{rp.get('timestamp_display', '')}] {rp.get('emoji_vibe', '🔥')} {rp.get('description', '')} ({rp.get('audience_reaction', '')})")
+
+                    if p4.get("sakugabooru_cuts"):
+                        fan_lines.append("• Sakugabooru Verified Animation Highlights:")
+                        for sc in p4.get("sakugabooru_cuts", [])[:3]:
+                            fan_lines.append(f"  - Cut #{sc.get('post_id')} (Booru Score: {sc.get('score')}) by {sc.get('animator', 'Key Animator')}: {sc.get('description', '')[:80]}")
+
                     if traps:
-                        fan_lines.append("• Traps & Filler to AVOID (Common fan complaints):")
+                        fan_lines.append("• Traps, Recaps & Bad Pacing to AVOID:")
                         for tr in traps:
                             fan_lines.append(f"  - Avoid '{tr.get('scene_name', '')}': {tr.get('reason', '')}")
 
                     fan_sentiment = "\n".join(fan_lines)
-                    print(f"  🧠 [HIVEMIND SCOUT] Ingested Live Fandom Pulse for {anime_profile['title']} Ep {ep_num}:")
-                    print(f"     Cultural Thesis: {thesis[:110]}...")
-                    print(f"     Target Fandom Peaks: {', '.join(s.get('alias', '') for s in scenes)}")
+                    print(f"  🧠 [4-PILLAR SCOUT] Ingested Live Consensus for {anime_profile['title']} Ep {ep_num}:")
+                    print(f"     Cultural Core: {thesis[:100]}...")
+                    print(f"     Target Fandom Peaks: {', '.join(s.get('alias', '') for s in fandom_scenes)}")
             except Exception as exc:
                 print(f"  [WARN] HivemindScout skipped ({exc})")
 
@@ -1439,15 +1521,67 @@ class LuffyAnimeEngine:
         print(f"      - Dataset 4: Rubik's-Matched Music Catalog [{catalog_names}] (OK)")
         print(f"      - Dataset 5: Visual Kinetic Telemetry ({len(visual_cues)} Classified Scenes) (OK)")
 
-        # Call AI Director (Raises DirectorialIntelligenceError immediately on failure)
-        plan: UnifiedDirectorialPlan = self.unified_director.direct_cinematic_edit(
-            macro_synopsis=macro_synopsis,
-            fan_sentiment=fan_sentiment,
-            telemetry_cues=telemetry_cues,
-            music_candidates=music_candidates,
-            visual_cues=visual_cues,
-            preset=self.preset
-        )
+        # Call AI Director (with caching for instant restart resiliency)
+        plan_cache = self.work_dir / f"{self.video_path.stem}_directorial_plan.json"
+        plan = None
+        if self.use_cache and plan_cache.exists():
+            try:
+                with open(plan_cache, "r", encoding="utf-8") as f:
+                    cached_dict = json.load(f)
+                plan = self.unified_director._build_plan_from_json(cached_dict, music_candidates, visual_cues=visual_cues)
+                print(f"  [CACHE] Ingested cached Directorial Plan: {plan_cache.name}")
+            except Exception:
+                plan = None
+
+        if plan is None:
+            plan = self.unified_director.direct_cinematic_edit(
+                macro_synopsis=macro_synopsis,
+                fan_sentiment=fan_sentiment,
+                telemetry_cues=telemetry_cues,
+                music_candidates=music_candidates,
+                visual_cues=visual_cues,
+                preset=self.preset
+            )
+            if self.use_cache:
+                try:
+                    raw_plan_dict = {
+                        "title": plan.title,
+                        "narrative_arc": plan.narrative_arc,
+                        "dominant_emotion": plan.dominant_emotion,
+                        "chosen_music_track": plan.chosen_music_track,
+                        "recommended_song_query": plan.recommended_song_query,
+                        "trending_song_candidates": plan.trending_song_candidates,
+                        "shots": [
+                            {
+                                "shot_id": s.shot_id,
+                                "start_sec": s.start_sec,
+                                "end_sec": s.end_sec,
+                                "duration_sec": s.duration_sec,
+                                "speaker": s.speaker,
+                                "dialogue_or_visual": s.dialogue_or_visual,
+                                "emotional_frequency": s.emotional_frequency,
+                                "gold_subtitle_keyphrase": s.gold_subtitle_keyphrase
+                            }
+                            for s in plan.shots
+                        ],
+                        "audio_placement": {
+                            "chosen_music_track": plan.chosen_music_track,
+                            "recommended_song_query": plan.recommended_song_query,
+                            "video_impact_timestamp_sec": plan.audio_plan.video_impact_timestamp,
+                            "chosen_music_start_offset_sec": plan.audio_plan.song_start_offset,
+                            "bgm_volume_dialogue": getattr(plan.audio_plan, "bgm_volume_dialogue", 0.55),
+                            "bgm_volume_climax": getattr(plan.audio_plan, "bgm_volume_climax", 0.98),
+                            "pre_drop_vacuum_sec": round(max(0.0, plan.audio_plan.vacuum_end_sec - plan.audio_plan.vacuum_start_sec), 2),
+                        },
+                        "gold_subtitles": plan.gold_subtitles_config,
+                        "directorial_rationale": plan.directorial_rationale
+                    }
+                    with open(plan_cache, "w", encoding="utf-8") as f:
+                        json.dump(raw_plan_dict, f, indent=2)
+                except Exception:
+                    pass
+
+        self._last_plan_obj = plan
 
         # 6. Dynamic Per-Edit Soundtrack Binding & Re-Alignment
         active_audio_plan = plan.audio_plan
@@ -1487,10 +1621,10 @@ class LuffyAnimeEngine:
                         video_impact_timestamp=plan.audio_plan.video_impact_timestamp,
                         video_total_duration=plan.target_duration_sec,
                         vacuum_duration_sec=vac_dur,
-                        dlg_vol=getattr(plan.audio_plan, "bgm_volume_dialogue", 0.28),
-                        climax_vol=getattr(plan.audio_plan, "bgm_volume_climax", 0.94),
+                        dlg_vol=getattr(plan.audio_plan, "bgm_volume_dialogue", 0.55),
+                        climax_vol=getattr(plan.audio_plan, "bgm_volume_climax", 0.98),
                         music_entry_video_sec=getattr(plan.audio_plan, "music_entry_video_sec", 0.0),
-                        music_start_offset_sec=plan.audio_plan.song_start_offset,
+                        music_start_offset_sec=None if not self.user_specified_bgm else plan.audio_plan.song_start_offset,
                         audio_energy_arc=getattr(plan.audio_plan, "audio_energy_arc", "")
                     )
             except Exception as exc:
@@ -1522,6 +1656,7 @@ class LuffyAnimeEngine:
             "genre": active_audio_plan.track.genre,
             "dominant_emotion": plan.dominant_emotion,
             "file_path": str(self.bgm_path),
+            "bpm": getattr(active_audio_plan.track, "bpm", 0.0),
             "song_start_offset": active_audio_plan.song_start_offset,
             "song_drop_offset": selected_drop_sec,
             "bgm_delay_sec": bgm_delay_sec,
@@ -1530,8 +1665,8 @@ class LuffyAnimeEngine:
             "vacuum_start": active_audio_plan.vacuum_start_sec,
             "vacuum_end": active_audio_plan.vacuum_end_sec,
             "music_entry_video_sec": getattr(active_audio_plan, "music_entry_video_sec", 0.0),
-            "bgm_volume_dialogue": getattr(active_audio_plan, "bgm_volume_dialogue", 0.28),
-            "bgm_volume_climax": getattr(active_audio_plan, "bgm_volume_climax", 0.94),
+            "bgm_volume_dialogue": getattr(active_audio_plan, "bgm_volume_dialogue", 0.55),
+            "bgm_volume_climax": getattr(active_audio_plan, "bgm_volume_climax", 0.98),
             "audio_energy_arc": getattr(active_audio_plan, "audio_energy_arc", ""),
             "crescendo_boost_db": 4.0
         }
@@ -1642,6 +1777,22 @@ class LuffyAnimeEngine:
     # STAGE 3: PRECISION SLICING & FORWARD MONTAGE ASSEMBLY
     # ─────────────────────────────────────────────────────────────────────────
 
+    def _get_best_audio_map(self) -> str:
+        """Prefers English Dub audio track in multi-language MKV containers, falls back to 0:a:0?."""
+        try:
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index:stream_tags=language", "-of", "json", str(self.video_path)],
+                capture_output=True, text=True
+            )
+            data = json.loads(probe.stdout)
+            for s in data.get("streams", []):
+                lang = str(s.get("tags", {}).get("language", "")).lower()
+                if lang in ("eng", "en", "english"):
+                    return f"0:{s['index']}"
+        except Exception:
+            pass
+        return "0:a:0?"
+
     def assemble_shots(
         self,
         shots: List[Dict[str, Any]],
@@ -1656,17 +1807,23 @@ class LuffyAnimeEngine:
         print(f"[STAGE 3] SLICING & ASSEMBLING {len(shots)} NARRATIVE SHOTS")
         print("=" * 80)
 
-        # Video geometry crop filter (1:1 Center Square default, resolution-safe for 480p/720p/1080p/4K)
-        if self.aspect_ratio == "9:16":
+        # Video geometry crop filter:
+        # Default "9:10": 1080x1080 1:1 square box paired with 120px top white Hook Banner (1080x1200 total, zero blur).
+        # "9:16": 4:3 Cinema Crop (1080x810) on 9:16 ambient blurred canvas.
+        # "1:1": Pure square center crop (1080x1080).
+        # "9:16-crop": Hard vertical center crop (1080x1920).
+        if self.aspect_ratio == "9:16-crop":
             vf = "crop=in_h*9/16:in_h:(in_w-in_h*9/16)/2:0,scale=1080:1920:flags=lanczos,fps=24"
-        else:
-            # Dynamic 1:1 Center Square Crop (uses full native height/width on 720p, 1080p, 4K)
+        elif self.aspect_ratio in ("9:10", "1:1"):
             vf = "crop=min(in_w\\,in_h):min(in_w\\,in_h):(in_w-min(in_w\\,in_h))/2:(in_h-min(in_w\\,in_h))/2,scale=1080:1080:flags=lanczos,fps=24"
+        else:
+            vf = "crop=min(in_w\\,in_h*4/3):min(in_h\\,in_w*3/4):(in_w-min(in_w\\,in_h*4/3))/2:(in_h-min(in_h\\,in_w*3/4))/2,scale=1080:810:flags=lanczos,fps=24"
 
         clip_paths = []
         timeline_cues = []
         curr_t = 0.0
         prev_sliced_end = -1.0
+        audio_map_target = self._get_best_audio_map()
 
         for idx, s in enumerate(shots):
             s_st = float(s["start_sec"])
@@ -1714,6 +1871,7 @@ class LuffyAnimeEngine:
 
             print(f"  [{idx+1}/{len(shots)}] Slicing: {s['id']} ({s['start_sec']:.2f}s -> {s['end_sec']:.2f}s | {dur:.2f}s)")
 
+            from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
             fade_out_st = max(0.0, dur - 0.16)
             af = f"afade=t=in:st=0:d=0.05,afade=t=out:st={fade_out_st:.2f}:d=0.16"
             cmd_cut = [
@@ -1722,13 +1880,11 @@ class LuffyAnimeEngine:
                 "-to", f"{s['end_sec']:.3f}",
                 "-i", str(self.video_path),
                 "-map", "0:v:0",
-                "-map", "0:a:0?",
+                "-map", audio_map_target,
                 "-sn",
                 "-vf", vf,
                 "-af", af,
-                "-c:v", "libx264",
-                "-preset", "veryfast",
-                "-crf", "18",
+                *ffmpeg_video_encoder_args("veryfast", "18"),
                 "-c:a", "aac",
                 "-b:a", "192k",
                 "-ar", "48000",
@@ -1935,19 +2091,38 @@ class LuffyAnimeEngine:
             if words:
                 print(f"  [+] Kaggle Piecewise Linear Time-Warping: Synced {len(words)} ground-truth words across {len(timeline_cues)} shots (Zero latency, Zero 'Dundra').")
 
-        # 2. General Episode: Faster-Whisper Zero-Latency Acoustic Alignment directly on assembled audio
+        # 2. General Episode: Faster-Whisper Zero-Latency Acoustic Alignment on boosted vocal/assembled audio
         if not words and assembly_mp4 and assembly_mp4.exists():
             try:
                 from faster_whisper import WhisperModel
-                print("  [*] Running faster-whisper zero-latency acoustic alignment on assembled audio...")
-                fw_model = WhisperModel("base", device="cpu", compute_type="int8")
-                # task="translate" translates Japanese/non-English speech or transcribes English with exact word timestamps
+                # Prefer Demucs-isolated & normalized vocals so soft whispers (-32 dB) aren't swallowed by BGM/VAD
+                stem_vocal = self.work_dir / "demucs_separated" / "htdemucs" / f"{self.video_path.stem}_anime_audio" / "vocals.wav"
+                asr_source = stem_vocal if (stem_vocal.exists() and stem_vocal.stat().st_size > 10000) else assembly_mp4
+                boosted_asr_wav = self.work_dir / "asr_boosted_vocals.wav"
+                try:
+                    subprocess.run([
+                        "ffmpeg", "-y", "-i", str(asr_source),
+                        "-af", "highpass=f=90,loudnorm=I=-16:TP=-1.5:LRA=11",
+                        "-ar", "16000", "-ac", "1",
+                        str(boosted_asr_wav)
+                    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+                    if boosted_asr_wav.exists() and boosted_asr_wav.stat().st_size > 8000:
+                        asr_source = boosted_asr_wav
+                except Exception:
+                    pass
+
+                print(f"  [*] Running faster-whisper zero-latency acoustic alignment on {asr_source.name}...")
+                from thousand_sunny.utils.runtime_compat import load_cached_whisper_model
+                fw_model = load_cached_whisper_model("base")
+                # Lenient VAD preserves whispered lines across soft dialogue shots
                 segments, info = fw_model.transcribe(
-                    str(assembly_mp4),
-                    task="translate",
+                    str(asr_source),
+                    task="transcribe",
+                    language="en",
                     beam_size=5,
                     word_timestamps=True,
                     vad_filter=True,
+                    vad_parameters={"threshold": 0.25, "min_silence_duration_ms": 800},
                 )
                 anime_corrections = {
                     "ODIN": "ODEN", "ODIN'S": "ODEN'S", "SEMIRAH": "SAMURAI",
@@ -1969,12 +2144,12 @@ class LuffyAnimeEngine:
                                 "end": max(w_en, round(w_st + 0.10, 3))
                             })
                 if words:
-                    print(f"  [+] Faster-Whisper Zero-Latency Engine: Captured {len(words)} frame-accurate words directly from {assembly_mp4.name} (Zero Latency!).")
+                    print(f"  [+] Faster-Whisper Zero-Latency Engine: Captured {len(words)} frame-accurate words from {asr_source.name}.")
             except Exception as exc:
                 print(f"  [WARN] Faster-Whisper assembly transcription failed ({exc}), falling back to timeline cues projection.")
 
-        # 3. Fallback Subtitle / Dialogue Projection (only if faster-whisper returned no words)
-        if not words and timeline_cues:
+        # 3. Per-Shot Gap Filling from Stage 1 Transcript / Subtitles
+        if timeline_cues:
             subs = self._extract_episode_subtitles() if self.video_path.exists() else []
             for cue in timeline_cues:
                 shot = cue.get("shot") or {}
@@ -1982,7 +2157,14 @@ class LuffyAnimeEngine:
                 en_t = float(cue["end_t"])
                 dur = en_t - st_t
                 shot_text = str(shot.get("text") or "").strip()
-                if not shot_text or (shot_text.startswith("[") and shot_text.endswith("]")):
+                if shot_text.startswith("[") and shot_text.endswith("]"):
+                    continue
+
+                existing_in_shot = [
+                    w for w in words
+                    if w["end"] > st_t + 0.10 and w["start"] < en_t - 0.10
+                ]
+                if existing_in_shot:
                     continue
 
                 shot_ep_st = float(shot.get("start_sec", 0.0))
@@ -2009,15 +2191,19 @@ class LuffyAnimeEngine:
                         and float(w.get("start", w.get("start_sec", 0.0))) < shot_ep_en - 0.05
                     ]
                     if shot_w_hits:
+                        added_cnt = 0
                         for w in shot_w_hits:
-                            w_raw = str(w.get("word", w.get("text", ""))).strip()
+                            w_raw = re.sub(r"[^A-Za-z0-9']", "", str(w.get("word", w.get("text", "")) or "")).strip().upper()
                             if not w_raw:
                                 continue
                             ws = max(shot_ep_st, float(w.get("start", w.get("start_sec", shot_ep_st))))
                             we = min(shot_ep_en, float(w.get("end", w.get("end_sec", ws + 0.1))))
                             asm_st = round(st_t + (ws - shot_ep_st), 3)
-                            asm_en = round(max(asm_st + 0.08, st_t + (we - shot_ep_st)), 3)
-                            words.append({"word": w_raw.upper(), "start": asm_st, "end": asm_en})
+                            asm_en = round(max(asm_st + 0.10, st_t + (we - shot_ep_st)), 3)
+                            words.append({"word": w_raw, "start": asm_st, "end": asm_en})
+                            added_cnt += 1
+                        if added_cnt:
+                            print(f"  [+] Gap-Filled {added_cnt} spoken words in '{shot.get('id', 'shot')}' from Stage 1 transcript.")
                         continue
                 if not lines_to_use and shot_text:
                     line_st = round(st_t + 0.25, 3)
@@ -2045,6 +2231,8 @@ class LuffyAnimeEngine:
                             "end": max(w_en, w_st + 0.08)
                         })
 
+        words.sort(key=lambda w: (w["start"], w["end"]))
+
         words_path = self.work_dir / "assembly_words.json"
         with open(words_path, "w", encoding="utf-8") as wf:
             json.dump(words, wf, indent=2, ensure_ascii=False)
@@ -2054,6 +2242,58 @@ class LuffyAnimeEngine:
     # ─────────────────────────────────────────────────────────────────────────
     # STAGE 4: AUDIO SCULPTING & PRE-DROP SILENCE VACUUM
     # ─────────────────────────────────────────────────────────────────────────
+
+    def isolate_dialogue_stem(self, raw_audio_wav: Path) -> Path:
+        """
+        Isolates anime dialogue and voice acting while stripping the original episode BGM.
+        Prevents harmonic dissonance/clashing between the episode's original soundtrack and the new viral edit song.
+        Uses Demucs AI source separation with fast FFmpeg center-channel fallback.
+        """
+        demucs_out_dir = self.work_dir / "demucs_separated"
+        stem_vocal = demucs_out_dir / "htdemucs" / raw_audio_wav.stem / "vocals.wav"
+        if stem_vocal.exists() and stem_vocal.stat().st_size > 10000:
+            if not raw_audio_wav.exists() or stem_vocal.stat().st_mtime >= raw_audio_wav.stat().st_mtime:
+                print(f"  [+] AI Dialogue Stem Isolated (Cached): {stem_vocal.name} (Episode BGM completely stripped)")
+                return stem_vocal
+
+        print("  [*] Running AI Stem Separation (Demucs) to strip original episode BGM from dialogue...")
+        try:
+            import sys
+            from thousand_sunny.utils.runtime_compat import get_demucs_device
+            demucs_dev = get_demucs_device()
+            cmd = [
+                sys.executable, "-m", "demucs",
+                "-d", demucs_dev,
+                "--shifts", "1",
+                "--two-stems", "vocals",
+                "-o", str(demucs_out_dir),
+                str(raw_audio_wav)
+            ]
+            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+            if (res.returncode != 0 or not stem_vocal.exists()) and demucs_dev != "cpu":
+                cmd[3] = "cpu"
+                res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+            if res.returncode == 0 and stem_vocal.exists():
+                print(f"  ✅ AI Dialogue Stem Extracted ({demucs_dev}): {stem_vocal.name} (Zero BGM collision)")
+                return stem_vocal
+        except Exception as exc:
+            print(f"  [WARN] Demucs separation bypassed ({exc}); falling back to FFmpeg dialogue enhancement filter.")
+
+        # Fallback: FFmpeg dialogue enhancement (center-channel isolation + bandpass)
+        clean_fallback = self.work_dir / f"{raw_audio_wav.stem}_dialogue_isolated.wav"
+        try:
+            subprocess.run([
+                "ffmpeg", "-y", "-i", str(raw_audio_wav),
+                "-af", "dialoguenhance=original=0.15:enhance=3.0:voice=8,highpass=f=100,lowpass=f=7500",
+                "-ar", "48000", "-ac", "2",
+                str(clean_fallback)
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+            if clean_fallback.exists():
+                return clean_fallback
+        except Exception:
+            pass
+
+        return raw_audio_wav
 
     def sculpt_audio(
         self,
@@ -2074,11 +2314,13 @@ class LuffyAnimeEngine:
         print("[STAGE 4] SPEECH-FIRST AUDIO SCULPTING & SILENCE VACUUM")
         print("=" * 80)
 
-        # 1. Demux Dialogue Audio & Normalize Speech Clarity
-        vocal_wav = self.work_dir / "anime_audio.wav"
+        # 1. Demux Dialogue Audio & Run AI Stem Separation (Demucs) to Eliminate Episode BGM Clash
+        raw_audio_wav = self.work_dir / f"{self.video_path.stem}_anime_audio.wav"
         subprocess.run([
-            "ffmpeg", "-y", "-i", str(assembly_mp4), "-vn", "-ar", "48000", "-ac", "2", str(vocal_wav)
+            "ffmpeg", "-y", "-i", str(assembly_mp4), "-vn", "-ar", "48000", "-ac", "2", str(raw_audio_wav)
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+        vocal_wav = self.isolate_dialogue_stem(raw_audio_wav)
 
         # Measure raw vocal loudness to calibrate adaptive makeup gain
         raw_voice_db = self.verify_audio_rms(vocal_wav)
@@ -2098,7 +2340,23 @@ class LuffyAnimeEngine:
 
         ai_start_offset = bgm_plan.get("song_start_offset")
         selected_drop_sec = float(bgm_plan.get("song_drop_offset", 30.0))
-        if ai_start_offset is not None and float(ai_start_offset) >= 0.0:
+        # When AI dynamically downloads/scouts the song, use acoustic DSP drop alignment
+        # so selected_drop_sec lands precisely on the actual assembled impact_t
+        if not self.user_specified_bgm and selected_drop_sec > 0.0:
+            if selected_drop_sec >= impact_t:
+                start_offset = max(0.0, round(selected_drop_sec - impact_t, 3))
+                bgm_delay_sec = 0.0
+            else:
+                start_offset = 0.0
+                bgm_delay_sec = round(impact_t - selected_drop_sec, 3)
+            # Musical bar downbeat snapping
+            bpm = float(bgm_plan.get("bpm") or 0.0)
+            if start_offset > 0 and bpm > 40.0:
+                bar_dur = 4.0 * (60.0 / bpm)
+                snapped = round(round(start_offset / bar_dur) * bar_dur, 2)
+                if abs(snapped - start_offset) <= min(1.2, bar_dur * 0.4):
+                    start_offset = snapped
+        elif ai_start_offset is not None and float(ai_start_offset) >= 0.0:
             start_offset = float(ai_start_offset)
             bgm_delay_sec = float(bgm_plan.get("bgm_delay_sec", 0.0))
         elif selected_drop_sec >= impact_t:
@@ -2125,16 +2383,24 @@ class LuffyAnimeEngine:
         if ai_dlg_vol is not None and float(ai_dlg_vol) > 0.0:
             dlg_vol = float(ai_dlg_vol)
         elif raw_bgm_db > -14.0:
-            dlg_vol = 0.20
+            dlg_vol = 0.50
         elif raw_bgm_db > -18.0:
-            dlg_vol = 0.26
+            dlg_vol = 0.58
         else:
-            dlg_vol = 0.32
+            dlg_vol = 0.65
 
         if ai_climax_vol is not None and float(ai_climax_vol) > 0.0:
             climax_vol = float(ai_climax_vol)
         else:
-            climax_vol = 0.94
+            climax_vol = 0.98
+
+        # If the extracted music bed is dynamic or quiet (e.g. classical piano/strings < -16 dBFS),
+        # apply acoustic makeup normalization so it punches through clearly
+        bgm_norm_filter = ""
+        if raw_bgm_db < -16.0:
+            bgm_makeup = min(4.0, round(10 ** ((-14.0 - raw_bgm_db) / 20.0), 2))
+            if bgm_makeup > 1.05:
+                bgm_norm_filter = f"volume={bgm_makeup:.2f},"
 
         vac_dur = float(bgm_plan.get("vacuum_duration", 0.30))
         vac_st = max(0.0, impact_t - vac_dur)
@@ -2175,7 +2441,7 @@ class LuffyAnimeEngine:
         volume_expr = (
             entry_expr +
             f"if(lt(t,{vac_st:.2f}), "
-            f"if(lt(t,{t_early:.2f}), {dlg_vol * 0.90:.3f}, if(lt(t,{t_mid:.2f}), {dlg_vol * 1.00:.3f}, {dlg_vol * 1.05:.3f})), "
+            f"if(lt(t,{t_early:.2f}), {dlg_vol * 0.95:.3f}, if(lt(t,{t_mid:.2f}), {dlg_vol * 1.00:.3f}, {dlg_vol * 1.05:.3f})), "
             f"if(lt(t,{vac_et:.2f}), 0.001, {post_drop_expr}))" +
             entry_close
         )
@@ -2238,7 +2504,7 @@ class LuffyAnimeEngine:
             "ffmpeg", "-y",
             "-i", str(bgm_source_for_sculpt),
             "-af", (
-                f"{bgm_delay_filter}atrim=0:{total_duration:.2f},asetpts=PTS-STARTPTS,"
+                f"{bgm_delay_filter}{bgm_norm_filter}atrim=0:{total_duration:.2f},asetpts=PTS-STARTPTS,"
                 f"volume='{volume_expr}':eval=frame,afade=t=in:st={fade_in_st:.2f}:d={fade_in_dur:.2f},afade=t=out:st={fade_out_st:.2f}:d=2.0,"
                 f"apad=whole_dur={total_duration:.2f}"
             ),
@@ -2256,7 +2522,7 @@ class LuffyAnimeEngine:
             "alimiter=limit=0.98,asplit=2[voice][voice_sc_raw];"
             f"{voice_sc_filter}"
             "[1:a]anull[bgm];"
-            "[bgm][voice_sc]sidechaincompress=threshold=0.03:ratio=4.0:attack=15:release=250:makeup=1[ducked_bgm];"
+            "[bgm][voice_sc]sidechaincompress=threshold=0.10:ratio=1.9:attack=15:release=150:makeup=1[ducked_bgm];"
             f"[ducked_bgm][voice]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.98,atrim=0:{total_duration:.2f},apad=whole_dur={total_duration:.2f}[mixed_out]"
         )
         cmd_mix = [
@@ -2285,9 +2551,18 @@ class LuffyAnimeEngine:
         print(f"[STAGE 5] 2-SWORD KINETIC SUBTITLES & MULTIPLEXING ({self.style.upper()})")
         print("=" * 80)
         ass_path = self.work_dir / "subtitles.ass"
-        res_x, res_y = (1080, 1920) if self.aspect_ratio == "9:16" else (1080, 1080)
-        margin_v = 450 if self.aspect_ratio == "9:16" else 130
-        margin_v_line2 = margin_v - 75 if self.aspect_ratio == "9:16" else margin_v - 65
+        if self.aspect_ratio == "9:10":
+            res_x, res_y = (1080, 1200)
+            margin_v = 540
+            margin_v_line2 = 470
+        elif self.aspect_ratio in ("9:16", "9:16-crop"):
+            res_x, res_y = (1080, 1920)
+            margin_v = 450
+            margin_v_line2 = 375
+        else:
+            res_x, res_y = (1080, 1080)
+            margin_v = 130
+            margin_v_line2 = 65
 
         # 2-Sword Rotating Accent Colors
         two_sword_accents = [
@@ -2423,25 +2698,59 @@ class LuffyAnimeEngine:
         Stage 5B: Multiplexes video and master audio with explicit mapping
         (-map 0:v:0 -map 1:a:0) and burns floating kinetic subtitles.
         """
+        from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
         print("  [*] Multiplexing audio and video streams (-map 0:v:0 -map 1:a:0)...")
         sub_arg = str(ass_path).replace("\\", "/").replace(":", "\\:")
 
-        cmd_render = [
-            "ffmpeg", "-y",
-            "-i", str(assembly_mp4),
-            "-i", str(master_audio),
-            "-vf", f"subtitles='{sub_arg}'",
-            "-map", "0:v:0",
-            "-map", "1:a:0",
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "18",
-            "-c:a", "aac",
-            "-b:a", "320k",
-            "-ar", "48000",
-            "-shortest",
-            str(self.output_path)
-        ]
+        if self.aspect_ratio == "9:10":
+            banner_png = self._render_hook_banner_png(self._get_active_hook_text())
+            vf = f"[0:v]scale=1080:1080:flags=lanczos,pad=1080:1200:0:120:white[padded];[padded][1:v]overlay=0:0,subtitles='{sub_arg}'[outv]"
+            cmd_render = [
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(banner_png),
+                "-i", str(master_audio),
+                "-filter_complex", vf,
+                "-map", "[outv]",
+                "-map", "2:a:0",
+                *ffmpeg_video_encoder_args("fast", "18"),
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(self.output_path)
+            ]
+        elif self.aspect_ratio == "9:16":
+            vf = self._get_ambient_canvas_filter(sub_arg=sub_arg)
+            cmd_render = [
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(master_audio),
+                "-filter_complex", vf,
+                "-map", "[outv]",
+                "-map", "1:a:0",
+                *ffmpeg_video_encoder_args("fast", "18"),
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(self.output_path)
+            ]
+        else:
+            cmd_render = [
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(master_audio),
+                "-vf", f"subtitles='{sub_arg}'",
+                "-map", "0:v:0",
+                "-map", "1:a:0",
+                *ffmpeg_video_encoder_args("fast", "18"),
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(self.output_path)
+            ]
         subprocess.run(cmd_render, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         return self.output_path
 
@@ -2489,7 +2798,7 @@ class LuffyAnimeEngine:
             episode_num=episode_num,
             output_dir=output_dir,
             random_pick=random_pick,
-            exclude_episodes=[1015, 1071] if random_pick else None
+            exclude_episodes=[1004, 1015, 1071] if random_pick else None
         )
         if not downloaded or not Path(downloaded).exists():
             raise RuntimeError(f"Telegram episode download failed (episode_num={episode_num}, random_pick={random_pick}).")
@@ -2503,6 +2812,121 @@ class LuffyAnimeEngine:
     # ─────────────────────────────────────────────────────────────────────────
     # MASTER RUNNER
     # ─────────────────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _get_ambient_canvas_filter(sub_arg: Optional[str] = None) -> str:
+        """Builds the FFmpeg filter graph placing 4:3 Cinema (1080x810) centered onto 9:16 (1080x1920) ambient canvas."""
+        base = (
+            "[0:v]split=2[fg][bg];"
+            "[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:6,eq=brightness=-0.28:saturation=1.15[bg_blur];"
+            "[fg]scale=1080:810:flags=lanczos[fg_cinema];"
+            "[bg_blur][fg_cinema]overlay=0:555"
+        )
+        if sub_arg:
+            return f"{base},subtitles='{sub_arg}'[outv]"
+        return f"{base}[outv]"
+
+    def _get_active_hook_text(self) -> str:
+        """Resolves the top white banner headline from CLI override or AI plan."""
+        if self.custom_hook_text:
+            return self.custom_hook_text.strip()
+        if self._last_plan_obj is not None:
+            hb = (getattr(self._last_plan_obj, "hook_banner_text", "") or "").strip()
+            if hb:
+                return hb
+            title = (getattr(self._last_plan_obj, "title", "") or "").strip()
+            if title:
+                return title.split(":")[0].strip().upper()
+        return self.video_path.stem.replace("_", " ").upper()
+
+    def _render_hook_banner_png(self, hook_text: str, out_png: Optional[Path] = None) -> Path:
+        """Renders a crisp 1080x120 white viral hook header PNG matching the 9:10 Shorts layout."""
+        import textwrap
+        from PIL import Image, ImageDraw, ImageFont
+
+        out_path = out_png or (self.work_dir / "hook_banner.png")
+        text_clean = re.sub(r"\s+", " ", (hook_text or "").replace("\\n", "\n")).strip().upper()
+        if "\n" in (hook_text or "").replace("\\n", "\n"):
+            lines = [ln.strip().upper() for ln in (hook_text or "").replace("\\n", "\n").splitlines() if ln.strip()][:2]
+        else:
+            lines = textwrap.wrap(text_clean, width=32)[:2] or ["MUST WATCH MOMENT"]
+        wrapped = "\n".join(lines)
+
+        from thousand_sunny.utils.runtime_compat import find_bold_banner_font
+        img = Image.new("RGB", (1080, 120), (255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        fpath = find_bold_banner_font()
+
+        font_size = 42 if len(lines) == 1 else 38
+        font = ImageFont.load_default()
+        while font_size >= 24:
+            font = ImageFont.truetype(fpath, font_size) if fpath else ImageFont.load_default()
+            bbox = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=4)
+            if (bbox[2] - bbox[0]) <= 1020 and (bbox[3] - bbox[1]) <= 104:
+                break
+            font_size -= 2
+
+        draw.multiline_text((540, 60), wrapped, fill=(15, 15, 15), font=font, anchor="mm", align="center", spacing=4)
+        img.save(out_path)
+        return out_path
+
+    def _build_canvas_preview(self, assembly_mp4: Path, master_audio: Path, output_mp4: Path) -> Path:
+        """Wraps assembled video into 9:10 Hook+1:1, 9:16 ambient canvas, or native ratio with sculpted audio."""
+        from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
+        if self.aspect_ratio == "9:10":
+            hook_txt = self._get_active_hook_text()
+            banner_png = self._render_hook_banner_png(hook_txt)
+            print(f"  🎨 [CANVAS] Building 9:10 (1080x1200) Hook Banner + 1:1 Box (Zero Blur): \"{hook_txt.replace(chr(10), ' ')}\"")
+            vf = "[0:v]scale=1080:1080:flags=lanczos,pad=1080:1200:0:120:white[padded];[padded][1:v]overlay=0:0[outv]"
+            subprocess.run([
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(banner_png),
+                "-i", str(master_audio),
+                "-filter_complex", vf,
+                "-map", "[outv]",
+                "-map", "2:a:0",
+                *ffmpeg_video_encoder_args("fast", "18"),
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(output_mp4),
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        elif self.aspect_ratio == "9:16":
+            print("  🎨 [CANVAS] Wrapping 4:3 Cinema (1080x810) into 9:16 (1080x1920) ambient blurred canvas...")
+            canvas_filter = self._get_ambient_canvas_filter()
+            subprocess.run([
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(master_audio),
+                "-filter_complex", canvas_filter,
+                "-map", "[outv]",
+                "-map", "1:a:0",
+                *ffmpeg_video_encoder_args("fast", "18"),
+                "-pix_fmt", "yuv420p",
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(output_mp4),
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        else:
+            subprocess.run([
+                "ffmpeg", "-y",
+                "-i", str(assembly_mp4),
+                "-i", str(master_audio),
+                "-map", "0:v:0",
+                "-map", "1:a:0",
+                "-c:v", "copy",
+                "-c:a", "aac",
+                "-b:a", "320k",
+                "-ar", "48000",
+                "-shortest",
+                str(output_mp4),
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        return output_mp4
 
     def run(self) -> Path:
         """
@@ -2544,19 +2968,7 @@ class LuffyAnimeEngine:
         # 5. Going Merry Remotion Option B Captions & Multiplex (with ASS fallback)
         if self.caption_engine == "remotion":
             master_no_subs = self.work_dir / "master_no_subs.mp4"
-            subprocess.run([
-                "ffmpeg", "-y",
-                "-i", str(assembly_mp4),
-                "-i", str(master_audio),
-                "-map", "0:v:0",
-                "-map", "1:a:0",
-                "-c:v", "copy",
-                "-c:a", "aac",
-                "-b:a", "320k",
-                "-ar", "48000",
-                "-shortest",
-                str(master_no_subs),
-            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+            self._build_canvas_preview(assembly_mp4, master_audio, master_no_subs)
 
             sync_words = self.extract_assembly_words(assembly_mp4, timeline_cues=timeline_cues, episode_words=words)
             # Extract iconic anime & storyboard keywords dynamically for neon/hero highlights
@@ -2580,6 +2992,7 @@ class LuffyAnimeEngine:
                 except Exception:
                     pass
 
+            caption_y_percent = 55 if self.aspect_ratio == "9:10" else (68 if self.aspect_ratio == "9:16" else 50)
             remotion_style = "gum_gum" if self.style in ("two_sword", "gum_gum", "going_merry", "radiant_gold") else self.style
             rendered = self.caption_burner.burn_captions(
                 video_path=str(master_no_subs),
@@ -2588,7 +3001,7 @@ class LuffyAnimeEngine:
                 style=remotion_style,
                 mode="auto",
                 keywords=sorted(kw_set),
-                style_overrides={"captionYPercent": 50},
+                style_overrides={"captionYPercent": caption_y_percent},
             )
             final_mp4 = Path(rendered) if rendered else self.output_path
         else:
@@ -2618,13 +3031,15 @@ def main():
     parser.add_argument("--video", type=str, default="input/onepiece_1015.mp4", help="Path to input anime episode")
     parser.add_argument("--bgm", type=str, default=None, help="Optional explicit background music track (omit to let AI pick/download the best song per edit)")
     parser.add_argument("--output", type=str, default="output/1015_cold_walk_experience_masterpiece.mp4", help="Output file path")
-    parser.add_argument("--aspect", type=str, choices=["1:1", "9:16"], default="1:1", help="Target aspect ratio")
-    parser.add_argument("--style", type=str, default="gum_gum", help="Subtitle aesthetic style preset (gum_gum, delhi, editor_masala, two_sword, radiant_gold)")
+    parser.add_argument("--aspect", type=str, choices=["9:10", "9:16", "1:1", "9:16-crop"], default="9:10", help="Target aspect ratio: 9:10 (default: 120px Hook Banner + 1:1 Box, zero blur), 9:16 (4:3 Cinema on 9:16 ambient canvas), 1:1 (pure square), 9:16-crop (direct center crop)")
+    parser.add_argument("--hook-text", type=str, default=None, help="Optional explicit headline for the 9:10 top white hook banner")
+    parser.add_argument("--style", type=str, default="ivy", help="Subtitle aesthetic style preset (default primary: ivy [Font: Inter], ivy_blue, ivy_pink, ivy_violet, ivy_gold, gum_gum, suki, delhi, editor_masala, two_sword, radiant_gold)")
     parser.add_argument("--caption-engine", type=str, choices=["remotion", "ass"], default="remotion", help="Caption renderer engine (Going Merry Remotion Option B default, or legacy ASS)")
     parser.add_argument("--use-cache", action="store_true", default=True, help="Reuse cached telemetry and scene tokens")
     parser.add_argument("--keep-intermediates", action="store_true", default=False, help="Preserve intermediate shot clips and WAV stems")
     parser.add_argument("--model", type=str, default=os.getenv("GEMINI_MODEL_NAME", "gemini-3-flash-preview"), help="LLM Director model name")
-    parser.add_argument("--auto-song", action="store_true", default=False, help="Let AI discover, select, and download trending soundtrack automatically")
+    parser.add_argument("--auto-song", action="store_true", default=True, help="Let AI discover, select, and download trending soundtrack automatically (default: True)")
+    parser.add_argument("--no-auto-song", dest="auto_song", action="store_false", help="Disable automatic song selection and use local fallback")
     parser.add_argument("--song", "--song-query", dest="song_query", type=str, default=None, help="Specific song title or YouTube search query to download and use")
     parser.add_argument("--scene-query", type=str, default=None, help="Dialogue anchor phrase to resolve frame mismatch (bypassing 19:00 offset)")
     parser.add_argument("--preset", type=str, choices=["1015", "1071"], default=None, help="Force benchmark storyboard preset (1015 or 1071)")
@@ -2652,7 +3067,8 @@ def main():
         synopsis=args.synopsis,
         fan_sentiment=args.fan_sentiment,
         telegram_episode=args.telegram_episode,
-        telegram_random=args.telegram_random
+        telegram_random=args.telegram_random,
+        hook_text=args.hook_text,
     )
     engine.run()
 

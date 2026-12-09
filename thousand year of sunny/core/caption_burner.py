@@ -84,16 +84,29 @@ class CaptionBurner:
         keywords: Optional[Set[str]] = None,
         aspect_ratio: str = "9:16",
         mode: str = "influencer",
-        margin_v: Optional[int] = None
+        margin_v: Optional[int] = None,
+        play_res: Optional[Tuple[int, int]] = None,
     ) -> str:
         """
         Generates an Advanced SubStation Alpha (.ass) file faithfully reproducing
         the 2-Sword style caption architecture natively in Python.
         """
         keywords = keywords or set()
-        res_x, res_y = (1080, 1920) if aspect_ratio == "9:16" else (1080, 1080)
+        if play_res and len(play_res) == 2:
+            res_x, res_y = int(play_res[0]), int(play_res[1])
+        elif aspect_ratio == "9:10":
+            res_x, res_y = (1080, 1200)
+        elif aspect_ratio in ("9:16", "9:16-crop"):
+            res_x, res_y = (1080, 1920)
+        else:
+            res_x, res_y = (1080, 1080)
         if margin_v is None:
-            margin_v = 750 if aspect_ratio == "9:16" else 120
+            if res_y >= 1800:
+                margin_v = 615
+            elif res_y >= 1150:
+                margin_v = 540
+            else:
+                margin_v = 120
 
         # Group words into 2-sword phrases (1 to 4 words per burst, split across 2 lines)
         phrases = []
@@ -193,7 +206,8 @@ class CaptionBurner:
         words: List[Dict[str, Any]],
         output_path: str,
         mode: str = "influencer",
-        aspect_ratio: str = "9:16"
+        aspect_ratio: str = "9:16",
+        style_overrides: Optional[Dict[str, Any]] = None,
     ) -> Optional[str]:
         """
         Fast native FFmpeg burn using generated 2-Sword ASS subtitles.
@@ -203,22 +217,36 @@ class CaptionBurner:
             print(f"[CAPTIONS] Video not found: {video_path}")
             return None
 
+        meta = self._probe_video_meta(video_path)
+        play_res = (meta["width"], meta["height"])
+        margin_v: Optional[int] = None
+        if style_overrides and style_overrides.get("captionYPercent") is not None:
+            y_pct = max(10.0, min(90.0, float(style_overrides["captionYPercent"])))
+            margin_v = max(80, int(round(meta["height"] * (1.0 - y_pct / 100.0))))
+
         # 1. Detect keywords
         keywords = self.keyword_detector.detect(words, max_keywords=8)
 
         # 2. Generate ASS subtitle file
         ass_temp = Path(output_path).parent / f"temp_{Path(video_path).stem}_2sword.ass"
-        self.generate_2sword_ass(words, str(ass_temp), keywords=keywords, aspect_ratio=aspect_ratio, mode=mode)
+        self.generate_2sword_ass(
+            words,
+            str(ass_temp),
+            keywords=keywords,
+            aspect_ratio=aspect_ratio,
+            mode=mode,
+            margin_v=margin_v,
+            play_res=play_res,
+        )
 
         # 3. FFmpeg subtitle filter
+        from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
         ass_escaped = str(ass_temp).replace("\\", "/").replace(":", "\\:")
         cmd = [
             "ffmpeg", "-y",
             "-i", str(video_path),
             "-vf", f"subtitles='{ass_escaped}'",
-            "-c:v", "libx264",
-            "-preset", "veryfast",
-            "-crf", "18",
+            *ffmpeg_video_encoder_args("veryfast", "18"),
             "-c:a", "copy",
             str(output_path)
         ]
@@ -316,7 +344,7 @@ class CaptionBurner:
         words: List[Dict[str, Any]],
         output_path: str,
         title: Optional[str] = None,
-        style: str = "gum_gum",
+        style: str = "ivy",
         mode: str = "auto",
         keywords: Optional[List[str]] = None,
         style_overrides: Optional[Dict[str, Any]] = None,
@@ -328,6 +356,23 @@ class CaptionBurner:
         import shutil as _shutil
         import subprocess as _sub
         import uuid as _uuid
+
+        style_norm = str(style or "").strip().lower()
+        if style_norm in ("ivy", "ivy_green", "ivy_blue", "ivy_pink", "ivy_violet", "ivy_gold"):
+            try:
+                return self.burn_playwright_ivy(
+                    video_path=video_path,
+                    words=words,
+                    output_path=output_path,
+                    style=style_norm,
+                    keywords=keywords,
+                    style_overrides=style_overrides,
+                )
+            except Exception as exc:
+                print(f"[CAPTIONS] Ivy Chromium engine failed ({exc}); falling back to Native 2-Sword ASS Engine...")
+                return self.burn_2sword_captions_fast(
+                    video_path, words, output_path, mode=mode, style_overrides=style_overrides
+                )
 
         remotion_dir = Path(getattr(self, "remotion_dir", Path(__file__).resolve().parent.parent / "remotion"))
         if not (remotion_dir / "package.json").exists() or not (remotion_dir / "node_modules").exists():
@@ -423,6 +468,7 @@ class CaptionBurner:
                 err_tail = (rem_res.stderr or rem_res.stdout or "")[-1200:]
                 raise RuntimeError(f"Remotion render failed (rc={rem_res.returncode}): {err_tail}")
 
+            from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
             print("[CAPTIONS] Compositing transparent Remotion overlay onto anime video...")
             comp_cmd = [
                 "ffmpeg",
@@ -432,9 +478,7 @@ class CaptionBurner:
                 "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
                 "-map", "[v]",
                 "-map", "0:a?",
-                "-c:v", "libx264",
-                "-preset", "fast",
-                "-crf", "18",
+                *ffmpeg_video_encoder_args("fast", "18"),
                 "-pix_fmt", "yuv420p",
                 "-c:a", "copy",
                 "-movflags", "+faststart",
@@ -560,13 +604,14 @@ class CaptionBurner:
             with _req.urlopen(render_req, timeout=300) as r:
                 overlay_mov.write_bytes(r.read())
 
+            from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
             comp_cmd = [
                 "ffmpeg", "-y",
                 "-i", str(video_path),
                 "-i", str(overlay_mov),
                 "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
                 "-map", "[v]", "-map", "0:a?",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+                *ffmpeg_video_encoder_args("fast", "18"),
                 "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart",
                 str(output_path),
             ]
@@ -608,6 +653,17 @@ class CaptionBurner:
             return str(output_path)
 
         chunks = self._chunk_words_two_line(transcript)
+        style_norm = str(style or "").strip().lower()
+        if style_norm in ("ivy", "ivy_green", "ivy_blue", "ivy_pink", "ivy_violet", "ivy_gold"):
+            return self.burn_playwright_ivy(
+                video_path=video_path,
+                words=words,
+                output_path=output_path,
+                style=style_norm,
+                keywords=keywords,
+                style_overrides=style_overrides,
+            )
+
         remotion_dir = Path(getattr(self, "remotion_dir", Path(__file__).resolve().parent.parent / "remotion"))
         font_path = remotion_dir / "src" / "KOMIKAX_.ttf"
         if not font_path.exists():
@@ -813,12 +869,6 @@ window.__renderTime = function(t) {{
 </body>
 </html>"""
 
-        out_p = Path(output_path).resolve()
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        tmp_dir = out_p.parent / f".pw_captions_{_uuid.uuid4().hex[:8]}"
-        tmp_dir.mkdir(parents=True, exist_ok=True)
-        ff_log = tmp_dir / "ffmpeg_overlay.log"
-
         def _is_frame_active(t_val: float) -> Optional[Dict[str, Any]]:
             active = None
             for c in reversed(chunks):
@@ -829,23 +879,66 @@ window.__renderTime = function(t) {{
                 return active
             return None
 
-        print(
-            f"[CAPTIONS] Going Merry GumGumCaption Chromium Engine: "
-            f"{len(chunks)} chunks / {len(transcript)} words @ {width}x{height} {fps}fps ({total_frames} frames)..."
+        return self._run_playwright_png_pipe(
+            video_path=video_path,
+            html_doc=html_doc,
+            is_frame_active=_is_frame_active,
+            meta=meta,
+            output_path=output_path,
+            render_fn="window.__renderTime",
+            label=f"Going Merry GumGumCaption Chromium Engine: {len(chunks)} chunks / {len(transcript)} words",
+            wait_for_network=False,
         )
+
+    def _run_playwright_png_pipe(
+        self,
+        video_path: str,
+        html_doc: str,
+        is_frame_active,
+        meta: Dict[str, Any],
+        output_path: str,
+        render_fn: str = "window.__renderTime",
+        label: str = "Playwright Chromium Caption Engine",
+        wait_for_network: bool = True,
+    ) -> str:
+        """Shared Playwright transparent PNG pipe compositor for Going Merry & tscaps styles."""
+        import math as _math
+        import shutil as _shutil
+        import subprocess as _sub
+        import uuid as _uuid
+        from playwright.sync_api import sync_playwright
+
+        width, height, fps, duration = meta["width"], meta["height"], meta["fps"], meta["duration"]
+        total_frames = max(1, int(_math.ceil(duration * fps)))
+
+        out_p = Path(output_path).resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp_dir = out_p.parent / f".pw_captions_{_uuid.uuid4().hex[:8]}"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        ff_log = tmp_dir / "ffmpeg_overlay.log"
+
+        print(f"[CAPTIONS] {label} @ {width}x{height} {fps}fps ({total_frames} frames)...")
 
         ff_proc = None
         try:
             with sync_playwright() as pw:
-                browser = pw.chromium.launch(headless=True)
+                from thousand_sunny.utils.runtime_compat import get_chromium_launch_kwargs
+                browser = pw.chromium.launch(**get_chromium_launch_kwargs(headless=True))
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-                page.set_content(html_doc)
+                if wait_for_network:
+                    try:
+                        page.set_content(html_doc, wait_until="networkidle", timeout=5000)
+                    except Exception:
+                        page.set_content(html_doc, timeout=15000)
+                else:
+                    page.set_content(html_doc)
                 page.evaluate("() => document.fonts.ready")
 
                 # Cache empty transparent PNG once so non-speaking frames stream instantly
-                page.evaluate("window.__renderTime(-1.0)")
+                page.evaluate(f"{render_fn}(-1.0)")
                 blank_png = page.screenshot(type="png", omit_background=True)
 
+                from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
                 comp_cmd = [
                     "ffmpeg", "-y",
                     "-i", str(video_path),
@@ -856,9 +949,7 @@ window.__renderTime = function(t) {{
                     "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
                     "-map", "[v]",
                     "-map", "0:a?",
-                    "-c:v", "libx264",
-                    "-preset", "fast",
-                    "-crf", "18",
+                    *ffmpeg_video_encoder_args("fast", "18"),
                     "-pix_fmt", "yuv420p",
                     "-c:a", "copy",
                     "-movflags", "+faststart",
@@ -875,10 +966,10 @@ window.__renderTime = function(t) {{
                     rendered_active = 0
                     for f_idx in range(total_frames):
                         t_sec = f_idx / float(fps)
-                        if _is_frame_active(t_sec) is None:
+                        if is_frame_active(t_sec) is None:
                             ff_proc.stdin.write(blank_png)
                         else:
-                            page.evaluate(f"window.__renderTime({t_sec:.4f})")
+                            page.evaluate(f"{render_fn}({t_sec:.4f})")
                             frame_png = page.screenshot(type="png", omit_background=True)
                             ff_proc.stdin.write(frame_png)
                             rendered_active += 1
@@ -891,7 +982,7 @@ window.__renderTime = function(t) {{
                 err_txt = ff_log.read_text(encoding="utf-8", errors="ignore")[-800:] if ff_log.exists() else ""
                 raise RuntimeError(f"FFmpeg Chromium pipe overlay failed (rc={rc}): {err_txt}")
 
-            print(f"[CAPTIONS] Going Merry GumGumCaption composite complete ({rendered_active} caption frames) -> {out_p}")
+            print(f"[CAPTIONS] Chromium composite complete ({rendered_active} caption frames) -> {out_p}")
             return str(out_p)
         finally:
             if ff_proc and ff_proc.poll() is None:
@@ -904,13 +995,444 @@ window.__renderTime = function(t) {{
             except Exception:
                 pass
 
+    def _load_tscaps_assets(self, template_id: str) -> Dict[str, Any]:
+        """Load compiled CSS and template.json directly from caption_styles/tscaps/templates/<template_id>/."""
+        import json as _json
+
+        project_root = Path(__file__).resolve().parent.parent.parent
+        tpl_dir = project_root / "caption_styles" / "tscaps" / "templates" / template_id
+        if not tpl_dir.exists():
+            for p in Path(__file__).resolve().parents:
+                cand = p / "caption_styles" / "tscaps" / "templates" / template_id
+                if cand.exists():
+                    tpl_dir = cand
+                    break
+
+        css_path = tpl_dir / "style.css"
+        tpl_path = tpl_dir / "template.json"
+        if not css_path.exists() or not tpl_path.exists():
+            raise FileNotFoundError(
+                f"tscaps '{template_id}' caption template assets not found at {tpl_dir}"
+            )
+
+        return {
+            "dir": tpl_dir,
+            "css": css_path.read_text(encoding="utf-8"),
+            "template": _json.loads(tpl_path.read_text(encoding="utf-8")),
+        }
+
+    @staticmethod
+    def _to_ivy_natural_case(tokens: List[Dict[str, Any]]) -> List[str]:
+        """Normalizes ALL-CAPS ASR tokens into natural editorial sentence casing for Ivy while keeping proper names capitalized."""
+        proper_names = {
+            "I", "I'M", "I'LL", "I'VE", "I'D",
+            "LUFFY", "LUFFY'S", "ACE", "ACE'S", "SABO", "MARCO", "ZORO", "SANJI",
+            "NAMI", "YAMATO", "KAIDO", "SHANKS", "ROGER", "ROGER'S", "WHITEBEARD",
+            "GARP", "AKAINU", "JOYBOY", "NIKA", "ONE", "PIECE", "MARINEFORD",
+            "ONIGASHIMA", "WANO", "GOD", "PIRATE", "PIRATES", "KING"
+        }
+        all_upper = all(
+            str(w.get("text") or w.get("word") or "").strip().isupper()
+            for w in tokens
+            if any(c.isalpha() for c in str(w.get("text") or w.get("word") or ""))
+        )
+        out = []
+        for idx, w in enumerate(tokens):
+            raw = str(w.get("text") or w.get("word") or "").strip()
+            if not all_upper:
+                out.append(raw)
+                continue
+            up = raw.upper()
+            stripped = re.sub(r"[^A-Z0-9']", "", up)
+            if stripped in proper_names:
+                if stripped in ("I", "I'M", "I'LL", "I'VE", "I'D"):
+                    out.append(up[0] + up[1:].lower())
+                else:
+                    out.append(up.title())
+            elif idx == 0:
+                out.append(raw.lower().capitalize())
+            else:
+                out.append(raw.lower())
+        return out
+
+    def _chunk_words_ivy(
+        self,
+        transcript: List[Dict[str, Any]],
+        keywords: Optional[List[str]] = None,
+        max_duration: Optional[float] = None,
+    ) -> List[Dict[str, Any]]:
+        """
+        Implements tscaps 'Ivy' segmentSplitters + lineSplitter:
+        - Clause pauses & optimal char limit (~4..21 chars)
+        - Gap-free continuity between segments
+        - Isolated-word rule: minPlainSegmentsBetween=2, minLetters=4, minSecondsOnScreen=0.6, pickBy='spoken-duration'
+        """
+        if not transcript:
+            return []
+
+        kw_upper = {str(k).upper().strip(".,!?\"'") for k in (keywords or []) if str(k).strip()}
+
+        # 1. Clause + char-budget segmentation (maxChars=21, minChars=4)
+        raw_segments: List[List[Dict[str, Any]]] = []
+        curr: List[Dict[str, Any]] = []
+        curr_chars = 0
+
+        for idx, word in enumerate(transcript):
+            txt = str(word.get("text") or word.get("word") or "").strip()
+            if not txt:
+                continue
+            w_item = {
+                "text": txt,
+                "start": float(word.get("start", 0.0)),
+                "end": float(word.get("end", float(word.get("start", 0.0)) + 0.25)),
+            }
+            if not curr:
+                curr.append(w_item)
+                curr_chars = len(txt)
+                continue
+
+            gap = w_item["start"] - curr[-1]["end"]
+            prev_txt = curr[-1]["text"]
+            clause_break = prev_txt.endswith((".", "!", "?", ";"))
+            comma_break = prev_txt.endswith((",", ":")) and curr_chars >= 12
+            next_chars = curr_chars + 1 + len(txt)
+
+            if gap >= 0.45 or clause_break or comma_break or (next_chars > 21 and curr_chars >= 4):
+                raw_segments.append(curr)
+                curr = [w_item]
+                curr_chars = len(txt)
+            else:
+                curr.append(w_item)
+                curr_chars = next_chars
+
+        if curr:
+            raw_segments.append(curr)
+
+        # 2. Apply gap_free + isolated-word selection (minPlainSegmentsBetween=2)
+        out_segments: List[Dict[str, Any]] = []
+        plain_since_iso = 2  # Allow opening hook segment to pop immediately
+
+        for s_idx, group in enumerate(raw_segments):
+            seg_start = float(group[0]["start"])
+            raw_end = float(group[-1]["end"])
+            next_start = float(raw_segments[s_idx + 1][0]["start"]) if (s_idx + 1 < len(raw_segments)) else None
+            if next_start is not None and (next_start - raw_end) <= 0.85:
+                seg_end = max(raw_end + 0.08, next_start)
+            else:
+                seg_end = raw_end + 0.35
+            if max_duration is not None:
+                seg_end = min(seg_end, float(max_duration))
+            seg_dur = seg_end - seg_start
+
+            cased_tokens = self._to_ivy_natural_case(group)
+
+            # Decide if this segment gets an isolated Playfair neon-green punch word
+            iso_idx: Optional[int] = None
+            if plain_since_iso >= 2 and len(group) >= 2 and seg_dur >= 0.60:
+                best_score = -1.0
+                for wi, w in enumerate(group):
+                    alpha = re.sub(r"[^A-Za-z]", "", cased_tokens[wi])
+                    if len(alpha) < 4:
+                        continue
+                    spoken_dur = max(0.05, float(w["end"]) - float(w["start"]))
+                    bonus = 0.12 if alpha.upper() in kw_upper else 0.0
+                    score = spoken_dur + bonus
+                    if score > best_score:
+                        best_score = score
+                        iso_idx = wi
+
+            if iso_idx is not None:
+                plain_since_iso = 0
+            else:
+                plain_since_iso += 1
+
+            tagged_words: List[Dict[str, Any]] = []
+            for wi, w in enumerate(group):
+                w_txt = cased_tokens[wi]
+                tags = []
+                if iso_idx is not None and wi == iso_idx:
+                    tags.extend(["emphasis", "isolated"])
+                    w_txt = re.sub(r"[.,!?;:]+$", "", w_txt) or w_txt
+                w_st = round(float(w["start"]), 3)
+                w_en = round(max(w_st + 0.12, float(w["end"])), 3)
+                tagged_words.append({
+                    "id": wi,
+                    "text": w_txt,
+                    "start": w_st,
+                    "end": w_en,
+                    "tags": tags,
+                    "is_isolated": bool(iso_idx is not None and wi == iso_idx),
+                })
+
+            if iso_idx is not None:
+                if iso_idx == 0:
+                    lines = [[tagged_words[0]], tagged_words[1:]]
+                else:
+                    rest = [w for idx2, w in enumerate(tagged_words) if idx2 != iso_idx]
+                    lines = [rest, [tagged_words[iso_idx]]]
+            else:
+                lines = [tagged_words]
+
+            out_segments.append({
+                "index": s_idx,
+                "start": round(seg_start, 3),
+                "end": round(seg_end, 3),
+                "has_isolated": iso_idx is not None,
+                "lines": lines,
+                "words": tagged_words,
+            })
+
+        return out_segments
+
+    def burn_playwright_ivy(
+        self,
+        video_path: str,
+        words: List[Dict[str, Any]],
+        output_path: str,
+        style: str = "ivy",
+        keywords: Optional[List[str]] = None,
+        style_overrides: Optional[Dict[str, Any]] = None,
+    ) -> Optional[str]:
+        """
+        Renders the exact tscaps 'Ivy' caption style from caption_styles/tscaps/templates/ivy/
+        (heavy Inter 800 fade-in + Playfair Display 900 italic glowing accent word lifting onto its own row).
+        """
+        import json as _json
+        import shutil as _shutil
+
+        ivy_assets = self._load_tscaps_assets("ivy")
+        ivy_css = ivy_assets["css"]
+        ivy_tpl = ivy_assets["template"]
+
+        meta = self._probe_video_meta(video_path)
+        width, height, duration = meta["width"], meta["height"], meta["duration"]
+
+        transcript = self._prepare_remotion_transcript(words, max_duration=duration)
+        if not transcript:
+            _shutil.copy2(video_path, output_path)
+            return str(output_path)
+
+        segments = self._chunk_words_ivy(transcript, keywords=keywords, max_duration=duration)
+        if not segments:
+            _shutil.copy2(video_path, output_path)
+            return str(output_path)
+
+        overrides = style_overrides or {}
+        variant_colors = {
+            "ivy": "#2bf52b",
+            "ivy_green": "#2bf52b",
+            "ivy_blue": "#3d8bff",
+            "ivy_pink": "#ff3da8",
+            "ivy_violet": "#a64dff",
+            "ivy_gold": "#ffc933",
+        }
+        tag_color = str(overrides.get("tagColor") or variant_colors.get(str(style).lower(), "#2bf52b"))
+        y_pct = float(overrides.get("captionYPercent", 55))
+        # Scale slightly bigger inside square/9:10 frames while preserving Ivy's tight 4cqh default
+        font_cqh = float(overrides.get("fontSizeCqh", 4.3 if abs(width - height) <= 160 else 3.8))
+
+        html_doc = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=Playfair+Display:ital,wght@1,900&display=swap" />
+<style>
+*, *::before, *::after {{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  animation-play-state: paused !important;
+  animation-fill-mode: both !important;
+}}
+html, body {{
+  width: {width}px;
+  height: {height}px;
+  background: transparent;
+  overflow: hidden;
+}}
+#stage {{
+  position: relative;
+  width: {width}px;
+  height: {height}px;
+  container-type: size;
+  background: transparent;
+}}
+.caption-overlay {{
+  position: absolute;
+  top: {y_pct}%;
+  left: 5%;
+  right: 5%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}}
+.line {{
+  white-space: nowrap;
+}}
+{ivy_css}
+</style>
+</head>
+<body>
+<div id="stage"><div class="caption-overlay" id="overlay"></div></div>
+<script>
+const SEGMENTS = {_json.dumps(segments, ensure_ascii=False)};
+const TAG_COLOR = {_json.dumps(tag_color)};
+const FONT_SIZE_CQH = {font_cqh:.2f};
+
+function escHtml(s) {{
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}}
+
+function findActiveSegment(t) {{
+  for (let i = 0; i < SEGMENTS.length; i++) {{
+    if (t >= SEGMENTS[i].start && t <= SEGMENTS[i].end) {{
+      return SEGMENTS[i];
+    }}
+  }}
+  return null;
+}}
+
+window.__renderIvyTime = function(t) {{
+  const overlay = document.getElementById("overlay");
+  const seg = findActiveSegment(t);
+  if (!seg) {{
+    overlay.innerHTML = "";
+    return false;
+  }}
+
+  const lines = seg.lines || [];
+  const allWords = seg.words || [];
+  const lastWord = allWords[allWords.length - 1] || {{ text: "" }};
+  let maxLineWidthEm = 3.5;
+  lines.forEach(lw => {{
+    const wEm = Math.max(3.5, lw.map(w => w.text).join(" ").length * 0.56);
+    if (wEm > maxLineWidthEm) maxLineWidthEm = wEm;
+  }});
+
+  const segStyle = [
+    `--tscaps-font-family: 'Inter', 'Segoe UI', Arial, sans-serif`,
+    `--tscaps-font-weight: 800`,
+    `--tscaps-font-size: ${{FONT_SIZE_CQH}}cqh`,
+    `--tscaps-letter-spacing: -0.045em`,
+    `--tscaps-word-spacing: 0.1em`,
+    `--tscaps-line-spacing: 0em`,
+    `--tscaps-primary-color: #ffffff`,
+    `--tscaps-tag-color: ${{TAG_COLOR}}`,
+    `--tscaps-tag-font-family: 'Playfair Display', Georgia, serif`,
+    `--tscaps-tag-font-weight: 900`,
+    `--tscaps-tag-font-scale: 1.6`,
+    `--tscaps-shadow-distance: 0.04em`,
+    `--tscaps-shadow-blur: 0.25em`,
+    `--tscaps-shadow-color: #000000`,
+    `--tscaps-glow-radius: 0.1em`,
+    `--segment-index: ${{seg.index}}`,
+    `--segment-char-count: ${{allWords.map(w => w.text).join(" ").length}}`,
+    `--segment-width-em: ${{maxLineWidthEm.toFixed(2)}}`,
+    `--word-count: ${{allWords.length}}`,
+    `--last-word-char-count: ${{lastWord.text.length}}`,
+    `--on-segment-starts: ${{(seg.start - t).toFixed(4)}}s`,
+    `--on-segment-ends: ${{(seg.end - t).toFixed(4)}}s`,
+    `--segment-duration: ${{(seg.end - seg.start).toFixed(4)}}s`,
+  ].join("; ");
+
+  const opensIso = lines.length > 1 && lines[0].length === 1 && lines[0][0].tags.includes("emphasis");
+  const closesIso = lines.length > 1 && lines[lines.length - 1].length === 1 && lines[lines.length - 1][0].tags.includes("emphasis");
+  const segClasses = [
+    "segment",
+    seg.index === 0 ? "first-segment-in-document" : "last-segment-in-document",
+    opensIso ? "opens-with-isolated-line" : "",
+    closesIso ? "closes-with-isolated-line" : "",
+  ].filter(Boolean).join(" ");
+
+  let prevLineWidthEm = 0;
+  const linesHtml = lines.map((lineWords, lIdx) => {{
+    const lStart = lineWords[0].start;
+    const lEnd = lineWords[lineWords.length - 1].end;
+    const lState = t < lStart ? "line-not-narrated-yet" : (t <= lEnd ? "line-being-narrated" : "line-already-narrated");
+    const isIso = lineWords.length === 1 && lines.length > 1 && lineWords[0].tags.includes("emphasis");
+    const lineClasses = [
+      "line",
+      lState,
+      lIdx === 0 ? "first-line-in-segment" : "",
+      lIdx === lines.length - 1 ? "last-line-in-segment" : "",
+      isIso ? "isolated-line" : "",
+    ].filter(Boolean).join(" ");
+
+    const charCount = lineWords.map(w => w.text).join(" ").length;
+    const scaleBias = isIso ? 0.95 : 0.56;
+    const estWidthEm = Math.max(3.5, charCount * scaleBias);
+    const lStyle = [
+      `--line-char-count: ${{charCount}}`,
+      `--line-width-em: ${{estWidthEm.toFixed(2)}}`,
+      `--previous-line-width-em: ${{(prevLineWidthEm || estWidthEm).toFixed(2)}}`,
+      `--word-count: ${{lineWords.length}}`,
+      `--on-line-being-narrated-starts: ${{(lStart - t).toFixed(4)}}s`,
+    ].join("; ");
+    prevLineWidthEm = estWidthEm;
+
+    const wordsHtml = lineWords.map((w, wIdx) => {{
+      const wState = t < w.start ? "word-not-narrated-yet" : (t <= w.end ? "word-being-narrated" : "word-already-narrated");
+      const wClasses = [
+        "word",
+        wState,
+        ...(w.tags || []),
+        wIdx === 0 ? "first-word-in-line" : "",
+        wIdx === lineWords.length - 1 ? "last-word-in-line" : "",
+        (lIdx === 0 && wIdx === 0) ? "first-word-in-segment" : "",
+        (lIdx === lines.length - 1 && wIdx === lineWords.length - 1) ? "last-word-in-segment" : "",
+      ].filter(Boolean).join(" ");
+
+      const wStyle = [
+        `--word-index: ${{wIdx}}`,
+        `--word-char-count: ${{w.text.length}}`,
+        `--on-word-being-narrated-starts: ${{(w.start - t).toFixed(4)}}s`,
+        `--on-word-already-narrated-starts: ${{(w.end - t).toFixed(4)}}s`,
+        `--word-being-narrated-duration: ${{(w.end - w.start).toFixed(4)}}s`,
+      ].join("; ");
+
+      const chars = Array.from(w.text);
+      const inner = chars.map((ch, cIdx) => {{
+        return `<span class="letter" style="--letter-index:${{cIdx}}; --letter-count:${{chars.length}};">${{escHtml(ch)}}</span>`;
+      }}).join("");
+      return `<span class="${{wClasses}}" style="${{wStyle}}">${{inner}}</span>`;
+    }}).join("");
+
+    return `<div class="${{lineClasses}}" style="${{lStyle}}">${{wordsHtml}}</div>`;
+  }}).join("");
+
+  overlay.innerHTML = `<div class="${{segClasses}}" style="${{segStyle}}">${{linesHtml}}</div>`;
+  return true;
+}};
+</script>
+</body>
+</html>"""
+
+        def _is_seg_active(t_val: float) -> Optional[Dict[str, Any]]:
+            for seg in segments:
+                if seg["start"] <= t_val <= seg["end"]:
+                    return seg
+            return None
+
+        return self._run_playwright_png_pipe(
+            video_path=video_path,
+            html_doc=html_doc,
+            is_frame_active=_is_seg_active,
+            meta=meta,
+            output_path=output_path,
+            render_fn="window.__renderIvyTime",
+            label=f"Ivy (tscaps Inter + Playfair Display) Chromium Engine: {len(segments)} segments / {len(transcript)} words",
+            wait_for_network=True,
+        )
+
     def burn_captions(
         self,
         video_path: str,
         words: List[Dict[str, Any]],
         output_path: str,
         title: Optional[str] = None,
-        style: str = "gum_gum",
+        style: str = "ivy",
         mode: str = "auto",
         keywords: Optional[List[str]] = None,
         style_overrides: Optional[Dict[str, Any]] = None,
@@ -923,6 +1445,23 @@ window.__renderTime = function(t) {{
         4) Native 2-Sword ASS fallback if browser rendering unavailable.
         """
         import math as _math
+
+        style_norm = str(style or "").strip().lower()
+        if style_norm in ("ivy", "ivy_green", "ivy_blue", "ivy_pink", "ivy_violet", "ivy_gold"):
+            try:
+                return self.burn_playwright_ivy(
+                    video_path=video_path,
+                    words=words,
+                    output_path=output_path,
+                    style=style_norm,
+                    keywords=keywords,
+                    style_overrides=style_overrides,
+                )
+            except Exception as exc:
+                print(f"[CAPTIONS] Ivy Chromium engine failed ({exc}); falling back to Native 2-Sword ASS Engine...")
+                return self.burn_2sword_captions_fast(
+                    video_path, words, output_path, mode=mode, style_overrides=style_overrides
+                )
 
         meta = self._probe_video_meta(video_path)
         transcript = self._prepare_remotion_transcript(words, max_duration=meta["duration"])
@@ -975,4 +1514,6 @@ window.__renderTime = function(t) {{
             )
         except Exception as exc:
             print(f"[CAPTIONS] Chromium caption engine failed ({exc}); falling back to Native 2-Sword ASS Engine...")
-            return self.burn_2sword_captions_fast(video_path, words, output_path, mode=mode)
+            return self.burn_2sword_captions_fast(
+                video_path, words, output_path, mode=mode, style_overrides=style_overrides
+            )

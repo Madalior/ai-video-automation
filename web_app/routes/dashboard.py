@@ -21,6 +21,51 @@ dash_bp = Blueprint("dash", __name__)
 @dash_bp.route("/dashboard")
 @login_required
 def dashboard():
+    from web_app.models import migrate_db
+    from web_app.routes.command_center import _serialize_account_full, _check_socks5_proxy_status
+    from clipper.core.kaggle_fleet import kaggle_fleet
+
+    migrate_db()
+    personas = AccountPersona.query.filter_by(user_id=current_user.id).order_by(AccountPersona.created_at.desc()).all()
+    if not personas:
+        personas = AccountPersona.query.order_by(AccountPersona.created_at.desc()).all()
+
+    accounts_data = [_serialize_account_full(p) for p in personas]
+    luffy_count = sum(1 for a in accounts_data if a.get("crew") == "luffy")
+    zoro_count = sum(1 for a in accounts_data if a.get("crew") == "zoro")
+    sanji_count = sum(1 for a in accounts_data if a.get("crew") == "sanji")
+
+    total_clips = Clip.query.filter_by(user_id=current_user.id).count()
+    posted_clips = Clip.query.filter_by(user_id=current_user.id, status="posted").count()
+    pending_clips = Clip.query.filter_by(user_id=current_user.id, status="ready").count()
+
+    stats = {
+        "total_accounts": len(accounts_data),
+        "luffy_accounts": luffy_count,
+        "zoro_accounts": zoro_count,
+        "sanji_accounts": sanji_count,
+        "total_clips": total_clips,
+        "posted_clips": posted_clips,
+        "pending_clips": pending_clips,
+    }
+
+    return render_template(
+        "dashboard.html",
+        accounts=accounts_data,
+        proxy_status=_check_socks5_proxy_status(),
+        kaggle_fleet=kaggle_fleet.get_fleet_summary(),
+        anime_source_configured=bool(
+            os.getenv("ANIME_SOURCE_URL_TEMPLATE")
+            or os.getenv("ANIME_SOURCE_API_URL")
+            or os.getenv("ANIME_SOURCE_CMD_TEMPLATE")
+        ),
+        stats=stats,
+    )
+
+
+@dash_bp.route("/legacy-dashboard")
+@login_required
+def legacy_dashboard():
     # 1. Fetch user system settings (viral threshold & Telegram config)
     # 1. Fetch system settings (viral threshold & Telegram config)
     settings_rows = SystemSetting.query.filter_by(user_id=current_user.id).all()
@@ -37,8 +82,11 @@ def dashboard():
 
     # 2. Fetch Unified Account Fleet for current user
     personas = AccountPersona.query.filter_by(user_id=current_user.id).order_by(AccountPersona.created_at.desc()).all()
-    whop_count = sum(1 for p in personas if getattr(p, 'content_type', 'whop_content') == 'whop_content')
-    upload_count = sum(1 for p in personas if getattr(p, 'content_type', 'whop_content') == 'upload_based')
+    luffy_count = sum(1 for p in personas if getattr(p, 'content_type', '') in ['luffy_anime', 'follow_telegram', 'anime'])
+    zoro_count = sum(1 for p in personas if getattr(p, 'content_type', '') in ['zoro_stream', 'follow_influencer', 'influencer', 'stream'])
+    sanji_count = sum(1 for p in personas if getattr(p, 'content_type', '') in ['sanji_podcast', 'whop_content', 'whop', 'podcast'])
+    whop_count = sanji_count
+    upload_count = luffy_count + zoro_count
 
     # 3. Fetch Clips and Viral Clips across Fleet for current user
     clips = Clip.query.filter_by(user_id=current_user.id).order_by(Clip.created_at.desc()).limit(50).all()
@@ -69,6 +117,9 @@ def dashboard():
 
     stats = {
         "total_accounts": len(personas),
+        "luffy_accounts": luffy_count,
+        "zoro_accounts": zoro_count,
+        "sanji_accounts": sanji_count,
         "whop_accounts": whop_count,
         "upload_accounts": upload_count,
         "total_clips": total_clips,
@@ -92,7 +143,7 @@ def dashboard():
     all_influencers = MonitoredInfluencer.query.filter_by(user_id=current_user.id).all()
 
     return render_template(
-        "dashboard.html",
+        "dashboard_legacy.html",
         clips=clips,
         viral_clips=viral_clips,
         personas=personas,
@@ -237,9 +288,19 @@ def create_account_persona():
         username = f"@{gmail.split('@')[0]}"
     
     name = data.get("name", "").strip() or (username.lstrip("@") if username else "Creator Account")
-    niche = data.get("niche", "general").strip()
-    content_type = data.get("content_type", "whop_content").strip() # whop_content | upload_based | follow_influencer | follow_telegram
-    fleet = data.get("fleet", "whop" if content_type == "whop_content" else ("influencer" if content_type == "follow_influencer" else ("anime" if content_type == "follow_telegram" else "general"))).strip()
+    content_type = data.get("content_type", "luffy_anime").strip()
+    if content_type in ("luffy_anime", "anime", "follow_telegram"):
+        fleet = "luffy"
+        niche = data.get("niche", "anime").strip()
+    elif content_type in ("zoro_stream", "stream", "follow_influencer"):
+        fleet = "zoro"
+        niche = data.get("niche", "stream").strip()
+    elif content_type in ("sanji_podcast", "podcast", "whop_content", "whop"):
+        fleet = "sanji"
+        niche = data.get("niche", "podcast").strip()
+    else:
+        fleet = data.get("fleet", "general").strip()
+        niche = data.get("niche", "general").strip()
 
     if not username and not gmail:
         return jsonify({"success": False, "message": "Either Gmail address or Username is required"}), 400
