@@ -77,7 +77,13 @@ class FacebookWebUploader:
             file_input.set_input_files(str(video_file))
             self._human_jitter(3.0, 5.0)
         except Exception as exc:
-            return {"status": "error", "platform": "facebook", "message": f"Could not attach Reel file: {exc}"}
+            try:
+                out_dir = Path(__file__).resolve().parent.parent.parent.parent / "output"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                self.page.screenshot(path=str(out_dir / "fb_err_no_file_input.png"))
+            except Exception:
+                pass
+            return {"status": "error", "platform": "facebook", "message": f"Could not attach Reel file ({self.page.url}): {exc}"}
 
         # Step through Next -> Next if multi-step Reels modal appears
         for _ in range(2):

@@ -20,7 +20,11 @@ import math
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 
-sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 class EmotionStitcher:

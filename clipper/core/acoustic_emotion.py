@@ -13,7 +13,11 @@ import subprocess
 from pathlib import Path
 import numpy as np
 
-sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 def analyze_audio_tension(wav_path: str, hop_sec: float = 0.5):

@@ -68,8 +68,8 @@ def connect_platform(acc_id, platform):
             return jsonify(result)
         # If OAuth failed or client_secrets unavailable, fall through to browser login for YouTube Studio
 
-    # For browser-based platforms (Instagram, TikTok, Facebook, or YouTube Studio fallback)
-    from clipper.uploader.platform_auth_manager import PROJECT_ROOT, SESSIONS_DIR
+    # Prepare profile directories and initial status
+    from clipper.uploader.platform_auth_manager import PROJECT_ROOT, SESSIONS_DIR, get_platform_profile_dirs
     import json as _json
     import time as _time
 
@@ -78,14 +78,11 @@ def connect_platform(acc_id, platform):
     if was_running:
         _time.sleep(0.6)
 
-    # Prepare profile directories and initial status
-    profile_dir = SESSIONS_DIR / acc_id / f"{platform}_profile"
+    safe_profile, profile_dir = get_platform_profile_dirs(acc_id, platform)
     profile_dir.mkdir(parents=True, exist_ok=True)
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile"
     safe_profile.mkdir(parents=True, exist_ok=True)
 
-    for pdir in (profile_dir, safe_profile):
+    for pdir in dict.fromkeys((profile_dir, safe_profile)):
         vf = pdir / "vm_info.json"
         if vf.exists():
             try: vf.unlink()
@@ -108,7 +105,7 @@ def connect_platform(acc_id, platform):
         "account_id": acc_id,
         "message": f"Opening Chromium window for {platform.title()} login..."
     }
-    for pdir in (profile_dir, safe_profile):
+    for pdir in dict.fromkeys((profile_dir, safe_profile)):
         try:
             with open(pdir / "status.json", "w", encoding="utf-8") as f:
                 _json.dump(init_status, f, indent=2)
@@ -123,8 +120,8 @@ def connect_platform(acc_id, platform):
     if os.environ.get("FORCE_DESKTOP") or auth_method == "desktop":
         is_linux_or_cloud = False
     
-    # Calculate VNC URLs:
-    proto = request.headers.get("X-Forwarded-Proto", request.scheme)
+    # Calculate VNC URLs cleanly (handles Cloudflare X-Forwarded-Proto & direct HTTP):
+    proto = (request.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip() or request.scheme
     host_only = request.host.split(":")[0]
     vnc_url = f"{proto}://{request.host}/vnc/vnc.html?autoconnect=true&resize=scale&path=websockify"
     vnc_url_alt = f"http://{host_only}:8080/vnc.html?autoconnect=true&resize=scale"
@@ -153,6 +150,7 @@ def connect_platform(acc_id, platform):
         env = os.environ.copy()
         if "DISPLAY" not in env:
             env["DISPLAY"] = ":99"
+        log_file = None
         try:
             log_path = PROJECT_ROOT / "instance" / f"login_{acc_id}_{platform}.log"
             log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -160,6 +158,10 @@ def connect_platform(acc_id, platform):
             proc = subprocess.Popen(cmd, env=env, cwd=str(PROJECT_ROOT), stdout=log_file, stderr=log_file)
         except Exception:
             proc = subprocess.Popen(cmd, env=env, cwd=str(PROJECT_ROOT))
+        finally:
+            if log_file is not None:
+                try: log_file.close()
+                except Exception: pass
         
         # Track in ACTIVE_LOGIN_PROCESSES so cancel_login can cleanly kill it
         from clipper.uploader.platform_auth_manager import ACTIVE_LOGIN_PROCESSES
@@ -291,14 +293,9 @@ def connect_platform(acc_id, platform):
 
 def _read_vm_info(acc_id: str, platform: str):
     import json as _json
-    from pathlib import Path
-    from clipper.uploader.platform_auth_manager import SESSIONS_DIR
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    candidates = [
-        Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile" / "vm_info.json",
-        SESSIONS_DIR / acc_id / f"{platform}_profile" / "vm_info.json",
-    ]
-    for vf in candidates:
+    from clipper.uploader.platform_auth_manager import get_platform_profile_dirs
+    safe_dir, ws_dir = get_platform_profile_dirs(acc_id, platform)
+    for vf in dict.fromkeys((safe_dir / "vm_info.json", ws_dir / "vm_info.json")):
         if vf.exists():
             try:
                 data = _json.loads(vf.read_text(encoding="utf-8"))
@@ -386,8 +383,9 @@ def upload_vm_file(acc_id, platform):
     if not files:
         return jsonify({"success": False, "message": "No file selected."}), 400
 
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    upload_dir = Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile" / "_vm_uploads"
+    from clipper.uploader.platform_auth_manager import get_platform_profile_dirs
+    safe_dir, _ = get_platform_profile_dirs(acc_id, platform)
+    upload_dir = safe_dir / "_vm_uploads"
     upload_dir.mkdir(parents=True, exist_ok=True)
 
     saved_paths = []
@@ -458,15 +456,13 @@ def confirm_login(acc_id, platform):
     if not persona:
         return jsonify({"success": False, "message": "Account persona not found"}), 404
 
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile"
-    from clipper.uploader.platform_auth_manager import SESSIONS_DIR, PROJECT_ROOT
-    ws_profile = SESSIONS_DIR / acc_id / f"{platform}_profile"
+    from clipper.uploader.platform_auth_manager import SESSIONS_DIR, PROJECT_ROOT, get_platform_profile_dirs
+    safe_profile, ws_profile = get_platform_profile_dirs(acc_id, platform)
     ws_session_root = SESSIONS_DIR / acc_id
     accounts_dir = PROJECT_ROOT / "uploader_profiles" / "accounts"
 
     # Signal worker to flush and finish
-    for pdir in (safe_profile, ws_profile):
+    for pdir in dict.fromkeys((safe_profile, ws_profile)):
         st_file = pdir / "status.json"
         if st_file.exists() or pdir.exists():
             try:
@@ -568,14 +564,11 @@ def sync_existing_sessions(acc_id):
 def cancel_login(acc_id, platform):
     import sys, subprocess
     from pathlib import Path
-    from clipper.uploader.platform_auth_manager import SESSIONS_DIR
+    from clipper.uploader.platform_auth_manager import get_platform_profile_dirs
     platform = platform.lower().strip()
     auth_mgr.cancel_login(acc_id, platform)
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    for pdir in (
-        Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile",
-        SESSIONS_DIR / acc_id / f"{platform}_profile",
-    ):
+    safe_dir, ws_dir = get_platform_profile_dirs(acc_id, platform)
+    for pdir in dict.fromkeys((safe_dir, ws_dir)):
         vf = pdir / "vm_info.json"
         if vf.exists():
             try: vf.unlink()
@@ -734,17 +727,16 @@ def import_platform_cookies(acc_id, platform):
     else:
         detected_handle = f"@{acc_id} ({platform.title()})"
 
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / acc_id / f"{platform}_profile"
-    ws_profile = SESSIONS_DIR / acc_id / f"{platform}_profile"
+    from clipper.uploader.platform_auth_manager import get_platform_profile_dirs
+    safe_profile, ws_profile = get_platform_profile_dirs(acc_id, platform)
     acc_root = SESSIONS_DIR / acc_id
     accounts_dir = PROJECT_ROOT / "uploader_profiles" / "accounts"
 
-    for cf in (
+    for cf in dict.fromkeys((
         safe_profile / "cookies.json",
         ws_profile / "cookies.json",
         accounts_dir / f"{acc_id}_{platform}_cookies.json",
-    ):
+    )):
         cf.parent.mkdir(parents=True, exist_ok=True)
         cf.write_text(_json.dumps(normalized, indent=2), encoding="utf-8")
 

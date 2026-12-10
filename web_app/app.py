@@ -31,6 +31,8 @@ app.config.update(
     SQLALCHEMY_ENGINE_OPTIONS={"connect_args": {"timeout": 30}},
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     MAX_CONTENT_LENGTH=500 * 1024 * 1024,  # 500MB upload limit
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
 )
 
 # ── Reverse Proxy Header Support (Nginx / Cloudflare) ───────────────────────

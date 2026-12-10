@@ -19,6 +19,16 @@ SESSIONS_DIR = PROJECT_ROOT / "uploader_profiles" / "sessions"
 YOUTUBE_TOKENS_DIR = PROJECT_ROOT / "youtube_tokens"
 CLIENT_SECRETS_PATH = PROJECT_ROOT / "client_secrets.json"
 
+
+def get_platform_profile_dirs(account_id: str, platform: str) -> tuple[Path, Path]:
+    """Returns (primary_safe_dir, workspace_session_dir) safely on both Windows and Linux Docker."""
+    ws_profile = SESSIONS_DIR / account_id / f"{platform}_profile"
+    if sys.platform == "win32":
+        local_app_data = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile"
+        return safe_profile, ws_profile
+    return ws_profile, ws_profile
+
 # In-memory tracking of running login subprocesses: (account_id, platform) -> (subprocess.Popen, log_file)
 ACTIVE_LOGIN_PROCESSES: Dict[tuple, Any] = {}
 # In-memory tracking of running local OAuth redirect servers: account_id -> dict
@@ -64,15 +74,12 @@ class PlatformAuthManager:
 
     def _check_youtube_disk(self, account_id: str) -> Dict[str, Any]:
         # 1. Check Option B: Persistent Chrome Profile first
-        local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-        safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "youtube_profile"
+        safe_profile, workspace_profile = get_platform_profile_dirs(account_id, "youtube")
         browser_st = self._check_browser_profile(account_id, "youtube", safe_profile)
         if browser_st.get("connected"):
             return browser_st
 
-        # Also check workspace session dir for youtube_profile
-        workspace_profile = SESSIONS_DIR / account_id / "youtube_profile"
-        if workspace_profile.exists():
+        if workspace_profile != safe_profile and workspace_profile.exists():
             ws_st = self._check_browser_profile(account_id, "youtube", workspace_profile)
             if ws_st.get("connected"):
                 return ws_st
@@ -156,26 +163,25 @@ class PlatformAuthManager:
         Check if a persona has a real, authenticated persistent browser session on disk.
         Strict verification: inspects cookies across both LocalAppData and workspace paths.
         """
-        local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-        safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile"
+        safe_profile, ws_profile = get_platform_profile_dirs(account_id, platform)
         acc_session_root = SESSIONS_DIR / account_id
         accounts_dir = PROJECT_ROOT / "uploader_profiles" / "accounts"
 
         # Strictly platform-isolated directories so IG, TikTok, FB, and YT never cross-contaminate
-        candidate_dirs = [
+        candidate_dirs = list(dict.fromkeys([
             safe_profile,
             profile_dir,
-            acc_session_root / f"{platform}_profile",
-        ]
+            ws_profile,
+        ]))
 
-        candidate_cookie_files = [
+        candidate_cookie_files = list(dict.fromkeys([
             safe_profile / "cookies.json",
             profile_dir / "cookies.json",
-            acc_session_root / f"{platform}_profile" / "cookies.json",
+            ws_profile / "cookies.json",
             accounts_dir / f"{account_id}_{platform}_cookies.json",
             acc_session_root / "cookies.json",
             accounts_dir / f"{account_id}_cookies.json",
-        ]
+        ]))
 
         auth_keys = {
             "instagram": ["sessionid"],
@@ -343,15 +349,12 @@ class PlatformAuthManager:
         self.cancel_login(account_id, platform)
 
         worker_script = PROJECT_ROOT / "clipper" / "uploader" / "platform_login_worker.py"
-        profile_dir = SESSIONS_DIR / account_id / f"{platform}_profile"
+        safe_profile, profile_dir = get_platform_profile_dirs(account_id, platform)
         profile_dir.mkdir(parents=True, exist_ok=True)
-
-        local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-        safe_profile = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile"
         safe_profile.mkdir(parents=True, exist_ok=True)
 
         # Clear stale locks
-        for pdir in (profile_dir, safe_profile):
+        for pdir in dict.fromkeys((profile_dir, safe_profile)):
             for lf in ["lockfile", "SingletonLock", "SingletonSocket", "SingletonCookie", "LOCK"]:
                 for f in pdir.rglob(lf):
                     try:
@@ -419,7 +422,7 @@ class PlatformAuthManager:
         Starts an in-process WSGI OAuth server on a free port, generates the authorization URL,
         and launches the browser. Returns auth_url immediately to the frontend.
         """
-        if not CLIENT_SECRETS_PATH.exists():
+        if not CLIENT_SECRETS_PATH.is_file():
             return {
                 "success": False,
                 "error": f"client_secrets.json not found at {CLIENT_SECRETS_PATH}"
@@ -618,13 +621,13 @@ class PlatformAuthManager:
             proc = item[0] if isinstance(item, tuple) else item
             is_running = proc is not None and proc.poll() is None
 
-        # 2. Read status file from LocalAppData safe dir or workspace
+        # 2. Read status file from isolated dirs
         status_data = {}
-        local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-        candidate_status_files = [
-            Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile" / "status.json",
-            SESSIONS_DIR / account_id / f"{platform}_profile" / "status.json",
-        ]
+        safe_pdir, ws_pdir = get_platform_profile_dirs(account_id, platform)
+        candidate_status_files = list(dict.fromkeys([
+            safe_pdir / "status.json",
+            ws_pdir / "status.json",
+        ]))
         if platform == "youtube":
             candidate_status_files.append(YOUTUBE_TOKENS_DIR / f"status_{account_id}.json")
 
@@ -708,11 +711,8 @@ class PlatformAuthManager:
             return True
 
         # Clean status files
-        local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-        for pdir in [
-            Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile",
-            SESSIONS_DIR / account_id / f"{platform}_profile"
-        ]:
+        safe_pdir, ws_pdir = get_platform_profile_dirs(account_id, platform)
+        for pdir in dict.fromkeys((safe_pdir, ws_pdir)):
             st_file = pdir / "status.json"
             if st_file.exists():
                 try:
@@ -771,12 +771,10 @@ class PlatformAuthManager:
                     if f.exists():
                         f.unlink()
             elif platform in ("instagram", "tiktok", "facebook"):
-                local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-                safe_dir = Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile"
+                safe_dir, profile_dir = get_platform_profile_dirs(account_id, platform)
                 if safe_dir.exists():
                     shutil.rmtree(safe_dir, ignore_errors=True)
-                profile_dir = SESSIONS_DIR / account_id / f"{platform}_profile"
-                if profile_dir.exists():
+                if profile_dir != safe_dir and profile_dir.exists():
                     shutil.rmtree(profile_dir, ignore_errors=True)
 
                 # Clean up exported cookies json for this platform without deleting other platforms

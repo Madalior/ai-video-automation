@@ -15,7 +15,11 @@ from thousand_sunny.core.acoustic_dsp import AcousticDSP
 from thousand_sunny.core.speech_engine import SpeechEngine
 from thousand_sunny.core.hybrid_director import HybridDirector
 
-sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 
 class StreamEngine:

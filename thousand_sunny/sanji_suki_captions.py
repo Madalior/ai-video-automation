@@ -716,67 +716,74 @@ window.__renderSukiTime = function(t) {{
             from thousand_sunny.utils.runtime_compat import (
                 ffmpeg_video_encoder_args,
                 get_chromium_launch_kwargs,
+                run_sync_in_clean_loop,
             )
 
-            with sync_playwright() as pw:
-                browser = pw.chromium.launch(**get_chromium_launch_kwargs(headless=True))
-                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-                try:
-                    page.set_content(html_doc, wait_until="networkidle", timeout=15000)
-                except Exception:
-                    page.set_content(html_doc, timeout=15000)
-                page.evaluate("() => document.fonts.ready")
+            hold_cache: Dict[Any, bytes] = {}
 
-                page.evaluate("window.__renderSukiTime(-1.0)")
-                blank_png = page.screenshot(type="png", omit_background=True)
-                hold_cache: Dict[Any, bytes] = {}
-                rendered_captures = 0
+            def _render_suki_frames() -> Tuple[int, int]:
+                nonlocal ff_proc
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(**get_chromium_launch_kwargs(headless=True))
+                    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                    try:
+                        page.set_content(html_doc, wait_until="networkidle", timeout=15000)
+                    except Exception:
+                        page.set_content(html_doc, timeout=15000)
+                    page.evaluate("() => document.fonts.ready")
 
-                comp_cmd = [
-                    "ffmpeg", "-y",
-                    "-i", str(video_path),
-                    "-f", "image2pipe",
-                    "-vcodec", "png",
-                    "-framerate", fps_str,
-                    "-i", "pipe:0",
-                    "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
-                    "-map", "[v]",
-                    "-map", "0:a?",
-                    *ffmpeg_video_encoder_args("fast", "18"),
-                    "-pix_fmt", "yuv420p",
-                    "-c:a", "copy",
-                    "-movflags", "+faststart",
-                    str(out_p),
-                ]
+                    page.evaluate("window.__renderSukiTime(-1.0)")
+                    blank_png = page.screenshot(type="png", omit_background=True)
+                    rendered_captures = 0
 
-                with open(ff_log, "w", encoding="utf-8") as logf:
-                    ff_proc = subprocess.Popen(
-                        comp_cmd,
-                        stdin=subprocess.PIPE,
-                        stdout=subprocess.DEVNULL,
-                        stderr=logf,
-                    )
-                    assert ff_proc.stdin is not None
+                    comp_cmd = [
+                        "ffmpeg", "-y",
+                        "-i", str(video_path),
+                        "-f", "image2pipe",
+                        "-vcodec", "png",
+                        "-framerate", fps_str,
+                        "-i", "pipe:0",
+                        "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
+                        "-map", "[v]",
+                        "-map", "0:a?",
+                        *ffmpeg_video_encoder_args("fast", "18"),
+                        "-pix_fmt", "yuv420p",
+                        "-c:a", "copy",
+                        "-movflags", "+faststart",
+                        str(out_p),
+                    ]
 
-                    for f_idx in range(total_frames):
-                        t_sec = f_idx / fps
-                        seg, animating, hold_key = _get_seg_and_anim(t_sec)
-                        if seg is None:
-                            ff_proc.stdin.write(blank_png)
-                        elif not animating and hold_key in hold_cache:
-                            ff_proc.stdin.write(hold_cache[hold_key])
-                        else:
-                            page.evaluate(f"window.__renderSukiTime({t_sec:.4f})")
-                            png_bytes = page.screenshot(type="png", omit_background=True)
-                            rendered_captures += 1
-                            if not animating and hold_key is not None:
-                                hold_cache[hold_key] = png_bytes
-                            ff_proc.stdin.write(png_bytes)
+                    with open(ff_log, "w", encoding="utf-8") as logf:
+                        ff_proc = subprocess.Popen(
+                            comp_cmd,
+                            stdin=subprocess.PIPE,
+                            stdout=subprocess.DEVNULL,
+                            stderr=logf,
+                        )
+                        assert ff_proc.stdin is not None
 
-                    ff_proc.stdin.close()
-                    rc = ff_proc.wait(timeout=300)
+                        for f_idx in range(total_frames):
+                            t_sec = f_idx / fps
+                            seg, animating, hold_key = _get_seg_and_anim(t_sec)
+                            if seg is None:
+                                ff_proc.stdin.write(blank_png)
+                            elif not animating and hold_key in hold_cache:
+                                ff_proc.stdin.write(hold_cache[hold_key])
+                            else:
+                                page.evaluate(f"window.__renderSukiTime({t_sec:.4f})")
+                                png_bytes = page.screenshot(type="png", omit_background=True)
+                                rendered_captures += 1
+                                if not animating and hold_key is not None:
+                                    hold_cache[hold_key] = png_bytes
+                                ff_proc.stdin.write(png_bytes)
 
-                browser.close()
+                        ff_proc.stdin.close()
+                        rc = ff_proc.wait(timeout=300)
+
+                    browser.close()
+                return rc, rendered_captures
+
+            rc, rendered_captures = run_sync_in_clean_loop(_render_suki_frames)
 
             if rc != 0 or not out_p.exists():
                 err_txt = ff_log.read_text(encoding="utf-8", errors="ignore")[-800:] if ff_log.exists() else ""

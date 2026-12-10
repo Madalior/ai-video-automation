@@ -7,11 +7,12 @@ probing, YOLOv8 weight caching, and compact self-critique review proxies)
 without altering the creative or editorial behavior of Luffy, Zoro, or Sanji.
 """
 
+import asyncio
 import os
 import subprocess
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -225,3 +226,36 @@ def build_review_proxy_mp4(
         except Exception:
             continue
     return draft_mp4
+
+
+def run_sync_in_clean_loop(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    """
+    Runs a synchronous callable (such as Playwright sync_playwright) directly unless
+    the current thread already has a running asyncio event loop (e.g. IPython /
+    Kaggle / Jupyter notebooks), in which case it dispatches to a dedicated worker
+    thread so sync Playwright API calls do not raise an asyncio loop error.
+    """
+    try:
+        asyncio.get_running_loop()
+        has_running_loop = True
+    except RuntimeError:
+        has_running_loop = False
+
+    if not has_running_loop:
+        return fn(*args, **kwargs)
+
+    result_box: List[Any] = []
+    error_box: List[BaseException] = []
+
+    def _runner() -> None:
+        try:
+            result_box.append(fn(*args, **kwargs))
+        except BaseException as exc:
+            error_box.append(exc)
+
+    worker = threading.Thread(target=_runner, daemon=True)
+    worker.start()
+    worker.join()
+    if error_box:
+        raise error_box[0]
+    return result_box[0] if result_box else None

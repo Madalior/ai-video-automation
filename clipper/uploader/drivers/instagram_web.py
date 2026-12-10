@@ -136,8 +136,19 @@ class InstagramWebUploader:
             ok_btn.click()
             self.page.wait_for_timeout(1000)
 
-        # 4. Click 'Next' (Crop screen)
+        # 4. Select Original / 9:16 aspect ratio on Crop screen if available, then click 'Next'
         print("[INSTAGRAM_BOT] Navigating crop screen...")
+        try:
+            crop_btn = self.page.locator("svg[aria-label='Select crop'], button:has(svg[aria-label='Select crop'])").first
+            if crop_btn.is_visible(timeout=4000):
+                crop_btn.click()
+                self.page.wait_for_timeout(800)
+                orig_opt = self.page.locator("span:has-text('Original'), div[role='button']:has-text('Original'), span:has-text('9:16')").first
+                if orig_opt.is_visible(timeout=2000):
+                    orig_opt.click()
+                    self.page.wait_for_timeout(800)
+        except Exception:
+            pass
         try:
             next_btn1 = self.page.locator("div[role='button']:has-text('Next'), button:has-text('Next')").first
             next_btn1.wait_for(state="visible", timeout=15000)

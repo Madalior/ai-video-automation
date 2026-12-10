@@ -447,15 +447,12 @@ def save_youtube_channel_snapshot(account_id: str, stats: Dict[str, Any]) -> Non
 
 
 def _update_platform_handle_on_disk(account_id: str, platform: str, new_handle: str) -> None:
-    """Keeps status.json handle in sync across LocalAppData and workspace session dirs."""
+    """Keeps status.json handle in sync across platform profile directories."""
     if not new_handle or is_placeholder_handle(platform, new_handle):
         return
-    import os
-    local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-    for pdir in (
-        Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform}_profile",
-        SESSIONS_DIR / account_id / f"{platform}_profile",
-    ):
+    from clipper.uploader.platform_auth_manager import get_platform_profile_dirs
+    safe_dir, ws_dir = get_platform_profile_dirs(account_id, platform)
+    for pdir in dict.fromkeys((safe_dir, ws_dir)):
         st_file = pdir / "status.json"
         if st_file.exists():
             try:

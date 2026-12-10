@@ -14,7 +14,11 @@ import subprocess
 from pathlib import Path
 from thousand_sunny.core.rubiks_montage_engine import RubiksMontageEngine, EditorialTile
 
-sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 def to_ass_time(s):
     h = int(s // 3600)

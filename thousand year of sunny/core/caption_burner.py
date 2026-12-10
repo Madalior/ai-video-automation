@@ -921,62 +921,71 @@ window.__renderTime = function(t) {{
 
         ff_proc = None
         try:
-            with sync_playwright() as pw:
-                from thousand_sunny.utils.runtime_compat import get_chromium_launch_kwargs
-                browser = pw.chromium.launch(**get_chromium_launch_kwargs(headless=True))
-                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-                if wait_for_network:
-                    try:
-                        page.set_content(html_doc, wait_until="networkidle", timeout=5000)
-                    except Exception:
-                        page.set_content(html_doc, timeout=15000)
-                else:
-                    page.set_content(html_doc)
-                page.evaluate("() => document.fonts.ready")
+            from thousand_sunny.utils.runtime_compat import (
+                ffmpeg_video_encoder_args,
+                get_chromium_launch_kwargs,
+                run_sync_in_clean_loop,
+            )
 
-                # Cache empty transparent PNG once so non-speaking frames stream instantly
-                page.evaluate(f"{render_fn}(-1.0)")
-                blank_png = page.screenshot(type="png", omit_background=True)
+            def _render_playwright_frames() -> Tuple[int, int]:
+                nonlocal ff_proc
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(**get_chromium_launch_kwargs(headless=True))
+                    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                    if wait_for_network:
+                        try:
+                            page.set_content(html_doc, wait_until="networkidle", timeout=5000)
+                        except Exception:
+                            page.set_content(html_doc, timeout=15000)
+                    else:
+                        page.set_content(html_doc)
+                    page.evaluate("() => document.fonts.ready")
 
-                from thousand_sunny.utils.runtime_compat import ffmpeg_video_encoder_args
-                comp_cmd = [
-                    "ffmpeg", "-y",
-                    "-i", str(video_path),
-                    "-f", "image2pipe",
-                    "-vcodec", "png",
-                    "-framerate", str(fps),
-                    "-i", "pipe:0",
-                    "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
-                    "-map", "[v]",
-                    "-map", "0:a?",
-                    *ffmpeg_video_encoder_args("fast", "18"),
-                    "-pix_fmt", "yuv420p",
-                    "-c:a", "copy",
-                    "-movflags", "+faststart",
-                    str(out_p),
-                ]
-                with open(ff_log, "w", encoding="utf-8") as logf:
-                    ff_proc = _sub.Popen(
-                        comp_cmd,
-                        stdin=_sub.PIPE,
-                        stdout=_sub.DEVNULL,
-                        stderr=logf,
-                    )
-                    assert ff_proc.stdin is not None
-                    rendered_active = 0
-                    for f_idx in range(total_frames):
-                        t_sec = f_idx / float(fps)
-                        if is_frame_active(t_sec) is None:
-                            ff_proc.stdin.write(blank_png)
-                        else:
-                            page.evaluate(f"{render_fn}({t_sec:.4f})")
-                            frame_png = page.screenshot(type="png", omit_background=True)
-                            ff_proc.stdin.write(frame_png)
-                            rendered_active += 1
-                    ff_proc.stdin.close()
-                    rc = ff_proc.wait(timeout=300)
+                    # Cache empty transparent PNG once so non-speaking frames stream instantly
+                    page.evaluate(f"{render_fn}(-1.0)")
+                    blank_png = page.screenshot(type="png", omit_background=True)
 
-                browser.close()
+                    comp_cmd = [
+                        "ffmpeg", "-y",
+                        "-i", str(video_path),
+                        "-f", "image2pipe",
+                        "-vcodec", "png",
+                        "-framerate", str(fps),
+                        "-i", "pipe:0",
+                        "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[v]",
+                        "-map", "[v]",
+                        "-map", "0:a?",
+                        *ffmpeg_video_encoder_args("fast", "18"),
+                        "-pix_fmt", "yuv420p",
+                        "-c:a", "copy",
+                        "-movflags", "+faststart",
+                        str(out_p),
+                    ]
+                    with open(ff_log, "w", encoding="utf-8") as logf:
+                        ff_proc = _sub.Popen(
+                            comp_cmd,
+                            stdin=_sub.PIPE,
+                            stdout=_sub.DEVNULL,
+                            stderr=logf,
+                        )
+                        assert ff_proc.stdin is not None
+                        rendered_active = 0
+                        for f_idx in range(total_frames):
+                            t_sec = f_idx / float(fps)
+                            if is_frame_active(t_sec) is None:
+                                ff_proc.stdin.write(blank_png)
+                            else:
+                                page.evaluate(f"{render_fn}({t_sec:.4f})")
+                                frame_png = page.screenshot(type="png", omit_background=True)
+                                ff_proc.stdin.write(frame_png)
+                                rendered_active += 1
+                        ff_proc.stdin.close()
+                        rc = ff_proc.wait(timeout=300)
+
+                    browser.close()
+                return rc, rendered_active
+
+            rc, rendered_active = run_sync_in_clean_loop(_render_playwright_frames)
 
             if rc != 0 or not out_p.exists():
                 err_txt = ff_log.read_text(encoding="utf-8", errors="ignore")[-800:] if ff_log.exists() else ""
