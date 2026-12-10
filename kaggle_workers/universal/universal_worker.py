@@ -269,7 +269,7 @@ def setup_superset_environment(cfg: Dict[str, Any]):
     if cfg.get("anime_source_cmd_template"):
         os.environ["ANIME_SOURCE_CMD_TEMPLATE"] = cfg["anime_source_cmd_template"]
 
-    has_gpu = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).returncode == 0
+    has_gpu = bool(shutil.which("nvidia-smi")) and subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).returncode == 0
     os.environ["WHISPER_DEVICE"] = "cuda" if has_gpu else "cpu"
     os.environ["WHISPER_COMPUTE_TYPE"] = "float16" if has_gpu else "int8"
 
