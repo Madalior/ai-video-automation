@@ -133,7 +133,7 @@ test_*.py
 test_*.bat
 test_*.txt
 patch_*.py
-whop_*.py
+/whop_*.py
 antigravity_optimizer*.py
 *.bat
 
