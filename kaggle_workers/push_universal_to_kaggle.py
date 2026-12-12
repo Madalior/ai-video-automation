@@ -47,6 +47,7 @@ def push_to_account(
     creds: Dict[str, Any],
     bundle_zip: Path,
     run_immediately: bool = False,
+    enable_gpu: bool = False,
 ) -> Dict[str, str]:
     if not NOTEBOOK_PATH.exists():
         raise FileNotFoundError(f"Notebook not found: {NOTEBOOK_PATH}")
@@ -106,7 +107,7 @@ def push_to_account(
                 "language": "python",
                 "kernel_type": "notebook",
                 "is_private": "true",
-                "enable_gpu": "true",
+                "enable_gpu": "true" if enable_gpu else "false",
                 "enable_tpu": "false",
                 "enable_internet": "true",
                 "dataset_sources": [ds_slug],
@@ -130,7 +131,7 @@ def push_to_account(
             shutil.rmtree(tmp_root, ignore_errors=True)
 
 
-def push_all_configured(run_immediately: bool = False, rebuild_bundle: bool = True) -> List[Dict[str, str]]:
+def push_all_configured(run_immediately: bool = False, rebuild_bundle: bool = True, enable_gpu: bool = False) -> List[Dict[str, str]]:
     nodes = kaggle_fleet.get_pool_nodes()
     if not nodes:
         raise RuntimeError("No Kaggle accounts configured in .env (set KAGGLE_API_TOKEN or KAGGLE_NODE1/2/3_*).")
@@ -140,17 +141,18 @@ def push_all_configured(run_immediately: bool = False, rebuild_bundle: bool = Tr
 
     results = []
     for creds in nodes:
-        results.append(push_to_account(creds, DEFAULT_BUNDLE_ZIP, run_immediately=run_immediately))
+        results.append(push_to_account(creds, DEFAULT_BUNDLE_ZIP, run_immediately=run_immediately, enable_gpu=enable_gpu))
     return results
 
 
 def main():
     parser = argparse.ArgumentParser(description="Push Universal 3-Crew Notebook + Private Dataset to configured Kaggle accounts")
-    parser.add_argument("--run", action="store_true", help="Start executing notebook on Kaggle GPU immediately (default saves version only)")
+    parser.add_argument("--run", action="store_true", help="Start executing notebook on Kaggle immediately (default saves version only)")
+    parser.add_argument("--gpu", action="store_true", help="Request Kaggle T4 GPU (default is CPU mode)")
     parser.add_argument("--no-rebuild", action="store_true", help="Reuse existing temp/thousand_sunny_kaggle_bundle.zip if present")
     args = parser.parse_args()
 
-    pushed = push_all_configured(run_immediately=args.run, rebuild_bundle=not args.no_rebuild)
+    pushed = push_all_configured(run_immediately=args.run, rebuild_bundle=not args.no_rebuild, enable_gpu=args.gpu)
     print("\n" + "=" * 70)
     print(f"Pushed to {len(pushed)} configured Kaggle account(s):")
     for item in pushed:

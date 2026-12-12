@@ -153,11 +153,12 @@ def process_clip_job(payload: dict) -> dict:
             account_id=account_id or "acc_01"
         )
 
-    # 4. Auto-Upload via Local Multi-Account Persistent Chrome Session
+    # 4. Route finished clips either to Drive Vault (+ Telegram) or optional direct auto-upload
     upload_status = "ready"
     uploaded_url = ""
     uploaded_plat = platform
-    if auto_upload and generated_clips:
+    cloud_auto_upload = os.getenv("CLOUD_AUTO_UPLOAD", "false").strip().lower() in ("1", "true", "yes")
+    if auto_upload and cloud_auto_upload and generated_clips:
         try:
             from clipper.uploader.uploader_manager import LocalUploaderManager
             uploader = LocalUploaderManager()
@@ -181,6 +182,37 @@ def process_clip_job(payload: dict) -> dict:
                         upload_status = "posted"
         except Exception as up_err:
             print(f"[WORKER] ⚠️ Upload notice: {up_err}")
+    elif generated_clips:
+        try:
+            from web_app.routes.kaggle_bridge import finalize_delivered_clip
+            with app.app_context():
+                persona = AccountPersona.query.filter_by(id=account_id).first()
+                clip_rec = Clip.query.get(clip_id) if clip_id else None
+                if not clip_rec:
+                    clip_rec = Clip(
+                        user_id=persona.user_id if persona else user_id,
+                        account_persona_id=account_id,
+                        source_url=source_url or str(target_media),
+                        clip_path=str(generated_clips[0]),
+                        title=f"[{engine.upper()}] {Path(generated_clips[0]).stem}",
+                        status="ready",
+                        platform=platform,
+                        crew=engine,
+                    )
+                    db.session.add(clip_rec)
+                    db.session.flush()
+                    clip_id = clip_rec.id
+                finalize_delivered_clip(
+                    clip=clip_rec,
+                    persona=persona,
+                    video_path=Path(generated_clips[0]),
+                    base_title=clip_rec.title or Path(generated_clips[0]).stem,
+                    crew=engine,
+                    source_url=source_url or str(target_media),
+                )
+                upload_status = clip_rec.status
+        except Exception as drv_err:
+            print(f"[WORKER] Drive staging notice: {drv_err}")
 
     # 5. Update Database Record
     with app.app_context():
@@ -332,20 +364,74 @@ def process_upload_job(payload: dict) -> dict:
 _LAST_SLOT_TRIGGERED: dict = {}
 
 
+def _build_crew_job_params(persona, db_session, auto_upload: bool = False) -> Optional[dict]:
+    """Builds crew-specific Kaggle worker payload parameters for an AccountPersona."""
+    from web_app.models import CampaignBrief
+    from clipper.core.kaggle_fleet import resolve_crew_for_content_type
+    from clipper.core.anime_source import AnimeSourceResolver
+    from clipper.core.whop_auto import auto_select_campaign, serialize_campaign
+
+    crew = resolve_crew_for_content_type(persona.content_type)
+    job_params = {
+        "content_type": persona.content_type,
+        "auto_upload": auto_upload,
+        "target_platform": persona.schedule_platforms or "all",
+        "aspect_ratio": "9:16",
+        "num_clips": 1,
+    }
+    if crew == "luffy":
+        mode = persona.anime_mode or "particular"
+        if mode == "popular":
+            pop = AnimeSourceResolver().pick_popular_episode(persona.anime_id)
+            ep_num = int(pop.get("episode") or 1)
+        elif mode == "sequential":
+            ep_num = int(persona.anime_episode_cursor or 0) + 1
+        else:
+            ep_num = int(persona.anime_target_episode or 1)
+        job_params.update({
+            "anime_id": persona.anime_id,
+            "anime_name": persona.anime_name,
+            "anime_audio_type": persona.anime_audio_type or "sub",
+            "anime_mode": mode,
+            "episode_num": ep_num,
+            "episode_locked": True,
+        })
+    elif crew == "zoro":
+        if not persona.streamer_url:
+            return None
+        job_params.update({
+            "streamer_name": persona.streamer_name,
+            "streamer_url": persona.streamer_url,
+            "stream_mode": persona.stream_mode or "recent",
+        })
+    else:
+        if persona.content_type in ("whop", "whop_content"):
+            brief = CampaignBrief.query.get(persona.whop_campaign_id) if persona.whop_campaign_id else None
+            c_dict = serialize_campaign(brief) if brief else (auto_select_campaign(db_session, user_id=persona.user_id) or {})
+            if not c_dict:
+                return None
+            job_params["whop_campaign"] = c_dict
+        else:
+            if not persona.podcast_url:
+                return None
+            job_params["podcast_url"] = persona.podcast_url
+    return job_params
+
+
 def run_daily_schedule_tick():
     """
-    Checks all AccountPersonas with daily schedules enabled.
-    At configured HH:MM upload times (respecting videos_per_day), either:
-      - Uploads an existing 'ready' clip via AWS Home SOCKS5 Proxy, OR
-      - Dispatches a fresh Kaggle GPU render job for that account's crew.
+    Autonomous 24/7 Cloud Scheduler & Render-Ahead Buffer:
+      1. Keeps `videos_per_day` finished clips pre-rendered in Google Drive (`in_drive` / `ready`)
+         ahead of time across the Kaggle CPU pool (`CLOUD_AUTO_UPLOAD=false` default).
+      2. When `CLOUD_AUTO_UPLOAD=true` and a slot matches HH:MM, dispatches `upload_job`.
     """
     import json
     from zoneinfo import ZoneInfo
     from web_app.app import app, db
-    from web_app.models import AccountPersona, Clip, CampaignBrief
+    from web_app.models import AccountPersona, Clip, KaggleJob
     from clipper.core.kaggle_fleet import kaggle_fleet, resolve_crew_for_content_type
-    from clipper.core.anime_source import AnimeSourceResolver
-    from clipper.core.whop_auto import auto_select_campaign, serialize_campaign
+
+    cloud_auto_upload = os.getenv("CLOUD_AUTO_UPLOAD", "false").strip().lower() in ("1", "true", "yes")
 
     with app.app_context():
         scheduled_accounts = AccountPersona.query.filter_by(is_active=True, schedule_enabled=True).all()
@@ -353,6 +439,34 @@ def run_daily_schedule_tick():
 
         for persona in scheduled_accounts:
             try:
+                vpd = max(1, int(persona.videos_per_day or 1))
+                crew = resolve_crew_for_content_type(persona.content_type)
+
+                # Phase A: Render-ahead buffer (keeps clips rendered in Drive ready for PC scheduling)
+                buffered_clips = (
+                    Clip.query
+                    .filter_by(account_persona_id=persona.id)
+                    .filter(Clip.status.in_(["ready", "in_drive"]))
+                    .count()
+                )
+                in_flight_jobs = (
+                    KaggleJob.query
+                    .filter_by(account_persona_id=persona.id)
+                    .filter(KaggleJob.status.in_(["queued", "pushed", "running"]))
+                    .count()
+                )
+                if (buffered_clips + in_flight_jobs) < vpd:
+                    job_params = _build_crew_job_params(persona, db.session, auto_upload=cloud_auto_upload)
+                    if job_params:
+                        print(f"[SCHEDULER] 🎬 Render-ahead buffer ({buffered_clips}+{in_flight_jobs}/{vpd}) for {persona.name} -> dispatching Kaggle {crew.upper()}")
+                        kaggle_fleet.dispatch_job(crew=crew, account_persona=persona, job_params=job_params, db_session=db.session)
+                        persona.last_scheduled_dispatch = now_utc
+                        db.session.commit()
+
+                # Phase B: Optional timed cloud upload when explicitly enabled
+                if not cloud_auto_upload:
+                    continue
+
                 try:
                     tz = ZoneInfo(persona.schedule_timezone or "Asia/Kolkata")
                 except Exception:
@@ -369,7 +483,6 @@ def run_daily_schedule_tick():
                 except Exception:
                     upload_times = ["18:00"]
 
-                vpd = max(1, int(persona.videos_per_day or 1))
                 active_slots = [str(t).strip() for t in upload_times[:vpd] if str(t).strip()]
                 if hhmm_now not in active_slots:
                     continue
@@ -378,7 +491,6 @@ def run_daily_schedule_tick():
                 if _LAST_SLOT_TRIGGERED.get(slot_token):
                     continue
 
-                # Count uploads/dispatches already done today (UTC day approximation)
                 day_start_utc = datetime(now_utc.year, now_utc.month, now_utc.day)
                 posted_today = (
                     Clip.query
@@ -392,7 +504,6 @@ def run_daily_schedule_tick():
 
                 _LAST_SLOT_TRIGGERED[slot_token] = True
 
-                # 1. If a ready rendered clip already exists on disk -> queue upload immediately
                 ready_clip = (
                     Clip.query
                     .filter_by(account_persona_id=persona.id, status="ready")
@@ -408,56 +519,84 @@ def run_daily_schedule_tick():
                     })
                     persona.last_scheduled_dispatch = now_utc
                     db.session.commit()
-                    continue
-
-                # 2. Otherwise trigger crew's Kaggle GPU worker with auto_upload=True
-                crew = resolve_crew_for_content_type(persona.content_type)
-                job_params = {
-                    "content_type": persona.content_type,
-                    "auto_upload": True,
-                    "target_platform": persona.schedule_platforms or "all",
-                    "aspect_ratio": "9:16",
-                    "num_clips": 1,
-                }
-                if crew == "luffy":
-                    mode = persona.anime_mode or "particular"
-                    if mode == "popular":
-                        pop = AnimeSourceResolver().pick_popular_episode(persona.anime_id)
-                        ep_num = int(pop.get("episode") or 1)
-                    elif mode == "sequential":
-                        ep_num = int(persona.anime_episode_cursor or 0) + 1
-                    else:
-                        ep_num = int(persona.anime_target_episode or 1)
-                    job_params.update({
-                        "anime_id": persona.anime_id,
-                        "anime_name": persona.anime_name,
-                        "anime_audio_type": persona.anime_audio_type or "sub",
-                        "anime_mode": mode,
-                        "episode_num": ep_num,
-                        "episode_locked": True,
-                    })
-                elif crew == "zoro":
-                    job_params.update({
-                        "streamer_name": persona.streamer_name,
-                        "streamer_url": persona.streamer_url,
-                        "stream_mode": persona.stream_mode or "recent",
-                    })
-                else:
-                    if persona.content_type == "whop":
-                        brief = CampaignBrief.query.get(persona.whop_campaign_id) if persona.whop_campaign_id else None
-                        c_dict = serialize_campaign(brief) if brief else (auto_select_campaign(db.session, user_id=persona.user_id) or {})
-                        job_params["whop_campaign"] = c_dict
-                    else:
-                        if not persona.podcast_url:
-                            continue
-                        job_params["podcast_url"] = persona.podcast_url
-
-                print(f"[SCHEDULER] ⏰ Slot {hhmm_now} due for {persona.name} -> dispatching Kaggle {crew.upper()} job")
-                kaggle_fleet.dispatch_job(crew=crew, account_persona=persona, job_params=job_params, db_session=db.session)
-                persona.last_scheduled_dispatch = now_utc
-                db.session.commit()
             except Exception as sched_err:
                 print(f"[SCHEDULER] ⚠️ Tick error for {persona.id}: {sched_err}")
+
+
+def run_autonomous_discovery_tick():
+    """
+    Periodically syncs Whop campaigns and polls active MonitoredInfluencers so newly
+    ended streams automatically queue Zoro Kaggle CPU renders into the Drive vault.
+    """
+    from web_app.app import app, db
+    from web_app.models import MonitoredInfluencer, ProcessedStream, AccountPersona, KaggleJob
+    from clipper.core.stream_monitor import StreamMonitor
+    from clipper.core.whop_auto import sync_local_campaigns_to_db
+    from clipper.core.kaggle_fleet import kaggle_fleet
+
+    with app.app_context():
+        try:
+            sync_local_campaigns_to_db(db.session)
+        except Exception as whop_err:
+            print(f"[DISCOVERY] Whop campaign sync notice: {whop_err}")
+
+        active_infs = MonitoredInfluencer.query.filter_by(is_active=True).all()
+        if not active_infs:
+            return
+
+        monitor = StreamMonitor()
+        for inf in active_infs:
+            try:
+                streams = monitor.fetch_completed_streams(inf.channel_url, limit=2)
+                for s in streams:
+                    sid = str(s.get("stream_id") or "").strip()
+                    if not sid:
+                        continue
+                    exists = ProcessedStream.query.filter_by(influencer_id=inf.id, stream_id=sid).first()
+                    if exists:
+                        continue
+
+                    ps = ProcessedStream(
+                        influencer_id=inf.id,
+                        account_persona_id=inf.account_persona_id,
+                        stream_id=sid,
+                        stream_title=str(s.get("title") or inf.channel_name)[:240],
+                        stream_url=str(s.get("url") or inf.channel_url),
+                        duration=float(s.get("duration") or 0.0),
+                        status="queued",
+                    )
+                    db.session.add(ps)
+                    db.session.commit()
+
+                    persona = AccountPersona.query.filter_by(id=inf.account_persona_id).first() if inf.account_persona_id else None
+                    if persona:
+                        in_flight = (
+                            KaggleJob.query
+                            .filter_by(account_persona_id=persona.id)
+                            .filter(KaggleJob.status.in_(["queued", "pushed", "running"]))
+                            .count()
+                        )
+                        if in_flight < 2:
+                            kaggle_fleet.dispatch_job(
+                                crew="zoro",
+                                account_persona=persona,
+                                job_params={
+                                    "content_type": "livestream",
+                                    "streamer_name": inf.channel_name,
+                                    "streamer_url": inf.channel_url,
+                                    "target_video_url": ps.stream_url,
+                                    "stream_mode": "recent",
+                                    "auto_upload": False,
+                                    "target_platform": inf.target_platform or "all",
+                                    "aspect_ratio": "9:16",
+                                    "num_clips": max(1, min(3, int(inf.num_clips or 1))),
+                                },
+                                db_session=db.session,
+                            )
+                inf.last_checked_at = datetime.utcnow()
+                db.session.commit()
+            except Exception as inf_err:
+                print(f"[DISCOVERY] Stream check notice ({inf.channel_name}): {inf_err}")
 
 
 def execute_job(job: dict) -> bool:
@@ -512,6 +651,9 @@ def run_worker_loop(poll_interval: float = 3.0, once: bool = False):
     print("[WORKER] Waiting for jobs... (Press Ctrl+C to stop)\n")
 
     last_schedule_check = 0.0
+    last_kaggle_reconcile = 0.0
+    last_discovery_check = 0.0
+    discovery_interval = float(os.getenv("AUTONOMOUS_DISCOVERY_INTERVAL_SEC", "1800"))
     try:
         while True:
             now_mono = time.monotonic()
@@ -521,6 +663,21 @@ def run_worker_loop(poll_interval: float = 3.0, once: bool = False):
                     run_daily_schedule_tick()
                 except Exception as tick_err:
                     print(f"[WORKER] Schedule tick warning: {tick_err}")
+
+            if not once and (now_mono - last_kaggle_reconcile) >= 90.0:
+                last_kaggle_reconcile = now_mono
+                try:
+                    from clipper.core.kaggle_fleet import kaggle_fleet
+                    kaggle_fleet.reconcile_in_flight_jobs()
+                except Exception as rec_err:
+                    print(f"[WORKER] Kaggle reconcile notice: {rec_err}")
+
+            if not once and (now_mono - last_discovery_check) >= discovery_interval:
+                last_discovery_check = now_mono
+                try:
+                    run_autonomous_discovery_tick()
+                except Exception as disc_err:
+                    print(f"[WORKER] Discovery tick notice: {disc_err}")
 
             job = queue_manager.dequeue(timeout=int(poll_interval))
 

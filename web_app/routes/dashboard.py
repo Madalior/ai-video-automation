@@ -37,7 +37,7 @@ def dashboard():
 
     total_clips = Clip.query.filter_by(user_id=current_user.id).count()
     posted_clips = Clip.query.filter_by(user_id=current_user.id, status="posted").count()
-    pending_clips = Clip.query.filter_by(user_id=current_user.id, status="ready").count()
+    pending_clips = Clip.query.filter_by(user_id=current_user.id).filter(Clip.status.in_(["ready", "in_drive"])).count()
 
     stats = {
         "total_accounts": len(accounts_data),

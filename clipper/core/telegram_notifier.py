@@ -138,3 +138,63 @@ def send_telegram_alert(
         account_username=account_username,
         campaign_name=campaign_name
     )
+
+
+def get_operator_notifier() -> TelegramNotifier:
+    """Builds a TelegramNotifier from .env or SQLite SystemSetting (`user_id=1`)."""
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        try:
+            from web_app.app import app
+            from web_app.models import SystemSetting
+            with app.app_context():
+                t_row = SystemSetting.query.filter_by(key="telegram_bot_token").first()
+                c_row = SystemSetting.query.filter_by(key="telegram_chat_id").first()
+                token = token or (t_row.value.strip() if t_row and t_row.value else "")
+                chat_id = chat_id or (c_row.value.strip() if c_row and c_row.value else "")
+        except Exception:
+            pass
+    return TelegramNotifier(bot_token=token, chat_id=chat_id)
+
+
+def notify_operator(text: str) -> Dict[str, Any]:
+    """Sends a status notification to the operator's Telegram if configured."""
+    return get_operator_notifier().send_message(text)
+
+
+def send_clip_ready_alert(
+    metadata: Dict[str, Any],
+    drive_res: Dict[str, Any],
+    pending_count: int = 1,
+) -> Dict[str, Any]:
+    """Sends a phone-friendly Telegram summary when a clip finishes rendering to Drive."""
+    import html as _html
+    acct = metadata.get("target_account") or {}
+    handles = acct.get("handles") or {}
+    yt_meta = metadata.get("youtube") or {}
+    crew = str(metadata.get("crew") or "crew").upper()
+
+    handle_parts = [
+        f"{p.upper()}: {_html.escape(h)}"
+        for p, h in handles.items() if h
+    ]
+    handles_line = " | ".join(handle_parts) if handle_parts else _html.escape(str(acct.get("channel_name") or acct.get("account_id") or "Channel"))
+    drive_url = drive_res.get("folder_url") or ""
+    drive_line = (
+        f"📁 <b>Google Drive:</b> <a href=\"{_html.escape(drive_url)}\">Open Video &amp; Metadata</a>"
+        if drive_url
+        else f"💾 <b>Staged on AWS:</b> <code>{_html.escape(str(drive_res.get('staging_dir') or 'ready'))}</code>\n<i>(Connect Google Drive once on PC to auto-upload to Drive)</i>"
+    )
+
+    text = (
+        f"🎬 <b>NEW VIDEO READY TO SCHEDULE</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🏴‍☠️ <b>Crew:</b> {crew} | <b>Account:</b> <code>{_html.escape(str(acct.get('account_id') or ''))}</code>\n"
+        f"📺 <b>Channel(s):</b> {handles_line}\n"
+        f"📝 <b>YT Title:</b> {_html.escape(str(yt_meta.get('title') or 'Clip'))}\n"
+        f"🏷️ <b>Tags:</b> <code>{_html.escape(', '.join((yt_meta.get('tags') or [])[:6]))}</code>\n"
+        f"{drive_line}\n"
+        f"📦 <b>Queue Waiting:</b> {pending_count} video(s) ready when you're on PC"
+    )
+    return notify_operator(text)

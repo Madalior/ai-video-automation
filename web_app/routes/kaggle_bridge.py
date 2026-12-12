@@ -133,9 +133,69 @@ def update_kaggle_progress(job_id):
     return jsonify({"success": True})
 
 
+@kaggle_bridge_bp.route("/api/kaggle/bootstrap-assets", methods=["GET"])
+def get_kaggle_bootstrap_assets():
+    """Serves runtime AI/source keys and Telegram session over HTTPS to authenticated Kaggle workers."""
+    if not _verify_cluster_token():
+        return jsonify({"success": False, "error": "Unauthorized"}), 401
+
+    import base64
+    env_keys = (
+        "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "NVIDIA_API_KEY",
+        "OPENAI_API_KEY", "TELEGRAM_API_ID", "TELEGRAM_API_HASH", "HUGGINGFACE_TOKEN",
+        "WHOP_API_KEY", "ANIME_SOURCE_URL_TEMPLATE", "ANIME_SOURCE_API_KEY",
+        "ANIME_SOURCE_CMD_TEMPLATE", "GEMINI_MODEL_NAME", "GEMINI_VISION_MODEL", "GROQ_MODEL_NAME",
+    )
+    env_payload = {k: os.getenv(k, "").strip() for k in env_keys if os.getenv(k, "").strip()}
+
+    tg_b64 = ""
+    tg_file = PROJECT_ROOT / "telegram_anime_session.session"
+    if tg_file.exists():
+        try:
+            tg_b64 = base64.b64encode(tg_file.read_bytes()).decode("ascii")
+        except Exception:
+            tg_b64 = ""
+
+    return jsonify({"success": True, "env": env_payload, "telegram_session_b64": tg_b64})
+
+
+def finalize_delivered_clip(clip, persona, video_path: Path, base_title: str, crew: str, source_url: str = "", whop_campaign=None, extra_meta=None) -> dict:
+    """
+    Generates per-platform channel metadata, stages/uploads video + metadata.json
+    to Google Drive, updates Clip record, and notifies Telegram.
+    """
+    from clipper.core.drive_vault import generate_channel_metadata, upload_clip_to_drive
+    from clipper.core.telegram_notifier import send_clip_ready_alert
+
+    meta = generate_channel_metadata(
+        persona=persona or {"id": clip.account_persona_id or "default", "name": clip.account_persona_id or "Channel"},
+        base_title=base_title,
+        crew=crew,
+        source_url=source_url,
+        whop_campaign=whop_campaign,
+        clip_id=clip.id,
+        extra_meta=extra_meta,
+    )
+    drive_res = upload_clip_to_drive(video_path, meta)
+
+    yt_m = meta.get("youtube") or {}
+    clip.title = yt_m.get("title") or clip.title
+    clip.hook = yt_m.get("description") or clip.hook
+    clip.hashtags = json.dumps(yt_m.get("tags") or [])
+    clip.metadata_json = json.dumps(meta, ensure_ascii=False)
+    clip.drive_folder_id = drive_res.get("folder_id", "")
+    clip.drive_url = drive_res.get("folder_url", "")
+    clip.status = "in_drive" if drive_res.get("uploaded_to_drive") else "ready"
+    db.session.commit()
+
+    pending_cnt = Clip.query.filter(Clip.status.in_(["ready", "in_drive"])).count()
+    send_clip_ready_alert(meta, drive_res, pending_count=pending_cnt)
+    return {"metadata": meta, "drive": drive_res}
+
+
 @kaggle_bridge_bp.route("/api/kaggle/deliver/<string:job_id>", methods=["POST"])
 def deliver_kaggle_video(job_id):
-    """Receives rendered MP4 from Kaggle T4 GPU and registers a Clip ready for upload."""
+    """Receives rendered MP4 from Kaggle worker, generates channel metadata, saves to Drive & pings Telegram."""
     if not _verify_cluster_token():
         return jsonify({"success": False, "error": "Unauthorized"}), 401
 
@@ -163,23 +223,41 @@ def deliver_kaggle_video(job_id):
     persona = AccountPersona.query.filter_by(id=acc_id).first()
     uid = persona.user_id if persona else 1
     payload = json.loads(job.payload_json or "{}")
+    base_title = meta.get("title") or f"[{job.crew.upper()}] {dest_path.stem}"
+    src_url = meta.get("source_url") or payload.get("streamer_url") or payload.get("podcast_url") or f"kaggle://{job.kaggle_kernel_slug}"
 
     clip = Clip(
         user_id=uid,
         account_persona_id=acc_id,
-        source_url=meta.get("source_url") or payload.get("streamer_url") or payload.get("podcast_url") or f"kaggle://{job.kaggle_kernel_slug}",
+        source_url=src_url,
         clip_path=str(dest_path),
-        title=meta.get("title") or f"[{job.crew.upper()}] {dest_path.stem}",
+        title=base_title,
         status="ready",
         platform=payload.get("target_platform") or "all",
         crew=job.crew,
         kaggle_job_id=job.job_id,
     )
     db.session.add(clip)
+    db.session.flush()
 
+    fin = finalize_delivered_clip(
+        clip=clip,
+        persona=persona,
+        video_path=dest_path,
+        base_title=base_title,
+        crew=job.crew,
+        source_url=src_url,
+        whop_campaign=meta.get("whop_campaign") or payload.get("whop_campaign"),
+        extra_meta=meta,
+    )
+
+    drive_info = fin.get("drive") or {}
     job.status = "rendered"
     job.output_video_path = str(dest_path)
-    job.stage_message = f"Delivered {safe_name} to AWS Master"
+    job.stage_message = (
+        f"Saved to Google Drive ({safe_name})" if drive_info.get("uploaded_to_drive")
+        else f"Delivered {safe_name} to AWS Vault"
+    )
     job.completed_at = datetime.utcnow()
     job.updated_at = datetime.utcnow()
 
@@ -197,10 +275,12 @@ def deliver_kaggle_video(job_id):
         "crew": job.crew,
         "clip_id": clip.id,
         "filename": safe_name,
+        "drive_url": clip.drive_url,
     })
 
-    # Optional immediate auto-upload if requested by trigger
-    if payload.get("auto_upload"):
+    # Cloud auto-upload runs only if explicitly opted in (default: PC uploads via Drive vault)
+    cloud_auto_upload = os.getenv("CLOUD_AUTO_UPLOAD", "false").strip().lower() in ("1", "true", "yes")
+    if cloud_auto_upload and payload.get("auto_upload"):
         try:
             from clipper.core.queue_manager import queue_manager
             queue_manager.enqueue("upload_job", {
@@ -211,4 +291,10 @@ def deliver_kaggle_video(job_id):
         except Exception as q_err:
             print(f"[KAGGLE_BRIDGE] Auto-upload enqueue notice: {q_err}")
 
-    return jsonify({"success": True, "clip_id": clip.id, "path": str(dest_path)})
+    return jsonify({
+        "success": True,
+        "clip_id": clip.id,
+        "path": str(dest_path),
+        "drive_url": clip.drive_url,
+        "uploaded_to_drive": drive_info.get("uploaded_to_drive", False),
+    })

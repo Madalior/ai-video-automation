@@ -364,6 +364,9 @@ class Clip(db.Model):
     platform             = db.Column(db.String(30), default="youtube")
     crew                 = db.Column(db.String(20), default="luffy")
     kaggle_job_id        = db.Column(db.String(64), default="")
+    drive_folder_id      = db.Column(db.String(120), default="")
+    drive_url            = db.Column(db.Text, default="")
+    metadata_json        = db.Column(db.Text, default="")
     published_at         = db.Column(db.DateTime, nullable=True)
     is_viral             = db.Column(db.Boolean, default=False)
     viral_criteria_views = db.Column(db.Integer, default=1000)
@@ -596,6 +599,9 @@ def migrate_db():
                 ("platform", "VARCHAR(30) DEFAULT 'youtube'"),
                 ("crew", "VARCHAR(20) DEFAULT 'luffy'"),
                 ("kaggle_job_id", "VARCHAR(64) DEFAULT ''"),
+                ("drive_folder_id", "VARCHAR(120) DEFAULT ''"),
+                ("drive_url", "TEXT DEFAULT ''"),
+                ("metadata_json", "TEXT DEFAULT ''"),
                 ("published_at", "DATETIME"),
             ]
             for col_name, col_def in clip_cols:

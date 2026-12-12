@@ -1,0 +1,155 @@
+"""
+Going Merry — Local PC Google Drive Queue & Batch Upload/Schedule Helper
+========================================================================
+Run on your Windows PC whenever you're free to:
+  1. Authorize Google Drive once (`--auth`)
+  2. Inspect waiting clips & generated metadata per channel (`--list`)
+  3. Pull queued videos + metadata.json locally (`--pull`) so you or
+     Antigravity Browser can review/schedule them
+  4. Batch-upload waiting clips using your saved PC Chrome/Edge sessions
+     on Home WiFi (`--upload`), then move Drive items to GoingMerry_Done.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+from dotenv import load_dotenv
+
+load_dotenv(ROOT_DIR / ".env", override=False)
+
+from clipper.core.drive_vault import (
+    authorize_drive_interactive,
+    download_queued_item,
+    list_queued_items,
+    mark_queued_item_done,
+)
+from clipper.core.telegram_notifier import notify_operator
+
+PC_PULL_ROOT = ROOT_DIR / "temp" / "pc_schedule_queue"
+
+
+def cmd_auth() -> None:
+    tok = authorize_drive_interactive()
+    print(f"[DRIVE] ✅ Authorized! Saved token to {tok}")
+    print("[DRIVE] Sync this file to AWS (/app/youtube_tokens/gdrive_token.json) so cloud renders auto-upload to Drive.")
+
+
+def cmd_list(account_id: str | None = None) -> None:
+    items = list_queued_items(account_id=account_id)
+    if not items:
+        print("[DRIVE] Queue is empty (no waiting videos).")
+        return
+    print(f"\n=== WAITING CLIPS IN QUEUE ({len(items)}) ===")
+    for idx, it in enumerate(items, 1):
+        meta = it.get("metadata") or {}
+        acct = meta.get("target_account") or {}
+        handles = acct.get("handles") or {}
+        yt = meta.get("youtube") or {}
+        print(f"\n[{idx}] {it['video_name']} ({it['source']})")
+        print(f"    Account ID : {acct.get('account_id', '?')} ({acct.get('channel_name', '')})")
+        print(f"    Channels   : YT={handles.get('youtube', '')} | IG={handles.get('instagram', '')} | FB={handles.get('facebook', '')}")
+        print(f"    YT Title   : {yt.get('title', '')}")
+        print(f"    Tags       : {', '.join(yt.get('tags') or [])}")
+        if it.get("folder_url"):
+            print(f"    Drive URL  : {it['folder_url']}")
+
+
+def cmd_pull(account_id: str | None = None) -> None:
+    items = list_queued_items(account_id=account_id)
+    if not items:
+        print("[DRIVE] Nothing to pull.")
+        return
+    for idx, it in enumerate(items, 1):
+        acct = (it.get("metadata") or {}).get("target_account") or {}
+        acc_folder = acct.get("account_id") or "default"
+        dest = PC_PULL_ROOT / acc_folder
+        mp4 = download_queued_item(it, dest)
+        print(f"[{idx}/{len(items)}] Pulled -> {mp4}")
+
+
+def cmd_upload(account_id: str | None = None, platforms: str = "", visible: bool = True, delete_drive_video: bool = False) -> None:
+    from clipper.uploader.uploader_manager import LocalUploaderManager
+
+    items = list_queued_items(account_id=account_id)
+    if not items:
+        print("[DRIVE] Nothing waiting in queue.")
+        return
+
+    uploader = LocalUploaderManager()
+    for idx, it in enumerate(items, 1):
+        meta = it.get("metadata") or {}
+        acct = meta.get("target_account") or {}
+        acc_id = str(acct.get("account_id") or account_id or "default")
+        target_plats = platforms or str(acct.get("schedule_platforms") or "all")
+        dest = PC_PULL_ROOT / acc_id
+        mp4_path = download_queued_item(it, dest)
+
+        yt = meta.get("youtube") or {}
+        ig = meta.get("instagram") or {}
+        title = yt.get("title") or mp4_path.stem
+        caption = yt.get("description") or ig.get("caption") or title
+        tags = yt.get("tags") or ig.get("hashtags") or []
+
+        print(f"\n[{idx}/{len(items)}] Uploading '{title}' for [{acc_id}] -> {target_plats}")
+        res = uploader.publish_clip(
+            video_path=str(mp4_path),
+            title=title,
+            caption=caption,
+            hashtags=tags,
+            target_platform=target_plats,
+            account_id=acc_id,
+            headless=not visible,
+        )
+        plat_map = res.get("platforms") or {}
+        ok_urls = []
+        for p_name, p_res in plat_map.items():
+            if isinstance(p_res, dict) and p_res.get("status") in ("success", "uploaded"):
+                ok_urls.append(f"{p_name.upper()}: {p_res.get('url') or 'uploaded'}")
+
+        if ok_urls:
+            mark_queued_item_done(it, delete_video=delete_drive_video)
+            summary = " | ".join(ok_urls)
+            print(f"[DONE] Moved to GoingMerry_Done -> {summary}")
+            notify_operator(f"✅ <b>Scheduled/Uploaded on PC</b>\n🎬 {title}\n👤 <code>{acc_id}</code>\n🔗 {summary}")
+        else:
+            print(f"[WARN] No platform reported success; keeping item in queue: {json.dumps(plat_map, default=str)[:300]}")
+
+
+def main():
+    p = argparse.ArgumentParser(description="Going Merry PC Google Drive Queue Helper")
+    p.add_argument("--auth", action="store_true", help="Authorize Google Drive access once")
+    p.add_argument("--list", action="store_true", help="List waiting videos + metadata in Drive queue")
+    p.add_argument("--pull", action="store_true", help="Download waiting clips + metadata to temp/pc_schedule_queue")
+    p.add_argument("--upload", action="store_true", help="Download & upload waiting clips via local browser profiles")
+    p.add_argument("--account", default="", help="Filter by account_id (e.g. acc_test_demo)")
+    p.add_argument("--platforms", default="", help="Override platforms (e.g. youtube,instagram,facebook)")
+    p.add_argument("--headless", action="store_true", help="Run uploads headless instead of visible Chrome")
+    p.add_argument("--prune-drive", action="store_true", help="Delete heavy MP4 from Drive after successful upload")
+    args = p.parse_args()
+
+    acc_filter = args.account.strip() or None
+    if args.auth:
+        cmd_auth()
+    elif args.pull:
+        cmd_pull(account_id=acc_filter)
+    elif args.upload:
+        cmd_upload(account_id=acc_filter, platforms=args.platforms.strip(), visible=not args.headless, delete_drive_video=args.prune_drive)
+    else:
+        cmd_list(account_id=acc_filter)
+
+
+if __name__ == "__main__":
+    main()

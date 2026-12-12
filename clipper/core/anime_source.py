@@ -16,6 +16,7 @@ Configuration via environment variables (.env):
 import os
 import re
 import json
+import time
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -246,7 +247,18 @@ class AnimeSourceResolver:
                 if ff_res.returncode == 0 and target_mp4.exists() and target_mp4.stat().st_size > 10_000:
                     return str(target_mp4)
 
-        # 3. Legacy Telegram fallback for One Piece (MAL ID 21)
+        # 3. Built-in cross-platform zokoanime.video Playwright HLS fetcher
+        if str(anime_id).strip().isdigit():
+            zoko_file = self._download_via_zokoanime(
+                anime_id=str(anime_id).strip(),
+                episode_num=int(episode_num),
+                audio=audio,
+                target_mp4=target_mp4,
+            )
+            if zoko_file:
+                return zoko_file
+
+        # 4. Legacy Telegram fallback for One Piece (MAL ID 21)
         if str(anime_id).strip() == "21" or "one piece" in anime_name.lower():
             try:
                 from fetch_telegram_anime import fetch_episode_sync
@@ -260,4 +272,95 @@ class AnimeSourceResolver:
             except Exception as exc:
                 print(f"[ANIME_SOURCE] Telegram fallback notice: {exc}")
 
+        return None
+
+    def _download_via_zokoanime(self, anime_id: str, episode_num: int, audio: str, target_mp4: Path, timeout_sec: int = 45) -> Optional[str]:
+        """Captures master.m3u8 from zokoanime.video using headless Playwright Chromium and downloads via yt-dlp."""
+        page_url = f"https://zokoanime.video/stream/mal/{anime_id}/{episode_num}/{audio}"
+        stream_url = None
+        print(f"[ANIME_SOURCE] Probing {page_url} for master.m3u8...")
+        try:
+            try:
+                from patchright.sync_api import sync_playwright
+            except ImportError:
+                from playwright.sync_api import sync_playwright
+        except ImportError:
+            print("[ANIME_SOURCE] Playwright not installed; skipping zokoanime source.")
+            return None
+
+        try:
+            with sync_playwright() as p:
+                launch_args = ["--disable-blink-features=AutomationControlled"]
+                if os.name == "posix":
+                    launch_args.extend(["--no-sandbox", "--disable-dev-shm-usage"])
+                browser = p.chromium.launch(headless=True, args=launch_args)
+                try:
+                    context = browser.new_context(
+                        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                        viewport={"width": 1280, "height": 720},
+                    )
+                    page = context.new_page()
+
+                    def _on_req(req):
+                        nonlocal stream_url
+                        if stream_url:
+                            return
+                        try:
+                            from urllib.parse import urlparse
+                            if urlparse(req.url).path.endswith("master.m3u8"):
+                                stream_url = req.url
+                        except Exception:
+                            pass
+
+                    page.on("request", _on_req)
+                    page.goto(page_url, wait_until="domcontentloaded", timeout=30000)
+
+                    deadline = time.time() + timeout_sec
+                    clicked = False
+                    start_t = time.time()
+                    while not stream_url and time.time() < deadline:
+                        if not clicked and (time.time() - start_t) > 5.0:
+                            try:
+                                page.mouse.click(400, 300)
+                            except Exception:
+                                pass
+                            clicked = True
+                        page.wait_for_timeout(400)
+                finally:
+                    browser.close()
+        except Exception as exc:
+            print(f"[ANIME_SOURCE] zokoanime browser probe notice: {exc}")
+            return None
+
+        if not stream_url:
+            print(f"[ANIME_SOURCE] master.m3u8 not captured for {page_url}.")
+            return None
+
+        print(f"[ANIME_SOURCE] Captured HLS stream -> downloading {target_mp4.name}...")
+        try:
+            import yt_dlp
+            out_stem = str(target_mp4.with_suffix(""))
+            ydl_opts = {
+                "outtmpl": out_stem + ".%(ext)s",
+                "format": "best",
+                "hls_prefer_native": True,
+                "retries": 5,
+                "quiet": True,
+                "no_warnings": True,
+                "http_headers": {
+                    "Referer": "https://zokoanime.video/",
+                    "Origin": "https://zokoanime.video",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                },
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                ydl.download([stream_url])
+            if target_mp4.exists() and target_mp4.stat().st_size > 10_000:
+                return str(target_mp4)
+            # Handle if yt-dlp produced non-.mp4 extension
+            for cand in target_mp4.parent.glob(f"{target_mp4.stem}.*"):
+                if cand.is_file() and cand.stat().st_size > 10_000:
+                    return str(cand)
+        except Exception as dl_err:
+            print(f"[ANIME_SOURCE] zokoanime download notice: {dl_err}")
         return None

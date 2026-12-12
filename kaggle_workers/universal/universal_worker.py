@@ -214,10 +214,50 @@ def _hydrate_repo():
     print(f"[REPO] Cloned {git_url} -> {REPO_DIR}")
 
 
+def _bootstrap_from_hub(cfg: Dict[str, Any]) -> None:
+    """Fetches missing runtime AI/Telegram keys and session assets from AWS Hub over HTTPS."""
+    master_url = (cfg.get("aws_master_url") or os.getenv("AWS_MASTER_URL") or "").rstrip("/")
+    token = cfg.get("cluster_token") or os.getenv("CLUSTER_SECRET_TOKEN") or ""
+    if not master_url or not token:
+        return
+    try:
+        import base64
+        import requests
+        res = requests.get(
+            f"{master_url}/api/kaggle/bootstrap-assets",
+            headers={"X-Cluster-Token": token},
+            timeout=15,
+        )
+        if res.status_code != 200:
+            return
+        data = res.json()
+        hydrated = []
+        for ek, ev in (data.get("env") or {}).items():
+            if ek and ev and not os.environ.get(ek):
+                os.environ[ek] = str(ev)
+                hydrated.append(ek)
+        if hydrated:
+            print(f"[BOOTSTRAP] Synced {len(hydrated)} runtime key(s) from Hub.")
+        tg_b64 = data.get("telegram_session_b64")
+        if tg_b64:
+            tg_target = REPO_DIR / "telegram_anime_session.session"
+            tg_target.parent.mkdir(parents=True, exist_ok=True)
+            tg_target.write_bytes(base64.b64decode(tg_b64))
+            os.environ["TELEGRAM_SESSION_FILE"] = str(tg_target.with_suffix(""))
+            print("[BOOTSTRAP] Synced Telegram anime session from Hub.")
+    except Exception as exc:
+        print(f"[BOOTSTRAP] Hub asset sync notice: {exc}")
+
+
 def setup_superset_environment(cfg: Dict[str, Any]):
     load_kaggle_secrets()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     JOBS_TMP_ROOT.mkdir(parents=True, exist_ok=True)
+
+    has_gpu = (
+        bool(shutil.which("nvidia-smi"))
+        and subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).returncode == 0
+    )
 
     subprocess.run("apt-get update -qq && apt-get install -y -qq ffmpeg curl git fonts-dejavu-core", shell=True)
     if shutil.which("node") is None:
@@ -237,16 +277,17 @@ def setup_superset_environment(cfg: Dict[str, Any]):
         "numpy>=1.24.0",
         "Pillow>=10.0.0",
         "soundfile>=0.12.0",
-        "nvidia-cublas-cu12",
-        "nvidia-cudnn-cu12",
         "playwright>=1.45.0",
         "telethon>=1.36.0",
         "demucs>=4.0.0",
     ]
+    if has_gpu:
+        pip_pkgs.extend(["nvidia-cublas-cu12", "nvidia-cudnn-cu12"])
     subprocess.run([sys.executable, "-m", "pip", "install", "-q"] + pip_pkgs, check=True)
     subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=False)
     subprocess.run([sys.executable, "-m", "playwright", "install-deps", "chromium"], check=False)
 
+    _bootstrap_from_hub(cfg)
     _hydrate_repo()
 
     # Configure attached Kaggle runtime assets (cookies + Telegram session)
@@ -269,9 +310,11 @@ def setup_superset_environment(cfg: Dict[str, Any]):
     if cfg.get("anime_source_cmd_template"):
         os.environ["ANIME_SOURCE_CMD_TEMPLATE"] = cfg["anime_source_cmd_template"]
 
-    has_gpu = bool(shutil.which("nvidia-smi")) and subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).returncode == 0
     os.environ["WHISPER_DEVICE"] = "cuda" if has_gpu else "cpu"
     os.environ["WHISPER_COMPUTE_TYPE"] = "float16" if has_gpu else "int8"
+    os.environ["DEMUCS_DEVICE"] = "cuda" if has_gpu else "cpu"
+    if not has_gpu:
+        os.environ["THOUSAND_SUNNY_USE_NVENC"] = "0"
 
     if str(REPO_DIR) not in sys.path:
         sys.path.insert(0, str(REPO_DIR))

@@ -505,7 +505,8 @@ def get_account_telemetry(persona, db_session) -> Dict[str, Any]:
             "likes": int(c.likes or 0),
             "comments": int(c.comments or 0),
             "status": c.status or "ready",
-            "post_url": c.post_url or "",
+            "post_url": c.post_url or getattr(c, "drive_url", "") or "",
+            "drive_url": getattr(c, "drive_url", "") or "",
             "clip_path": c.clip_path or "",
             "created_at": c.created_at.strftime("%Y-%m-%d %H:%M") if c.created_at else "",
         })
