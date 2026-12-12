@@ -149,12 +149,16 @@ def get_kaggle_bootstrap_assets():
     env_payload = {k: os.getenv(k, "").strip() for k in env_keys if os.getenv(k, "").strip()}
 
     tg_b64 = ""
-    tg_file = PROJECT_ROOT / "telegram_anime_session.session"
-    if tg_file.exists():
-        try:
-            tg_b64 = base64.b64encode(tg_file.read_bytes()).decode("ascii")
-        except Exception:
-            tg_b64 = ""
+    for tg_cand in (
+        PROJECT_ROOT / "telegram_anime_session.session",
+        PROJECT_ROOT / "instance" / "telegram_anime_session.session",
+    ):
+        if tg_cand.exists():
+            try:
+                tg_b64 = base64.b64encode(tg_cand.read_bytes()).decode("ascii")
+                break
+            except Exception:
+                tg_b64 = ""
 
     return jsonify({"success": True, "env": env_payload, "telegram_session_b64": tg_b64})
 

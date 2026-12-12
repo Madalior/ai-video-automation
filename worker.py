@@ -21,6 +21,7 @@ import argparse
 import traceback
 from datetime import datetime
 from pathlib import Path
+from typing import Optional
 
 # Add project root
 ROOT_DIR = Path(__file__).resolve().parent

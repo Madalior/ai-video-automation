@@ -22,7 +22,14 @@ load_dotenv()
 
 API_ID = int(os.getenv("TELEGRAM_API_ID", "38405840"))
 API_HASH = os.getenv("TELEGRAM_API_HASH", "f4fbe82dae9571225d56aaad91cf8349")
-SESSION_FILE = os.getenv("TELEGRAM_SESSION_FILE", "telegram_anime_session")
+_ROOT = Path(__file__).resolve().parent
+_DEFAULT_TG_SESSION = (
+    str(_ROOT / "instance" / "telegram_anime_session")
+    if (_ROOT / "instance" / "telegram_anime_session.session").exists()
+    and not (_ROOT / "telegram_anime_session.session").exists()
+    else str(_ROOT / "telegram_anime_session")
+)
+SESSION_FILE = os.getenv("TELEGRAM_SESSION_FILE", _DEFAULT_TG_SESSION)
 
 
 def _match_episode_number(fname: str, episode_num: int) -> bool:
