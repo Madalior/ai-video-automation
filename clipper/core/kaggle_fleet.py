@@ -67,8 +67,8 @@ POOL_NODE_FALLBACKS = (
 UNIVERSAL_SPEC = {
     "worker_dir": "universal",
     "code_file": "universal_worker.py",
-    "default_slug_suffix": "going-merry-universal-gpu",
-    "title": "Going Merry Universal 3-Crew GPU Worker",
+    "default_slug_suffix": "going-merry-universal-3-crew-cpu",
+    "title": "Going Merry Universal 3-Crew CPU",
 }
 
 
@@ -569,12 +569,21 @@ class KaggleFleetManager:
                 )
                 worker_file.write_text(code_text, encoding="utf-8")
 
-                api.kernels_push(str(stage_dir))
+                push_resp = api.kernels_push(str(stage_dir))
+                if isinstance(push_resp, dict):
+                    returned_ref = push_resp.get("ref") or ""
+                    if isinstance(returned_ref, str) and "/" in returned_ref:
+                        slug = returned_ref.strip()
+                else:
+                    returned_ref = getattr(push_resp, "ref", None)
+                    if isinstance(returned_ref, str) and "/" in returned_ref:
+                        slug = returned_ref.strip()
 
             accel_label = "T4 GPU" if use_gpu else "CPU"
             job_row.kaggle_account = resolved_user or creds.get("node_id") or job_row.kaggle_account
             job_row.kaggle_kernel_slug = slug
             job_row.status = "pushed"
+            job_row.error_msg = ""
             job_row.stage_message = f"Pushed {job_row.crew.upper()} to Kaggle {accel_label} ({slug})"
             job_row.updated_at = datetime.utcnow()
             db_session.commit()

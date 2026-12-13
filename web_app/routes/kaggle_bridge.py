@@ -257,6 +257,7 @@ def deliver_kaggle_video(job_id):
 
     drive_info = fin.get("drive") or {}
     job.status = "rendered"
+    job.error_msg = ""
     job.output_video_path = str(dest_path)
     job.stage_message = (
         f"Saved to Google Drive ({safe_name})" if drive_info.get("uploaded_to_drive")
