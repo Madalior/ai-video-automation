@@ -47,6 +47,22 @@ def cmd_auth() -> None:
     print("[DRIVE] Sync this file to AWS (/app/youtube_tokens/gdrive_token.json) so cloud renders auto-upload to Drive.")
 
 
+def cmd_connect(account_id: str, platforms: str = "youtube") -> None:
+    from clipper.uploader.browser_engine import BrowserEngine
+
+    acc_id = account_id.strip() or "acc_test_demo"
+    raw = platforms.strip().lower() or "youtube"
+    if raw == "all":
+        plat_list = ["youtube", "instagram", "facebook", "tiktok"]
+    else:
+        plat_list = [p.strip() for p in raw.split(",") if p.strip()]
+
+    engine = BrowserEngine()
+    for plat in plat_list:
+        ok = engine.interactive_login(account_id=acc_id, platform=plat, auto_detect=True)
+        print(f"[CONNECT] {plat.title()} ({acc_id}): {'✅ saved' if ok else '⚠️ closed before confirmation'}")
+
+
 def cmd_list(account_id: str | None = None) -> None:
     items = list_queued_items(account_id=account_id)
     if not items:
@@ -143,6 +159,7 @@ def cmd_upload(
 def main():
     p = argparse.ArgumentParser(description="Going Merry PC Google Drive Queue Helper")
     p.add_argument("--auth", action="store_true", help="Authorize Google Drive access once")
+    p.add_argument("--connect", default="", help="Open clean Chrome to connect account (e.g. youtube, instagram, facebook, tiktok, all)")
     p.add_argument("--list", action="store_true", help="List waiting videos + metadata in Drive queue")
     p.add_argument("--pull", action="store_true", help="Download waiting clips + metadata to temp/pc_schedule_queue")
     p.add_argument("--upload", action="store_true", help="Download & upload waiting clips via local browser profiles")
@@ -158,6 +175,8 @@ def main():
     acc_filter = args.account.strip() or None
     if args.auth:
         cmd_auth()
+    elif args.connect:
+        cmd_connect(account_id=acc_filter or "acc_test_demo", platforms=args.connect)
     elif args.pull:
         cmd_pull(account_id=acc_filter)
     elif args.upload:

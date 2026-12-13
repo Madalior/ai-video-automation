@@ -45,6 +45,47 @@ class BrowserEngine:
     def __init__(self, profile_manager: Optional[ProfileManager] = None):
         self.profile_mgr = profile_manager or ProfileManager()
 
+    def _resolve_profile_dirs(self, account_id: str, platform: Optional[str] = None):
+        """Returns (session_dir, safe_session_dir, use_channel) consistently for open_session & interactive_login."""
+        session_dir = self.profile_mgr.base_dir / "sessions" / account_id
+        session_dir.mkdir(parents=True, exist_ok=True)
+        platform_str = (platform or "").lower()
+
+        if sys.platform != "win32":
+            safe_session_dir = session_dir / (f"{platform_str}_profile" if platform_str else "uploader_session")
+            use_channel = None
+        else:
+            local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
+            if platform_str:
+                candidate_dirs = [
+                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform_str}_profile",
+                    session_dir / f"{platform_str}_profile",
+                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "uploader_session",
+                    session_dir / "uploader_session",
+                ]
+            else:
+                candidate_dirs = [
+                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "youtube_profile",
+                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "uploader_session",
+                    session_dir / "uploader_session",
+                ]
+            safe_session_dir = next((d for d in candidate_dirs if d.exists()), candidate_dirs[0])
+
+            chrome_exe_candidates = [
+                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            ]
+            has_chrome = any(os.path.exists(p) for p in chrome_exe_candidates)
+            edge_exe_candidates = [
+                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+            ]
+            has_edge = any(os.path.exists(p) for p in edge_exe_candidates)
+            use_channel = "chrome" if has_chrome else ("msedge" if has_edge else None)
+
+        safe_session_dir.mkdir(parents=True, exist_ok=True)
+        return session_dir, safe_session_dir, use_channel
+
     @contextmanager
     def open_session(
         self,
@@ -63,54 +104,8 @@ class BrowserEngine:
             self.profile_mgr.add_account(account_id)
             account = self.profile_mgr.get_account(account_id)
 
-        # Workspace session directory
-        session_dir = self.profile_mgr.base_dir / "sessions" / account_id
-        session_dir.mkdir(parents=True, exist_ok=True)
-
         platform_str = (platform or "").lower()
-
-        if sys.platform != "win32":
-            if platform_str:
-                safe_session_dir = session_dir / f"{platform_str}_profile"
-            else:
-                safe_session_dir = session_dir / "uploader_session"
-            use_channel = None
-        else:
-            local_app_data = os.environ.get("LOCALAPPDATA", r"C:\Users\vijay\AppData\Local")
-            
-            # Locate the correct persistent profile directory
-            if platform_str:
-                candidate_dirs = [
-                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / f"{platform_str}_profile",
-                    session_dir / f"{platform_str}_profile",
-                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "uploader_session",
-                    session_dir / "uploader_session"
-                ]
-            else:
-                candidate_dirs = [
-                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "youtube_profile",
-                    Path(local_app_data) / "GoingMerry" / "profiles" / account_id / "uploader_session",
-                    session_dir / "uploader_session"
-                ]
-
-            safe_session_dir = next((d for d in candidate_dirs if d.exists()), candidate_dirs[0])
-
-            # Select browser channel (Chrome is mandatory for Google/YouTube App-Bound encryption)
-            chrome_exe_candidates = [
-                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-            ]
-            has_chrome = any(os.path.exists(p) for p in chrome_exe_candidates)
-
-            edge_exe_candidates = [
-                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-            ]
-            has_edge = any(os.path.exists(p) for p in edge_exe_candidates)
-
-            use_channel = "chrome" if has_chrome else ("msedge" if has_edge else None)
-
-        safe_session_dir.mkdir(parents=True, exist_ok=True)
+        session_dir, safe_session_dir, use_channel = self._resolve_profile_dirs(account_id, platform_str)
 
         # Clear stale locks
         for lf in ["lockfile", "SingletonLock", "SingletonSocket", "SingletonCookie", "LOCK"]:
@@ -292,26 +287,67 @@ class BrowserEngine:
                 pass
             playwright.stop()
 
-    def interactive_login(self, account_id: str, platform: str = "youtube") -> bool:
+    @staticmethod
+    def _is_platform_login_complete(page: Page, cookies: list, platform: str) -> bool:
+        """Detects when interactive sign-in actually completed (adapted from social-auto-upload)."""
+        u = (page.url or "").lower()
+        cookie_names = {c.get("name") for c in cookies if isinstance(c, dict) and c.get("name")}
+        if platform == "youtube":
+            return (
+                "studio.youtube.com" in u
+                and "/channel/" in u
+                and "accounts.google.com" not in u
+                and "/signin" not in u
+            )
+        if platform == "instagram":
+            if any(bad in u for bad in ("/accounts/login", "/accounts/suspended", "checkpoint", "challenge", "two_factor", "/confirm")):
+                return False
+            try:
+                if page.locator('a[href^="/direct/inbox/"]').count() > 0:
+                    return True
+            except Exception:
+                pass
+            return "sessionid" in cookie_names and "ds_user_id" in cookie_names
+        if platform == "facebook":
+            if any(bad in u for bad in ("/login", "checkpoint", "two_step_verification", "/recover", "/suspended", "/authentication/")):
+                return False
+            if "c_user" in cookie_names and "xs" in cookie_names:
+                try:
+                    return (
+                        page.locator('input[type="file"][accept*="image/"][accept*="video/"]').count() > 0
+                        or page.locator('[aria-label="Create"], [aria-label="Your profile"], a[href*="/latest/home"]').count() > 0
+                    )
+                except Exception:
+                    return True
+            return False
+        if platform == "tiktok":
+            if any(bad in u for bad in ("/login", "captcha", "verify", "passport")):
+                return False
+            return bool({"sessionid", "sid_guard"} & cookie_names)
+        return False
+
+    def interactive_login(self, account_id: str, platform: str = "youtube", auto_detect: bool = True) -> bool:
         """
-        Opens a visible Google Chrome window with the specified profile.
-        Allows the user to log in manually. Once closed, the session is saved permanently.
+        Opens a visible real Chrome window (via Patchright) with an isolated platform profile.
+        Detects completed sign-in automatically (SAU pattern) OR waits for Enter/close,
+        and persists storage_state + cookies.json + status.json cleanly.
         """
-        target_url = PLATFORM_LOGIN_URLS.get(platform.lower(), "https://studio.youtube.com")
+        plat = platform.lower().strip()
+        target_url = PLATFORM_LOGIN_URLS.get(plat, "https://studio.youtube.com")
+        session_dir, safe_session_dir, _ = self._resolve_profile_dirs(account_id, plat)
+
         print("\n" + "=" * 65)
         print(f"🔑 1-TIME LOGIN SESSION FOR ACCOUNT: [{account_id.upper()}]")
-        print(f"🎯 Target Platform: {platform.capitalize()} ({target_url})")
+        print(f"🎯 Target Platform: {plat.capitalize()} ({target_url})")
         print("=" * 65)
-        print("Opening Google Chrome window...")
-        print("👉 Log into your account in the browser.")
-        print("👉 When finished and logged in, simply close the browser window (or press Enter in terminal).\n")
+        print("Opening Google Chrome window (isolated profile)...")
+        print("👉 Log into your account (and pick your channel/page if prompted).")
+        print("👉 Auto-detects sign-in completion and saves session automatically,")
+        print("   or press [ENTER] in this terminal once you're inside.\n")
 
-        with self.open_session(account_id=account_id, headless=False, slow_mo=0) as (context, page):
+        saved_ok = False
+        with self.open_session(account_id=account_id, headless=False, slow_mo=0, platform=plat) as (context, page):
             page.goto(target_url, wait_until="domcontentloaded", timeout=60000)
-            
-            # Wait for user to finish (either close browser OR press Enter in terminal)
-            print("[BROWSER] Chrome is open. Waiting for you to complete login...")
-            print("👉 Press [ENTER] in this terminal when you are done logging in, OR simply close the browser window.")
 
             import threading
             user_finished = threading.Event()
@@ -323,67 +359,60 @@ class BrowserEngine:
                 except Exception:
                     pass
 
-            t = threading.Thread(target=wait_for_enter, daemon=True)
-            t.start()
+            threading.Thread(target=wait_for_enter, daemon=True).start()
 
-            try:
-                while not user_finished.is_set() and len(context.pages) > 0 and not page.is_closed():
-                    time.sleep(0.5)
-            except Exception:
-                pass
-
-
-            # Auto-save cookies across all targets
-            try:
-                cookies = context.cookies()
+            def persist_session(current_cookies):
+                nonlocal saved_ok
                 accounts_dir = self.profile_mgr.base_dir / "accounts"
                 accounts_dir.mkdir(parents=True, exist_ok=True)
-                
+                state_path = accounts_dir / f"{account_id}_{plat}_storage_state.json"
+                try:
+                    context.storage_state(path=str(state_path))
+                except Exception:
+                    pass
+
                 target_cookie_files = [
                     accounts_dir / f"{account_id}_cookies.json",
-                    accounts_dir / f"{account_id}_{platform}_cookies.json",
+                    accounts_dir / f"{account_id}_{plat}_cookies.json",
                     session_dir / "cookies.json",
-                    session_dir / f"{platform}_profile" / "cookies.json",
+                    session_dir / f"{plat}_profile" / "cookies.json",
                     safe_session_dir / "cookies.json",
                 ]
                 for cf in target_cookie_files:
                     try:
                         cf.parent.mkdir(parents=True, exist_ok=True)
                         with open(cf, "w", encoding="utf-8") as f:
-                            json.dump(cookies, f, indent=2)
+                            json.dump(current_cookies, f, indent=2)
                     except Exception:
                         pass
-                print(f"[BROWSER] 🍪 Saved {len(cookies)} cookies across all profile directories.")
 
-                # Extract handle
+                cookie_map = {c.get("name"): c.get("value") for c in current_cookies if isinstance(c, dict)}
                 detected_handle = ""
-                cookie_map = {c.get("name"): c.get("value") for c in cookies if isinstance(c, dict)}
-                if platform == "instagram":
+                if plat == "instagram":
                     if "ds_user" in cookie_map:
                         detected_handle = f"@{cookie_map['ds_user']}"
                     elif "ds_user_id" in cookie_map:
                         detected_handle = f"user_{cookie_map['ds_user_id']}"
-                elif platform == "facebook":
+                elif plat == "facebook":
                     if "c_user" in cookie_map:
                         detected_handle = f"fb_{cookie_map['c_user']}"
-                elif platform == "tiktok":
+                elif plat == "tiktok":
                     if "sessionid" in cookie_map:
                         detected_handle = "@tiktok_creator"
-                elif platform == "youtube":
-                    if any(k in cookie_map for k in ["LOGIN_INFO", "SAPISID", "SID", "SSID", "__Secure-3PAPISID"]):
+                elif plat == "youtube":
+                    if any(k in cookie_map for k in ("LOGIN_INFO", "SAPISID", "SID", "SSID", "__Secure-3PAPISID")):
                         detected_handle = f"@{account_id} (YouTube Studio)"
 
-                # Write status.json
                 st_data = {
                     "status": "connected",
                     "connected": True,
-                    "platform": platform,
+                    "platform": plat,
                     "account_id": account_id,
-                    "handle": detected_handle or f"@{platform.capitalize()} Profile",
+                    "handle": detected_handle or f"@{plat.capitalize()} Profile",
                     "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                    "message": f"Successfully connected to {platform.title()}!"
+                    "message": f"Successfully connected to {plat.title()}!",
                 }
-                for st_dir in [session_dir / f"{platform}_profile", safe_session_dir]:
+                for st_dir in (session_dir / f"{plat}_profile", safe_session_dir):
                     try:
                         st_dir.mkdir(parents=True, exist_ok=True)
                         with open(st_dir / "status.json", "w", encoding="utf-8") as f:
@@ -391,36 +420,57 @@ class BrowserEngine:
                     except Exception:
                         pass
 
-                # Update database
                 try:
                     from web_app.app import app, db
                     from web_app.models import AccountPersona, SocialAccount
                     with app.app_context():
                         persona = AccountPersona.query.filter_by(id=account_id).first()
                         if persona:
-                            setattr(persona, f"{platform}_status", "connected")
+                            setattr(persona, f"{plat}_status", "connected")
                             if detected_handle:
-                                setattr(persona, f"{platform}_handle", detected_handle)
-                            soc = SocialAccount.query.filter_by(user_id=persona.user_id, platform=platform).first()
+                                setattr(persona, f"{plat}_handle", detected_handle)
+                            soc = SocialAccount.query.filter_by(user_id=persona.user_id, platform=plat).first()
                             if not soc:
                                 soc = SocialAccount(
                                     user_id=persona.user_id,
-                                    platform=platform,
-                                    channel_name=detected_handle or f"{persona.username}_{platform[:2]}",
-                                    is_active=True
+                                    platform=plat,
+                                    channel_name=detected_handle or f"{persona.username}_{plat[:2]}",
+                                    is_active=True,
                                 )
                                 db.session.add(soc)
                             else:
                                 soc.channel_name = detected_handle or soc.channel_name
                                 soc.is_active = True
                             db.session.commit()
-                            print(f"[BROWSER] 💾 Database updated for persona '{account_id}' -> {platform} connected!")
-                except Exception as db_err:
-                    print(f"[BROWSER] DB notice: {db_err}")
+                except Exception:
+                    pass
 
-            except Exception as e:
-                print(f"[BROWSER] Warning saving cookies: {e}")
+                saved_ok = True
+                print(f"[BROWSER] 🍪 Saved {len(current_cookies)} cookies + storage_state ({state_path.name}).")
 
-        print(f"[BROWSER] ✅ Session saved successfully for account '{account_id}'!\n")
-        return True
+            try:
+                while not user_finished.is_set() and len(context.pages) > 0 and not page.is_closed():
+                    if auto_detect:
+                        try:
+                            cur_cookies = context.cookies()
+                            if self._is_platform_login_complete(page, cur_cookies, plat):
+                                page.wait_for_timeout(1500)
+                                persist_session(context.cookies())
+                                break
+                        except Exception:
+                            pass
+                    time.sleep(1.0)
+            except Exception:
+                pass
+
+            if not saved_ok:
+                try:
+                    cur_cookies = context.cookies()
+                    if cur_cookies:
+                        persist_session(cur_cookies)
+                except Exception as e:
+                    print(f"[BROWSER] Warning saving cookies: {e}")
+
+        print(f"[BROWSER] ✅ Session saved for [{account_id}] -> {plat}!\n")
+        return saved_ok
 
