@@ -80,7 +80,15 @@ def cmd_pull(account_id: str | None = None) -> None:
         print(f"[{idx}/{len(items)}] Pulled -> {mp4}")
 
 
-def cmd_upload(account_id: str | None = None, platforms: str = "", visible: bool = True, delete_drive_video: bool = False) -> None:
+def cmd_upload(
+    account_id: str | None = None,
+    platforms: str = "",
+    visible: bool = True,
+    delete_drive_video: bool = False,
+    schedule_time: str = "",
+    privacy: str = "public",
+    fb_page: str = "",
+) -> None:
     from clipper.uploader.uploader_manager import LocalUploaderManager
 
     items = list_queued_items(account_id=account_id)
@@ -111,7 +119,11 @@ def cmd_upload(account_id: str | None = None, platforms: str = "", visible: bool
             hashtags=tags,
             target_platform=target_plats,
             account_id=acc_id,
+            schedule_time=schedule_time or None,
             headless=not visible,
+            platform_metadata=meta,
+            privacy=privacy,
+            page_name=fb_page or None,
         )
         plat_map = res.get("platforms") or {}
         ok_urls = []
@@ -136,6 +148,9 @@ def main():
     p.add_argument("--upload", action="store_true", help="Download & upload waiting clips via local browser profiles")
     p.add_argument("--account", default="", help="Filter by account_id (e.g. acc_test_demo)")
     p.add_argument("--platforms", default="", help="Override platforms (e.g. youtube,instagram,facebook)")
+    p.add_argument("--schedule", default="", help="Optional schedule datetime (YYYY-MM-DD HH:MM)")
+    p.add_argument("--privacy", default="public", help="YouTube privacy (public, unlisted, private)")
+    p.add_argument("--fb-page", default="", help="Optional Facebook Page name via Meta Business Suite")
     p.add_argument("--headless", action="store_true", help="Run uploads headless instead of visible Chrome")
     p.add_argument("--prune-drive", action="store_true", help="Delete heavy MP4 from Drive after successful upload")
     args = p.parse_args()
@@ -146,7 +161,15 @@ def main():
     elif args.pull:
         cmd_pull(account_id=acc_filter)
     elif args.upload:
-        cmd_upload(account_id=acc_filter, platforms=args.platforms.strip(), visible=not args.headless, delete_drive_video=args.prune_drive)
+        cmd_upload(
+            account_id=acc_filter,
+            platforms=args.platforms.strip(),
+            visible=not args.headless,
+            delete_drive_video=args.prune_drive,
+            schedule_time=args.schedule.strip(),
+            privacy=args.privacy.strip(),
+            fb_page=args.fb_page.strip(),
+        )
     else:
         cmd_list(account_id=acc_filter)
 

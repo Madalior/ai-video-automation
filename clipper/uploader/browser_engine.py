@@ -222,6 +222,7 @@ class BrowserEngine:
             local_app_data = os.environ.get("LOCALAPPDATA", "")
             cookie_candidates = []
             if platform_str:
+                cookie_candidates.append(self.profile_mgr.base_dir / "accounts" / f"{account_id}_{platform_str}_storage_state.json")
                 cookie_candidates.append(self.profile_mgr.base_dir / "accounts" / f"{account_id}_{platform_str}_cookies.json")
                 cookie_candidates.append(session_dir / f"{platform_str}_profile" / "cookies.json")
                 if local_app_data:
@@ -244,6 +245,8 @@ class BrowserEngine:
                     try:
                         with open(ck_file, "r", encoding="utf-8") as f:
                             saved_cookies = json.load(f)
+                        if isinstance(saved_cookies, dict) and isinstance(saved_cookies.get("cookies"), list):
+                            saved_cookies = saved_cookies["cookies"]
                         if isinstance(saved_cookies, list) and saved_cookies:
                             valid_cookies = []
                             for c in saved_cookies:
@@ -274,6 +277,15 @@ class BrowserEngine:
             yield context, page
 
         finally:
+            try:
+                # Persist fresh storage_state snapshot on exit (SAU session freshness pattern)
+                if platform_str:
+                    accounts_dir = self.profile_mgr.base_dir / "accounts"
+                    accounts_dir.mkdir(parents=True, exist_ok=True)
+                    state_path = accounts_dir / f"{account_id}_{platform_str}_storage_state.json"
+                    context.storage_state(path=str(state_path))
+            except Exception:
+                pass
             try:
                 context.close()
             except Exception:

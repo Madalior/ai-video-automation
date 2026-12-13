@@ -82,20 +82,14 @@ class LocalUploaderManager:
         target_platform: str = "all",
         account_id: str = "default",
         schedule_time: Optional[str] = None,
-        headless: bool = True
+        headless: bool = True,
+        platform_metadata: Optional[Dict[str, Any]] = None,
+        privacy: str = "public",
+        thumbnail_path: Optional[str] = None,
+        page_name: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Dispatches a video upload to the requested platforms for an account.
-        
-        Args:
-            video_path: Absolute path to rendered .mp4
-            title: Video title
-            caption: Caption or hook text
-            hashtags: List of hashtags
-            target_platform: 'all', 'youtube', 'tiktok', or 'instagram'
-            account_id: Target account ID (e.g. 'acc_01', 'speed_clips')
-            schedule_time: Optional ISO timestamp
-            headless: Whether to run Chrome in background (True) or visible (False)
         """
         target = self.PLATFORM_MAPPING.get(target_platform.lower(), target_platform.lower())
         results = {
@@ -128,39 +122,55 @@ class LocalUploaderManager:
 
         print(f"\n[LOCAL_UPLOADER] 🚀 Dispatching clip to [{account_id}] across: {platforms_to_run}")
 
+        plat_meta = platform_metadata or {}
+
         # Execute upload per platform with its isolated persistent profile directory
         for plat in platforms_to_run:
+            p_cfg = plat_meta.get(plat) or {}
+            p_title = str(p_cfg.get("title") or title)
+            p_caption = str(p_cfg.get("description") or p_cfg.get("caption") or caption)
+            p_tags = p_cfg.get("tags") or p_cfg.get("hashtags") or hashtags
+            p_privacy = str(p_cfg.get("privacy") or privacy or "public")
+
             try:
                 with self.browser_engine.open_session(account_id=account_id, headless=headless, platform=plat) as (context, page):
                     if plat == "youtube":
                         yt = YouTubeStudioUploader(page)
                         results["platforms"]["youtube"] = yt.upload_short(
                             video_path=video_path,
-                            title=title,
-                            caption=caption,
-                            hashtags=hashtags,
-                            privacy="public"
+                            title=p_title,
+                            caption=p_caption,
+                            hashtags=p_tags,
+                            privacy=p_privacy,
+                            thumbnail_path=thumbnail_path,
+                            schedule_time=schedule_time,
                         )
                     elif plat == "tiktok":
                         tt = TikTokWebUploader(page)
                         results["platforms"]["tiktok"] = tt.upload_video(
                             video_path=video_path,
-                            caption=caption,
-                            hashtags=hashtags
+                            caption=p_caption,
+                            hashtags=p_tags,
+                            thumbnail_path=thumbnail_path,
+                            schedule_time=schedule_time,
                         )
                     elif plat == "instagram":
                         ig = InstagramWebUploader(page)
                         results["platforms"]["instagram"] = ig.upload_reel(
                             video_path=video_path,
-                            caption=caption,
-                            hashtags=hashtags
+                            caption=p_caption,
+                            hashtags=p_tags,
+                            thumbnail_path=thumbnail_path,
                         )
                     elif plat == "facebook":
                         fb = FacebookWebUploader(page)
                         results["platforms"]["facebook"] = fb.upload_reel(
                             video_path=video_path,
-                            caption=caption,
-                            hashtags=hashtags
+                            caption=p_caption,
+                            hashtags=p_tags,
+                            title=p_title,
+                            page_name=page_name,
+                            schedule_time=schedule_time,
                         )
             except Exception as e:
                 print(f"[LOCAL_UPLOADER] ❌ {plat.title()} upload failed: {e}")
