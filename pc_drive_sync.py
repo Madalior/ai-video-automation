@@ -12,7 +12,9 @@ Run on your Windows PC whenever you're free to:
 
 import argparse
 import json
+import os
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -47,7 +49,56 @@ def cmd_auth() -> None:
     print("[DRIVE] Sync this file to AWS (/app/youtube_tokens/gdrive_token.json) so cloud renders auto-upload to Drive.")
 
 
-def cmd_connect(account_id: str, platforms: str = "youtube") -> None:
+def sync_local_status_to_hub(account_id: str, hub_url: str = "") -> bool:
+    """
+    Syncs safe PC login status + @handles (NO cookies or secrets) to the live AWS dashboard
+    so https://app.sarkaricalc.me shows accounts connected on PC as Connected.
+    """
+    from clipper.uploader.platform_auth_manager import PlatformAuthManager
+
+    hub = (hub_url or os.getenv("GOING_MERRY_HUB_URL") or "https://app.sarkaricalc.me").rstrip("/")
+    token = os.getenv("CLUSTER_SECRET_TOKEN", "going_merry_gpu_secret_2026")
+    raw_status = PlatformAuthManager().get_account_platform_status(account_id)
+
+    payload_plats = {}
+    for plat in ("youtube", "instagram", "facebook", "tiktok"):
+        st = raw_status.get(plat) or {}
+        if st.get("connected"):
+            payload_plats[plat] = {
+                "connected": True,
+                "handle": st.get("handle") or "",
+                "channel_title": st.get("channel_title") or "",
+            }
+
+    if not payload_plats:
+        print(f"[SYNC] No connected local platforms found for '{account_id}' to sync.")
+        return False
+
+    body = json.dumps({"account_id": account_id, "platforms": payload_plats}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{hub}/api/pc/sync-platform-status",
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Cluster-Token": token,
+            "User-Agent": "GoingMerry-PCSync/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        if res.get("success"):
+            print(f"[SYNC] ✅ Dashboard updated ({hub}) -> {', '.join(res.get('synced') or [])}")
+            return True
+        print(f"[SYNC] ⚠️ Hub returned error: {res}")
+        return False
+    except Exception as exc:
+        print(f"[SYNC] ⚠️ Could not reach AWS dashboard ({hub}): {exc}")
+        return False
+
+
+def cmd_connect(account_id: str, platforms: str = "youtube", hub_url: str = "") -> None:
     from clipper.uploader.browser_engine import BrowserEngine
 
     acc_id = account_id.strip() or "acc_test_demo"
@@ -61,6 +112,8 @@ def cmd_connect(account_id: str, platforms: str = "youtube") -> None:
     for plat in plat_list:
         ok = engine.interactive_login(account_id=acc_id, platform=plat, auto_detect=True)
         print(f"[CONNECT] {plat.title()} ({acc_id}): {'✅ saved' if ok else '⚠️ closed before confirmation'}")
+
+    sync_local_status_to_hub(acc_id, hub_url=hub_url)
 
 
 def cmd_list(account_id: str | None = None) -> None:
@@ -160,6 +213,8 @@ def main():
     p = argparse.ArgumentParser(description="Going Merry PC Google Drive Queue Helper")
     p.add_argument("--auth", action="store_true", help="Authorize Google Drive access once")
     p.add_argument("--connect", default="", help="Open clean Chrome to connect account (e.g. youtube, instagram, facebook, tiktok, all)")
+    p.add_argument("--sync-dashboard", action="store_true", help="Sync PC connected account status & handles to AWS dashboard")
+    p.add_argument("--hub", default="", help="Dashboard URL override (default: https://app.sarkaricalc.me)")
     p.add_argument("--list", action="store_true", help="List waiting videos + metadata in Drive queue")
     p.add_argument("--pull", action="store_true", help="Download waiting clips + metadata to temp/pc_schedule_queue")
     p.add_argument("--upload", action="store_true", help="Download & upload waiting clips via local browser profiles")
@@ -176,7 +231,9 @@ def main():
     if args.auth:
         cmd_auth()
     elif args.connect:
-        cmd_connect(account_id=acc_filter or "acc_test_demo", platforms=args.connect)
+        cmd_connect(account_id=acc_filter or "acc_test_demo", platforms=args.connect, hub_url=args.hub.strip())
+    elif args.sync_dashboard:
+        sync_local_status_to_hub(account_id=acc_filter or "acc_test_demo", hub_url=args.hub.strip())
     elif args.pull:
         cmd_pull(account_id=acc_filter)
     elif args.upload:

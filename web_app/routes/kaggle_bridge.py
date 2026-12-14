@@ -303,3 +303,95 @@ def deliver_kaggle_video(job_id):
         "drive_url": clip.drive_url,
         "uploaded_to_drive": drive_info.get("uploaded_to_drive", False),
     })
+
+
+@kaggle_bridge_bp.route("/api/pc/sync-platform-status", methods=["POST"])
+def sync_pc_platform_status():
+    """
+    Receives safe connection status metadata (handle + connected flag, NO cookies/secrets)
+    from local PC `pc_drive_sync.py --connect` so the AWS dashboard reflects PC sessions.
+    """
+    if not _verify_cluster_token():
+        return jsonify({"success": False, "error": "Unauthorized"}), 401
+
+    data = request.get_json(silent=True) or {}
+    acc_id = str(data.get("account_id") or "").strip()
+    if not acc_id:
+        return jsonify({"success": False, "error": "account_id is required"}), 400
+
+    platforms_in = data.get("platforms") or {}
+    if not isinstance(platforms_in, dict):
+        return jsonify({"success": False, "error": "platforms must be a dict"}), 400
+
+    persona = AccountPersona.query.filter_by(id=acc_id).first()
+    if not persona:
+        persona = AccountPersona.query.filter_by(username=acc_id).first()
+
+    from web_app.models import SocialAccount
+    synced = []
+    sessions_root = PROJECT_ROOT / "uploader_profiles" / "sessions" / acc_id
+    yt_tokens_dir = PROJECT_ROOT / "youtube_tokens"
+
+    for plat in ("youtube", "instagram", "facebook", "tiktok"):
+        info = platforms_in.get(plat)
+        if not isinstance(info, dict):
+            continue
+        is_conn = bool(info.get("connected"))
+        handle = str(info.get("handle") or "").strip()
+        prof_dir = sessions_root / f"{plat}_profile"
+        st_path = prof_dir / "status.json"
+
+        if is_conn:
+            prof_dir.mkdir(parents=True, exist_ok=True)
+            st_payload = {
+                "status": "connected",
+                "connected": True,
+                "platform": plat,
+                "account_id": acc_id,
+                "handle": handle or f"@{plat.capitalize()} Profile",
+                "source": "pc_local_session",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "message": f"Connected on PC ({plat.title()} Home WiFi session)",
+            }
+            st_path.write_text(json.dumps(st_payload, indent=2), encoding="utf-8")
+
+            if plat == "youtube":
+                ch_title = str(info.get("channel_title") or "").strip()
+                if ch_title:
+                    yt_tokens_dir.mkdir(parents=True, exist_ok=True)
+                    ch_file = yt_tokens_dir / f"channel_{acc_id}.json"
+                    ch_data = {"title": ch_title, "custom_url": handle}
+                    ch_file.write_text(json.dumps(ch_data, indent=2), encoding="utf-8")
+
+            if persona:
+                setattr(persona, f"{plat}_status", "connected")
+                if handle:
+                    setattr(persona, f"{plat}_handle", handle)
+                soc = SocialAccount.query.filter_by(user_id=persona.user_id, platform=plat).first()
+                if not soc:
+                    soc = SocialAccount(
+                        user_id=persona.user_id,
+                        platform=plat,
+                        channel_name=handle or f"{persona.username}_{plat[:2]}",
+                        is_active=True,
+                    )
+                    db.session.add(soc)
+                else:
+                    if handle:
+                        soc.channel_name = handle
+                    soc.is_active = True
+            synced.append(f"{plat}:connected")
+        else:
+            if st_path.exists():
+                try:
+                    st_path.unlink()
+                except Exception:
+                    pass
+            if persona:
+                setattr(persona, f"{plat}_status", "not_connected")
+            synced.append(f"{plat}:disconnected")
+
+    if persona:
+        db.session.commit()
+
+    return jsonify({"success": True, "account_id": acc_id, "synced": synced})
