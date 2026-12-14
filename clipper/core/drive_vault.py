@@ -308,12 +308,15 @@ def upload_clip_to_drive(video_path: str | Path, metadata: Dict[str, Any]) -> Di
         shutil.copy2(src_video, staged_video)
     staged_meta = staging_dir / "metadata.json"
     staged_meta.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+    staged_copy_paste = staging_dir / "COPY_PASTE.txt"
+    staged_copy_paste.write_text(format_copy_paste_text(metadata, video_name=src_video.name), encoding="utf-8")
 
     result: Dict[str, Any] = {
         "uploaded_to_drive": False,
         "staging_dir": str(staging_dir),
         "staged_video": str(staged_video),
         "staged_meta": str(staged_meta),
+        "staged_copy_paste": str(staged_copy_paste),
         "folder_id": "",
         "folder_url": "",
         "video_file_id": "",
@@ -333,6 +336,10 @@ def upload_clip_to_drive(video_path: str | Path, metadata: Dict[str, Any]) -> Di
 
         vid_res = _upload_drive_file(service, staged_video, clip_folder_id, "video/mp4")
         meta_res = _upload_drive_file(service, staged_meta, clip_folder_id, "application/json")
+        try:
+            _upload_drive_file(service, staged_copy_paste, clip_folder_id, "text/plain")
+        except Exception:
+            pass
 
         result.update({
             "uploaded_to_drive": True,
@@ -429,12 +436,56 @@ def list_queued_items(account_id: Optional[str] = None) -> List[Dict[str, Any]]:
     return items
 
 
+def format_copy_paste_text(metadata: Dict[str, Any], video_name: str = "") -> str:
+    """Renders a clean copy-paste text sheet for manual native uploading across platforms."""
+    acct = metadata.get("target_account") or {}
+    handles = acct.get("handles") or {}
+    yt = metadata.get("youtube") or {}
+    ig = metadata.get("instagram") or {}
+    fb = metadata.get("facebook") or {}
+    tt = metadata.get("tiktok") or {}
+
+    ig_tags = " ".join(f"#{str(t).lstrip('#')}" for t in (ig.get("hashtags") or []))
+    fb_tags = " ".join(f"#{str(t).lstrip('#')}" for t in (fb.get("hashtags") or []))
+    tt_tags = " ".join(f"#{str(t).lstrip('#')}" for t in (tt.get("hashtags") or []))
+
+    lines = [
+        "================================================================",
+        f"GOING MERRY // UPLOAD SHEET — {acct.get('channel_name') or acct.get('account_id', '')}",
+        "================================================================",
+        f"Account ID       : {acct.get('account_id', '')}",
+        f"Video File       : {video_name}",
+        f"Target Platforms : {acct.get('schedule_platforms', 'all')}",
+        f"Handles          : YT={handles.get('youtube', '')} | IG={handles.get('instagram', '')} | FB={handles.get('facebook', '')} | TT={handles.get('tiktok', '')}",
+        "",
+        "--- [1] YOUTUBE SHORTS ---",
+        f"Title       : {yt.get('title', '')}",
+        f"Tags        : {', '.join(yt.get('tags') or [])}",
+        f"Description :\n{yt.get('description', '')}",
+        "",
+        "--- [2] INSTAGRAM REELS ---",
+        f"{ig.get('caption', '')}\n{ig_tags}".strip(),
+        "",
+        "--- [3] FACEBOOK REELS ---",
+        f"{fb.get('caption', '')}\n{fb_tags}".strip(),
+        "",
+        "--- [4] TIKTOK ---",
+        f"{tt.get('caption', '')}\n{tt_tags}".strip(),
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def download_queued_item(item: Dict[str, Any], dest_dir: Path) -> Path:
-    """Downloads queued MP4 + metadata.json into dest_dir on PC and returns local MP4 path."""
+    """Downloads queued MP4 + metadata.json + COPY_PASTE.txt into dest_dir on PC and returns local MP4 path."""
     target_dir = Path(dest_dir) / item["folder_name"]
     target_dir.mkdir(parents=True, exist_ok=True)
     if item.get("metadata"):
         (target_dir / "metadata.json").write_text(json.dumps(item["metadata"], indent=2, ensure_ascii=False), encoding="utf-8")
+        (target_dir / "COPY_PASTE.txt").write_text(
+            format_copy_paste_text(item["metadata"], video_name=item.get("video_name", "")),
+            encoding="utf-8",
+        )
 
     local_mp4 = target_dir / item["video_name"]
     if item.get("source") == "local_staging" and item.get("video_path"):

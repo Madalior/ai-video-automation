@@ -147,6 +147,17 @@ def cmd_pull(account_id: str | None = None) -> None:
         dest = PC_PULL_ROOT / acc_folder
         mp4 = download_queued_item(it, dest)
         print(f"[{idx}/{len(items)}] Pulled -> {mp4}")
+        print(f"         Copy-paste sheet -> {mp4.parent / 'COPY_PASTE.txt'}")
+
+
+def cmd_done(account_id: str | None = None, delete_drive_video: bool = False) -> None:
+    items = list_queued_items(account_id=account_id)
+    if not items:
+        print("[DRIVE] Queue is already empty.")
+        return
+    for idx, it in enumerate(items, 1):
+        mark_queued_item_done(it, delete_video=delete_drive_video)
+        print(f"[{idx}/{len(items)}] Archived to GoingMerry_Done -> {it['folder_name']}")
 
 
 def cmd_upload(
@@ -216,7 +227,8 @@ def main():
     p.add_argument("--sync-dashboard", action="store_true", help="Sync PC connected account status & handles to AWS dashboard")
     p.add_argument("--hub", default="", help="Dashboard URL override (default: https://app.sarkaricalc.me)")
     p.add_argument("--list", action="store_true", help="List waiting videos + metadata in Drive queue")
-    p.add_argument("--pull", action="store_true", help="Download waiting clips + metadata to temp/pc_schedule_queue")
+    p.add_argument("--pull", action="store_true", help="Download waiting clips + COPY_PASTE.txt to temp/pc_schedule_queue")
+    p.add_argument("--done", action="store_true", help="Archive waiting Drive queue items into GoingMerry_Done after manual upload")
     p.add_argument("--upload", action="store_true", help="Download & upload waiting clips via local browser profiles")
     p.add_argument("--account", default="", help="Filter by account_id (e.g. acc_test_demo)")
     p.add_argument("--platforms", default="", help="Override platforms (e.g. youtube,instagram,facebook)")
@@ -236,6 +248,8 @@ def main():
         sync_local_status_to_hub(account_id=acc_filter or "acc_test_demo", hub_url=args.hub.strip())
     elif args.pull:
         cmd_pull(account_id=acc_filter)
+    elif args.done:
+        cmd_done(account_id=acc_filter, delete_drive_video=args.prune_drive)
     elif args.upload:
         cmd_upload(
             account_id=acc_filter,

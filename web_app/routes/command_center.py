@@ -177,6 +177,11 @@ def api_connect_account():
             whop_id = sel["id"]
             whop_name = sel["campaign_name"]
 
+    yt_h = (data.get("youtube_handle") or "").strip()
+    ig_h = (data.get("instagram_handle") or "").strip()
+    fb_h = (data.get("facebook_handle") or "").strip()
+    tt_h = (data.get("tiktok_handle") or "").strip()
+
     persona = AccountPersona(
         id=persona_id,
         user_id=uid,
@@ -185,6 +190,10 @@ def api_connect_account():
         content_type=norm_ct,
         niche=norm_ct,
         fleet=crew,
+        youtube_handle=yt_h,
+        instagram_handle=ig_h,
+        facebook_handle=fb_h,
+        tiktok_handle=tt_h,
         anime_name=anime_name,
         anime_id=anime_id,
         anime_audio_type=anime_audio,
@@ -247,16 +256,31 @@ def api_connect_account():
 @command_bp.route("/api/v2/accounts/<string:acc_id>/config", methods=["POST"])
 @login_required
 def api_update_account_config(acc_id):
-    """Place 3: Update stored anime / streamer / podcast / whop settings for an account."""
+    """Place 3: Update channel nature (content_type), handle labels, or anime/streamer/podcast/whop settings."""
     persona = AccountPersona.query.filter_by(id=acc_id).first()
     if not persona:
         return jsonify({"success": False, "message": "Account not found."}), 404
 
     data = request.get_json(silent=True) or request.form
+    if data.get("content_type"):
+        new_ct, new_crew = _normalize_content_type(data.get("content_type"))
+        persona.content_type = new_ct
+        persona.niche = new_ct
+        persona.fleet = new_crew
+        if new_ct == "whop" and not persona.whop_campaign_id:
+            sel = auto_select_campaign(db.session, user_id=persona.user_id)
+            if sel:
+                persona.whop_campaign_id = sel["id"]
+                persona.whop_campaign_name = sel["campaign_name"]
+
     norm_ct, crew = _normalize_content_type(persona.content_type)
 
     if data.get("name"):
         persona.name = data["name"].strip()
+
+    for plat_field in ("youtube_handle", "instagram_handle", "facebook_handle", "tiktok_handle"):
+        if plat_field in data:
+            setattr(persona, plat_field, (data.get(plat_field) or "").strip())
 
     if norm_ct == "anime":
         if "anime_name" in data:

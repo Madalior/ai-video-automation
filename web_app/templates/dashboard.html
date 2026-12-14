@@ -132,15 +132,33 @@
   </div>
 
   <form id="gmConnectAccountForm" onsubmit="submitNewAccountSpace(event)">
-    <!-- STEP 1: ACCOUNT NAME -->
+    <!-- STEP 1: ACCOUNT NAME & CHANNEL LABELS -->
     <div style="margin-bottom: 22px;">
       <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem; color: var(--color-brand-black); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
         <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: var(--radius-xs);">[STEP 01]</span>
-        <span>// ACCOUNT NAME</span>
+        <span>// CHANNEL SPACE &amp; PLATFORM HANDLES</span>
       </div>
-      <div style="max-width: 480px;">
-        <input type="text" id="gmNewAccName" class="form-input" placeholder="e.g. GrandLine Anime Reels" required>
-        <div class="form-hint">CREATES AN ISOLATED PROFILE SPACE &amp; CHROMIUM SESSION DIRECTORY.</div>
+      <div style="max-width: 480px; margin-bottom: 12px;">
+        <input type="text" id="gmNewAccName" class="form-input" placeholder="e.g. Ace Anime Reels" required>
+        <div class="form-hint">CREATES A DEDICATED CHANNEL SPACE, DRIVE QUEUE FOLDER &amp; METADATA PROFILE.</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+        <div>
+          <label class="form-label">▶ YOUTUBE @HANDLE (OPTIONAL)</label>
+          <input type="text" id="gmNewYtHandle" class="form-input" placeholder="e.g. @AceAnimeShorts">
+        </div>
+        <div>
+          <label class="form-label">📸 INSTAGRAM @HANDLE (OPTIONAL)</label>
+          <input type="text" id="gmNewIgHandle" class="form-input" placeholder="e.g. @ace.anime.reels">
+        </div>
+        <div>
+          <label class="form-label">🌐 FACEBOOK PAGE / HANDLE (OPTIONAL)</label>
+          <input type="text" id="gmNewFbHandle" class="form-input" placeholder="e.g. Ace Anime">
+        </div>
+        <div>
+          <label class="form-label">🎵 TIKTOK @HANDLE (OPTIONAL)</label>
+          <input type="text" id="gmNewTtHandle" class="form-input" placeholder="e.g. @ace_tiktok">
+        </div>
       </div>
     </div>
 
@@ -242,62 +260,15 @@
     </div>
   </form>
 
-  <!-- STEP 3: CONNECT PLATFORMS FOR NEWLY CREATED ACCOUNT -->
+  <!-- STEP 3: CHANNEL ALLOCATION COMPLETE -->
   <div id="gmPostCreatePlatforms" style="display: none; margin-top: 22px; border-top: 2px solid var(--color-brand-black); padding-top: 18px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.84rem; color: var(--color-brand-black);">
-        <span style="background: var(--color-brand-black); color: var(--color-brand-accent); padding: 2px 6px; border-radius: var(--radius-xs);">[STEP 03]</span>
-        CONNECT PLATFORMS FOR <strong id="gmCreatedAccLabel"></strong>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; background: #ecfdf5; border: 1px solid #10b981; padding: 14px; border-radius: 4px;">
+      <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.84rem; color: #065f46;">
+        ✅ CHANNEL SPACE ALLOCATED FOR <strong id="gmCreatedAccLabel"></strong> — Ready for Kaggle rendering, Google Drive Queue &amp; Telegram alerts!
       </div>
       <button type="button" class="nav-btn-primary" onclick="openNewlyCreatedInMonitor()" style="padding: 8px 16px; font-size: 0.78rem; cursor: pointer;">
         GO TO MONITOR WORKSPACE →
       </button>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
-      <div style="background: #FAF9F6; border: 1px solid var(--color-border); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span class="channel-badge badge-ig">📸 Instagram</span>
-            <span id="wizStatus_instagram" style="font-family: var(--font-mono); font-size: 0.7rem;">⚪</span>
-          </div>
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); margin-bottom: 10px;">Reels via AWS noVNC Chrome</div>
-        </div>
-        <button type="button" class="btn-action-connect" onclick="connectWizardPlatform('instagram')" style="width: 100%; padding: 7px 10px; font-size: 0.75rem;">🔗 Connect Instagram</button>
-      </div>
-
-      <div style="background: #FAF9F6; border: 1px solid var(--color-border); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span class="channel-badge badge-fb">🌐 Facebook</span>
-            <span id="wizStatus_facebook" style="font-family: var(--font-mono); font-size: 0.7rem;">⚪</span>
-          </div>
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); margin-bottom: 10px;">Facebook Reels via AWS noVNC</div>
-        </div>
-        <button type="button" class="btn-action-connect" onclick="connectWizardPlatform('facebook')" style="width: 100%; padding: 7px 10px; font-size: 0.75rem;">🔗 Connect Facebook</button>
-      </div>
-
-      <div style="background: #FAF9F6; border: 1px solid var(--color-border); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span class="channel-badge badge-yt">▶ YouTube</span>
-            <span id="wizStatus_youtube" style="font-family: var(--font-mono); font-size: 0.7rem;">⚪</span>
-          </div>
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); margin-bottom: 10px;">Google OAuth / Studio Profile</div>
-        </div>
-        <button type="button" class="btn-action-connect" onclick="connectWizardPlatform('youtube')" style="width: 100%; padding: 7px 10px; font-size: 0.75rem;">🔗 Connect YouTube</button>
-      </div>
-
-      <div style="background: #FAF9F6; border: 1px solid var(--color-border); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span class="channel-badge badge-tt">🎵 TikTok</span>
-            <span id="wizStatus_tiktok" style="font-family: var(--font-mono); font-size: 0.7rem;">⚪</span>
-          </div>
-          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); margin-bottom: 10px;">TikTok Web via Home SOCKS5</div>
-        </div>
-        <button type="button" class="btn-action-connect" onclick="connectWizardPlatform('tiktok')" style="width: 100%; padding: 7px 10px; font-size: 0.75rem;">🔗 Connect TikTok</button>
-      </div>
     </div>
   </div>
 </section>
@@ -570,6 +541,10 @@ async function submitNewAccountSpace(ev) {
   ev.preventDefault();
   const payload = {
     name: document.getElementById("gmNewAccName").value.trim(),
+    youtube_handle: document.getElementById("gmNewYtHandle").value.trim(),
+    instagram_handle: document.getElementById("gmNewIgHandle").value.trim(),
+    facebook_handle: document.getElementById("gmNewFbHandle").value.trim(),
+    tiktok_handle: document.getElementById("gmNewTtHandle").value.trim(),
     content_type: CONNECT_CT,
     anime_name: document.getElementById("gmNewAnimeName").value.trim(),
     anime_id: document.getElementById("gmNewAnimeId").value.trim(),
@@ -862,7 +837,7 @@ function renderSingleAccountWorkspace(acc) {
     timeInputs += `<input type="time" class="form-input gm-sched-time-${acc.id}" value="${escapeHtml(times[i] || '18:00')}" style="width:auto; display:inline-block; margin-right:6px; margin-bottom:6px;">`;
   }
 
-  // Platform cards
+  // Platform handle labels (safe label tagging; no cloud auto-login required)
   const platRows = [
     ["youtube", "▶ YT", (fol.youtube_subscribers || 0).toLocaleString() + " subs"],
     ["instagram", "📸 IG", (fol.instagram_followers || 0).toLocaleString() + " fols"],
@@ -871,17 +846,17 @@ function renderSingleAccountWorkspace(acc) {
   ].map(([k, label, metric]) => {
     const info = plats[k] || {};
     const ok = !!info.connected;
+    const rawH = (info.handle || "").trim();
+    const isTagged = !!rawH && !/(_yt|_ig|_fb|_tt|profile)$/i.test(rawH);
+    const badgeTxt = ok ? "🟢 LIVE" : (isTagged ? "🏷️ TAGGED" : "⚪ UNSET");
+    const badgeColor = ok ? "#2e7d32" : (isTagged ? "#1d4ed8" : "var(--color-muted)");
     return `
-      <div style="display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; background:#fff; padding:7px 10px; border:1px solid var(--color-border); border-radius:3px;">
-        <div>
-          <strong>${label}:</strong>
-          <span style="color:${ok ? '#2e7d32' : 'var(--color-muted)'}; font-weight:700;">${ok ? '🟢 ' + escapeHtml(info.handle || 'LIVE') : '⚪ OFFLINE'}</span>
-          <span style="color:var(--color-muted); margin-left:6px;">(${metric})</span>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:var(--font-mono); font-size:0.72rem; background:#fff; padding:6px 9px; border:1px solid var(--color-border); border-radius:3px;">
+        <div style="min-width:85px;">
+          <strong>${label}</strong>
+          <div style="color:${badgeColor}; font-size:0.65rem; font-weight:700;">${badgeTxt} • ${metric}</div>
         </div>
-        <div style="display:flex; gap:5px; align-items:center;">
-          <button type="button" onclick="openConnectModal('${acc.id}', '${k}', '${escapeHtml(acc.username)}')" class="btn-action-connect" style="padding:3px 8px; font-size:0.68rem;">${ok ? 'Re-Auth' : 'Connect'}</button>
-          ${ok ? `<button type="button" onclick="disconnectPlatformConn('${acc.id}', '${k}')" title="Disconnect ${label}" style="padding:3px 7px; font-size:0.68rem; background:rgba(229,9,20,0.12); color:#dc2626; border:1px solid rgba(229,9,20,0.35); border-radius:3px; cursor:pointer;">✕</button>` : ''}
-        </div>
+        <input type="text" id="cfgHandle_${k}_${acc.id}" value="${escapeHtml(isTagged ? rawH : '')}" placeholder="@${k}_handle" class="form-input" style="padding:4px 8px; font-size:0.72rem; flex:1;">
       </div>
     `;
   }).join("");
@@ -891,7 +866,7 @@ function renderSingleAccountWorkspace(acc) {
       <strong>[${escapeHtml(j.crew.toUpperCase())}] ${escapeHtml(j.job_id)}</strong> — <span style="font-weight:700;">${escapeHtml(j.status.toUpperCase())}</span>
       <div style="color:var(--color-muted); font-size:0.68rem;">${escapeHtml(j.stage_message || j.error_msg || "")}</div>
     </div>
-  `).join("") || `<div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--color-muted);">No Kaggle GPU jobs dispatched yet.</div>`;
+  `).join("") || `<div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--color-muted);">No Kaggle CPU jobs dispatched yet.</div>`;
 
   return `
     <div style="border: 2px solid var(--color-brand-black); background: #FFFFFF; padding: 20px; border-radius: 4px; box-shadow: 4px 4px 0px rgba(0,0,0,0.85);">
@@ -903,9 +878,7 @@ function renderSingleAccountWorkspace(acc) {
           <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--color-muted);">HANDLE: ${escapeHtml(acc.username)} • ID: ${escapeHtml(acc.id)}</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" onclick="syncMetrics('${acc.id}')" class="btn-secondary" style="padding:7px 12px; font-size:0.72rem;">🔄 SYNC VIEWS &amp; FOLLOWERS</button>
-          <button type="button" onclick="openNodeManageModal('${acc.id}', '${escapeHtml(acc.username)}')" class="btn-secondary" style="padding:7px 12px; font-size:0.72rem;">🔗 MANAGE PLATFORMS</button>
-          <button type="button" onclick="uploadLatestReady('${acc.id}')" class="nav-btn-primary" style="padding:7px 12px; font-size:0.72rem; cursor:pointer;">📤 UPLOAD READY CLIP</button>
+          <button type="button" onclick="syncMetrics('${acc.id}')" class="btn-secondary" style="padding:7px 12px; font-size:0.72rem;">🔄 SYNC METRICS</button>
           <button type="button" onclick="deleteAcc('${acc.id}')" class="btn-secondary" style="padding:7px 10px; font-size:0.72rem; border-color:#e50914; color:#e50914;">🗑️</button>
         </div>
       </div>
@@ -913,6 +886,20 @@ function renderSingleAccountWorkspace(acc) {
       <!-- Separate Space 2-Column Workspace -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px;">
         <div style="display:flex; flex-direction:column; gap:16px;">
+          <!-- Worker & Content Nature Switcher -->
+          <div style="background:#FAF9F6; border:1px solid var(--color-border-strong); border-radius:4px; padding:12px;">
+            <label class="form-label">⚡ ASSIGNED WORKER &amp; CHANNEL CONTENT TYPE</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="cfgContentType_${acc.id}" class="form-input" style="flex:1;">
+                <option value="anime" ${ct === 'anime' ? 'selected' : ''}>🍖 LUFFY // Anime Content</option>
+                <option value="livestream" ${ct === 'livestream' ? 'selected' : ''}>⚔️ ZORO // Live Streamer</option>
+                <option value="podcast" ${ct === 'podcast' ? 'selected' : ''}>🍳 SANJI // Podcast</option>
+                <option value="whop" ${ct === 'whop' ? 'selected' : ''}>🍳 SANJI // Whop Campaign</option>
+              </select>
+              <button type="button" onclick="switchChannelType('${acc.id}')" class="btn-secondary" style="padding:8px 12px; font-size:0.72rem; white-space:nowrap;">🔄 SWITCH</button>
+            </div>
+          </div>
+
           ${contentHtml}
 
           <!-- Daily Schedule Box -->
@@ -972,9 +959,12 @@ function renderSingleAccountWorkspace(acc) {
             ${last3Html}
           </div>
 
-          <!-- Platform Details -->
+          <!-- Platform Details & Editable Labels -->
           <div style="background:#FAF9F6; border:1px solid var(--color-border-strong); border-radius:4px; padding:14px;">
-            <div style="font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:8px;">🔗 PLATFORM CONNECTIONS (IG • FB • YT • TIKTOK)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:700;">🔗 TARGET CHANNELS (IG • FB • YT • TIKTOK)</span>
+              <button type="button" onclick="savePlatformHandles('${acc.id}')" class="btn-secondary" style="padding:4px 10px; font-size:0.68rem;">💾 SAVE HANDLES</button>
+            </div>
             <div style="display:flex; flex-direction:column; gap:6px;">${platRows}</div>
           </div>
 
@@ -1058,6 +1048,43 @@ async function rerollWhop(accId) {
   if (data.success) {
     upsertAccount(data.account);
     showToast("Switched active Whop campaign.");
+  }
+}
+
+async function switchChannelType(accId) {
+  const newCt = document.getElementById(`cfgContentType_${accId}`).value;
+  const res = await fetch(`/api/v2/accounts/${accId}/config`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content_type: newCt }),
+  });
+  const data = await res.json();
+  if (data.success) {
+    upsertAccount(data.account);
+    showToast(data.message || "Channel worker updated!");
+  } else {
+    showToast(data.message || "Could not switch worker", true);
+  }
+}
+
+async function savePlatformHandles(accId) {
+  const payload = {
+    youtube_handle: (document.getElementById(`cfgHandle_youtube_${accId}`)?.value || "").trim(),
+    instagram_handle: (document.getElementById(`cfgHandle_instagram_${accId}`)?.value || "").trim(),
+    facebook_handle: (document.getElementById(`cfgHandle_facebook_${accId}`)?.value || "").trim(),
+    tiktok_handle: (document.getElementById(`cfgHandle_tiktok_${accId}`)?.value || "").trim(),
+  };
+  const res = await fetch(`/api/v2/accounts/${accId}/config`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (data.success) {
+    upsertAccount(data.account);
+    showToast("Channel platform handles saved!");
+  } else {
+    showToast(data.message || "Failed saving handles", true);
   }
 }
 
